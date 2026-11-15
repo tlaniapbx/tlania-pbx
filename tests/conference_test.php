@@ -279,5 +279,9 @@ check('intervenir.agi barges in with ChanSpy', preg_match('/ChanSpy/', $agi) ===
 check('intervenir.agi drops the hardcoded AMI credentials and room 9000',
     strpos($agi, 'abc999') === FALSE && strpos($agi, '9000') === FALSE && stripos($agi, 'Redirect') === FALSE);
 
+$bagi = file_get_contents(__DIR__.'/../setup/asterisk/agi-bin/issabel-conference-booking.agi');
+check('booking AGI compares times in the server zone (load_default_timezone before the lookup)',
+    ($p1 = strpos($bagi, 'load_default_timezone();')) !== FALSE && $p1 < strpos($bagi, 'findActiveBooking('));
+
 echo $failures ? "\n$failures check(s) FAILED\n" : "\nAll checks passed\n";
 exit($failures ? 1 : 0);

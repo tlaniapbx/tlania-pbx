@@ -93,6 +93,10 @@ class paloSantoAsteriskCli
         if (!preg_match('/^[\x20-\x7E]+$/', $command)) return FALSE;
         $cmd = strtolower(self::normalize($command));
         if ($cmd === '' || strlen($cmd) > self::MAX_LENGTH) return FALSE;
+        // allowed prefixes that would print stored secrets
+        foreach (array('pjsip show auth', 'pjsip list auth') as $secret) {
+            if ($cmd === $secret || strpos($cmd, $secret) === 0) return FALSE;
+        }
         foreach (self::$_allowedPrefixes as $prefix) {
             if ($cmd === $prefix || strpos($cmd, $prefix.' ') === 0) return TRUE;
         }

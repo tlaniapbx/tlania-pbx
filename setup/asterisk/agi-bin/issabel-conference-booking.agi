@@ -15,6 +15,10 @@ require_once "phpagi.php";
 require_once "/var/www/html/libs/paloSantoDB.class.php";
 require_once "/var/www/html/libs/paloSantoConfig.class.php";
 require_once "/var/www/html/modules/conference/libs/paloSantoConference.php";
+require_once "/var/www/html/libs/misc.lib.php";
+// the GUI stores booking times in the server's local zone (the framework
+// sets it from /etc/localtime); php-cli would otherwise compare in UTC
+load_default_timezone();
 
 if (!function_exists('_tr')) {
     function _tr($s) { return $s; }

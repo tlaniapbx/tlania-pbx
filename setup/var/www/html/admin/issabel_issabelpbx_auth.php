@@ -93,7 +93,8 @@ function issabel_sso_dsn($engine, $user, $pass, $host, $dbname)
 function issabel_sso_bootstrap_request(array $request)
 {
     $restrictmods = (isset($request['restrictmods']) && is_string($request['restrictmods'])) ? $request['restrictmods'] : '';
-    $restrict_mods = ($restrictmods !== '') ? array_flip(explode('/', $restrictmods)) : false;
+    // same truthiness as issabelPBX config.php ("0" means no restriction)
+    $restrict_mods = $restrictmods ? array_flip(explode('/', $restrictmods)) : false;
     $skip_astman = isset($request['skip_astman']) ? $request['skip_astman'] : false;
     if (isset($request['handler'])) {
         if ($restrict_mods === false) {

@@ -89,7 +89,8 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     if (isset($_POST['uniqueid']) && is_string($_POST['uniqueid'])) {
         foreach (explode(',', $_POST['uniqueid']) as $uid) {
             $uid = trim($uid);
-            if (preg_match('/^[[:digit:]]+\.[[:digit:]]+$/', $uid)) $arrUniqueids[] = $uid;
+            // optional Asterisk systemname prefix: "<systemname>-<epoch>.<seq>"
+            if (preg_match('/^([A-Za-z0-9_.]+-)?[[:digit:]]+\.[[:digit:]]+$/', $uid)) $arrUniqueids[] = $uid;
         }
     }
     if (isset($_POST['submit_eliminar']) && count($arrUniqueids) > 0) {
