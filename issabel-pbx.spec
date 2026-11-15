@@ -98,8 +98,8 @@ rm -rf setup/etc/cron.daily setup/etc/systemd
 # Single sign-on from the Issabel login into issabelPBX (/admin belongs to issabelPBX)
 # the SSO file for /var/www/html/admin is not in the payload: rpm would create
 # /admin root:root before issabelPBX's install_amp (running as asterisk)
-# fills it; installer.php copies it from module_installer as asterisk
-rm -rf setup/var
+# fills it; installer.php copies it from module_installer as asterisk, so
+# setup/var/www/html/admin stays in setup/ (moved to module_installer below)
 
 # Privileged helpers (run as root through issabel-helper)
 install -d %{buildroot}/usr/share/issabel/privileged/

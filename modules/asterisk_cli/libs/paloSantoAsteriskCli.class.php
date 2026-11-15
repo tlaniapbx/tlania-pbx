@@ -45,7 +45,7 @@ class paloSantoAsteriskCli
         'confbridge show',      // profile/menu definitions
         'module show',
         // 'database show' removed: it dumps the whole AstDB
-        'database showkey',
+        // 'database showkey' removed: it prints AMPUSER/<ext>/password values
         'manager show',
         'voicemail show',
         'agent show',

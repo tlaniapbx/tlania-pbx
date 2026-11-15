@@ -271,7 +271,7 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
             'core set verbose 10', 'xmldoc dump /tmp/x', 'core showx', 'core',
             "core show channels\nsystem id", 'pjsip send notify x', '', 'sip show peers',
             'logger rotate', 'core show '.str_repeat('a', 300),
-            'pjsip show auth 1001', 'pjsip show auths', 'pjsip list auths', 'database show',
+            'pjsip show auth 1001', 'pjsip show auths', 'pjsip list auths', 'database show', 'database showkey password',
         );
         foreach ($denied as $cmd) {
             check('asterisk_cli: denies '.json_encode($cmd), !paloSantoAsteriskCli::isAllowed($cmd));
