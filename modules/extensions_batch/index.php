@@ -80,6 +80,10 @@ function download_csv($smarty)
     header('Content-disposition: attachment; filename=extensions.csv');
 
     $pLoadExtension = build_extensionsBatch($smarty);
+    if (is_null($pLoadExtension)) {
+        print _tr('Error when connecting to database');
+        return;
+    }
     $r = $pLoadExtension->queryExtensions();
     
     if (!is_array($r)) {
@@ -121,6 +125,7 @@ function key_dictionary($key) {
 function delete_extensions($smarty, $module_name)
 {
     $pLoadExtension = build_extensionsBatch($smarty);
+    if (is_null($pLoadExtension)) return;
     $r = $pLoadExtension->deleteExtensions();
     if ($r) {
         $smarty->assign("mb_title", _tr('Message'));
@@ -133,7 +138,8 @@ function delete_extensions($smarty, $module_name)
 
 function upload_csv($smarty, $module_name)
 {
-    if (!preg_match('/.csv$/', $_FILES['csvfile']['name'])) {
+    if (!isset($_FILES['csvfile']['name']) || !is_string($_FILES['csvfile']['name']) ||
+        !preg_match('/\.csv$/', $_FILES['csvfile']['name'])) {
         $smarty->assign("mb_title", _tr('Validation Error'));
         $smarty->assign("mb_message", _tr('Invalid file extension.- It must be csv'));
         return;
@@ -145,6 +151,7 @@ function upload_csv($smarty, $module_name)
     }
 
     $pLoadExtension = build_extensionsBatch($smarty);
+    if (is_null($pLoadExtension)) return;
     if (!$pLoadExtension->loadExtensionsCSV($_FILES['csvfile']['tmp_name'])) {
         $smarty->assign("mb_title", _tr('Error'));
         $smarty->assign("mb_message", $pLoadExtension->errMsg);
@@ -155,7 +162,24 @@ function upload_csv($smarty, $module_name)
         $smarty->assign("mb_message", $pLoadExtension->errMsg);
         return;
     }
-    $smarty->assign('mb_message', _tr('Total extension updated').": ".$pLoadExtension->getNumBatch()."<br />");
+    $msg = _tr('Total extension updated').": ".$pLoadExtension->getNumBatch()."<br />";
+    if ($pLoadExtension->getNumSipTranslated() > 0) {
+        $msg .= _tr("Extensions with tech 'sip' were created as PJSIP (chan_sip is not available on this Asterisk)").
+            ": ".$pLoadExtension->getNumSipTranslated()."<br />";
+    }
+    $smarty->assign('mb_message', $msg);
+}
+
+/**
+ * paloDB DSN from the amportal.conf settings read by paloConfig. paloDB::parseDSN()
+ * rawurldecode()s user and password, so both are rawurlencode()d here.
+ */
+function extensionsBatch_dsn($arrAMP, $dbname)
+{
+    return $arrAMP['AMPDBENGINE']['valor']."://".
+           rawurlencode($arrAMP['AMPDBUSER']['valor']).":".
+           rawurlencode($arrAMP['AMPDBPASS']['valor'])."@".
+           $arrAMP['AMPDBHOST']['valor']."/".$dbname;
 }
 
 function build_extensionsBatch($smarty)
@@ -165,12 +189,7 @@ function build_extensionsBatch($smarty)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrAMP  = $pConfig->leer_configuracion(false);
 
-    $dsnAsterisk = $arrAMP['AMPDBENGINE']['valor']."://".
-                   $arrAMP['AMPDBUSER']['valor']. ":".
-                   $arrAMP['AMPDBPASS']['valor']. "@".
-                   $arrAMP['AMPDBHOST']['valor']. "/asterisk";
-
-    $pDB = new paloDB($dsnAsterisk);
+    $pDB = new paloDB(extensionsBatch_dsn($arrAMP, 'asterisk'));
     if(!empty($pDB->errMsg)) {
         $smarty->assign("mb_message", _tr('Error when connecting to database')."<br/>".$pDB->errMsg);
         return NULL;

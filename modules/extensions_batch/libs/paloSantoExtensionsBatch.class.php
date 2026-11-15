@@ -34,6 +34,7 @@ class paloSantoExtensionsBatch
 
     private $_colRequeridas = array('name', 'extension', 'secret', 'tech');
     private $_batch = array();
+    private $_numSipTranslated = 0;
 
     /**
      * Procedimiento para reunir en un solo lugar el título a asignar a cada
@@ -137,7 +138,7 @@ class paloSantoExtensionsBatch
             [extension] => 1086
             [name] => P Cuenta SIP
             [outboundcid] =>
-            [tech] => sip
+            [tech] => pjsip
             [parameters] => Array
                 (
                     [dtmfmode] => rfc2833
@@ -151,7 +152,7 @@ class paloSantoExtensionsBatch
                     [pickupgroup] =>
                     [disallow] =>
                     [allow] =>
-                    [dial] => SIP/1086
+                    [dial] => PJSIP/1086
                     [accountcode] =>
                     [type] => friend
                     [host] => dynamic
@@ -362,7 +363,8 @@ class paloSantoExtensionsBatch
 
         // Construir mapa de posición de columna a clave correspondiente
         $mapaCol = array();
-        $tupla = fgetcsv($hArchivo, 4096, ',');
+        $tupla = fgetcsv($hArchivo, 4096, ',', '"', '');
+        if (!is_array($tupla)) $tupla = array();
         foreach ($tupla as $i => $h) {
             if (isset($fieldTags[$h])) $mapaCol[$i] = $fieldTags[$h];
         }
@@ -382,9 +384,11 @@ class paloSantoExtensionsBatch
         // Cargar el resto del archivo
         if ($exito) {
             $numLinea = 2;
-            while ($exito && $tupla = fgetcsv($hArchivo, 4096, ',')) {
+            while ($exito && $tupla = fgetcsv($hArchivo, 4096, ',', '"', '')) {
                 $extension = array('line_number' => $numLinea);
-                foreach ($tupla as $i => $v) if (trim($v) != '') $extension[$mapaCol[$i]] = trim($v);
+                foreach ($tupla as $i => $v) {
+                    if (isset($mapaCol[$i]) && is_string($v) && trim($v) != '') $extension[$mapaCol[$i]] = trim($v);
+                }
 
                 if (!$this->addExtension($extension)) {
                     $this->errMsg = _tr('Line')." $numLinea: ".$this->errMsg;
@@ -430,7 +434,7 @@ class paloSantoExtensionsBatch
         if (!isset($extension['recording_ondemand'])) $extension['recording_ondemand'] = 'disabled';
         $extension['recording_ondemand'] = strtolower($extension['recording_ondemand']);
         if (!in_array($extension['recording_ondemand'], array('enabled', 'disabled')))
-            $extension[$k] = 'disabled';
+            $extension['recording_ondemand'] = 'disabled';
         if (!isset($extension['recording_priority']) ||
             !ctype_digit($extension['recording_priority']))
             $extension['recording_priority'] = 10;
@@ -468,12 +472,17 @@ class paloSantoExtensionsBatch
             $this->errMsg = _tr("Secret weak. Line").": $numLinea";
             return FALSE;
         }
+        $extension['tech'] = strtolower($extension['tech']);
         if (!in_array($extension['tech'], array('sip', 'iax', 'iax2', 'pjsip'))) {
             $this->errMsg = _tr("Error, extension")." ".$extension['extension'].
-                " "._tr("has a wrong tech in line")." $numLinea "._tr("Tech must be sip or iax");
+                " "._tr("has a wrong tech in line")." $numLinea "._tr("Tech must be pjsip or iax2 (sip is imported as pjsip)");
             return FALSE;
         }
         if ($extension['tech'] == 'iax') $extension['tech'] = 'iax2';
+        if ($extension['tech'] == 'sip') {
+            // chan_sip does not exist on Asterisk 21+: legacy SIP rows are imported as PJSIP
+            $extension = $this->_translateLegacySip($extension);
+        }
 
         // Ninguno de los valores admite saltos de línea
         foreach ($extension as $k => $v) {
@@ -518,8 +527,50 @@ class paloSantoExtensionsBatch
         }
 
         $this->_batch[$extension['extension']] = $extension;
+        if (!empty($extension['translated_from_sip'])) $this->_numSipTranslated++;
 
         return TRUE;
+    }
+
+    /**
+     * Number of accepted extensions whose CSV tech was the legacy 'sip' and that will be
+     * written as PJSIP devices.
+     */
+    function getNumSipTranslated() { return $this->_numSipTranslated; }
+
+    /**
+     * Convert a CSV row with the legacy chan_sip tech into a PJSIP row: tech becomes
+     * 'pjsip', the chan_sip transport list ("udp", "ws,wss,udp", "no") becomes the
+     * issabelPBX PJSIP transport name, and chan_sip encryption=yes becomes SDES.
+     */
+    private function _translateLegacySip($extension)
+    {
+        $extension['tech'] = 'pjsip';
+        $extension['translated_from_sip'] = TRUE;
+        if (isset($extension['transport'])) {
+            $extension['transport'] = $this->_pjsipTransport($extension['transport']);
+        }
+        if (isset($extension['encryption'])) {
+            $enc = strtolower($extension['encryption']);
+            if ($enc == 'yes') $extension['encryption'] = 'sdes';
+            elseif (!in_array($enc, array('no', 'sdes', 'dtls'))) $extension['encryption'] = 'no';
+        }
+        return $extension;
+    }
+
+    /**
+     * Map a transport value to one of the PJSIP transports issabelPBX defines
+     * (transport-udp|tcp|tls|ws|wss). Unknown values fall back to transport-udp,
+     * the issabelPBX default for new PJSIP devices.
+     */
+    private function _pjsipTransport($transport)
+    {
+        $valid = array('transport-udp', 'transport-tcp', 'transport-tls', 'transport-ws', 'transport-wss');
+        $transport = strtolower(trim((string)$transport));
+        if (in_array($transport, $valid)) return $transport;
+        $first = trim(strtok($transport, ','));
+        if (in_array('transport-'.$first, $valid)) return 'transport-'.$first;
+        return 'transport-udp';
     }
 
     /**
@@ -583,126 +634,144 @@ class paloSantoExtensionsBatch
         return $exito;
     }
 
+    /**
+     * Value of an amportal.conf setting as read by paloConfig, or $default when unset.
+     */
+    private function _ampConf($key, $default)
+    {
+        return (isset($this->_amportal[$key]['valor']) && $this->_amportal[$key]['valor'] !== '')
+            ? $this->_amportal[$key]['valor'] : $default;
+    }
+
+    /**
+     * Dial string of the device: PJSIP/<ext> or IAX2/<ext>.
+     */
+    private function _dialString($extension)
+    {
+        return (($extension['tech'] == 'iax2') ? 'IAX2/' : 'PJSIP/').$extension['extension'];
+    }
+
+    /**
+     * Rows (keyword => data) of the sip/iax table for one extension.
+     *
+     * For PJSIP this is exactly the keyword set the issabelPBX GUI stores for a new
+     * pjsip device (core devtechs 'pjsip' devinfo_* fields as saved by
+     * core_devices_addsip($account, 'pjsip'), plus its trailing 'account' and
+     * 'callerid'), with the same defaults (DEVICE_* settings from amportal.conf).
+     */
+    private function _buildTechProperties($extension)
+    {
+        $ext = $extension['extension'];
+        $v = function ($key, $default) use ($extension) {
+            return isset($extension[$key]) ? $extension[$key] : $default;
+        };
+
+        if ($extension['tech'] == 'iax2') {
+            return array(
+                'callerid'      =>  'device <'.$ext.'>',
+                'account'       =>  $ext,
+                'mailbox'       =>  $ext.(($extension['voicemail'] == 'enable') ? '@default' : '@device'),
+                'accountcode'   =>  $v('accountcode', ''),
+                'allow'         =>  $v('allow', ''),
+                'disallow'      =>  $v('disallow', ''),
+                'qualify'       =>  'yes',
+                'type'          =>  'friend',
+                'host'          =>  'dynamic',
+                'context'       =>  $extension['context'],
+                'secret'        =>  $extension['secret'],
+                'deny'          =>  $extension['deny'],
+                'permit'        =>  $extension['permit'],
+                'nat'           =>  $v('nat', ''),
+                'dial'              =>  'IAX2/'.$ext,
+                'port'              =>  4569,
+                'requirecalltoken'  =>  'yes',
+                'setvar'            =>  'REALCALLERIDNUM='.$ext,
+                'transfer'  =>  'yes',
+            );
+        }
+
+        // PJSIP (issabelPBX core functions.inc.php, devtechs 'pjsip')
+        return array(
+            'secret'                       =>  $extension['secret'],
+            'dtmfmode'                     =>  $v('dtmfmode', 'rfc2833'),
+            'context'                      =>  $extension['context'],
+            'trustrpid'                    =>  $this->_ampConf('DEVICE_SIP_TRUSTRPID', 'yes'),
+            'sendrpid'                     =>  $this->_ampConf('DEVICE_SIP_SENDRPID', 'no'),
+            'qualifyfreq'                  =>  $this->_ampConf('DEVICE_SIP_QUALIFYFREQ', '60'),
+            'transport'                    =>  $this->_pjsipTransport($v('transport', 'transport-udp')),
+            'rtcp_mux'                     =>  $v('rtcp_mux', 'no'),
+            'callgroup'                    =>  $v('callgroup', $this->_ampConf('DEVICE_CALLGROUP', '')),
+            'pickupgroup'                  =>  $v('pickupgroup', $this->_ampConf('DEVICE_PICKUPGROUP', '')),
+            'disallow'                     =>  $v('disallow', $this->_ampConf('DEVICE_DISALLOW', '')),
+            'allow'                        =>  $v('allow', $this->_ampConf('DEVICE_ALLOW', '')),
+            'dial'                         =>  'PJSIP/'.$ext,
+            'accountcode'                  =>  $v('accountcode', ''),
+            'mailbox'                      =>  $ext,
+            'deny'                         =>  $extension['deny'],
+            'permit'                       =>  $extension['permit'],
+            'ice_support'                  =>  $v('icesupport', 'no'),
+            'use_avpf'                     =>  $v('avpf', 'no'),
+            'dtls_cert_file'               =>  $v('dtlscertfile', ''),
+            'dtls_private_key'             =>  $v('dtlsprivatekey', ''),
+            'dtls_ca_file'                 =>  $v('dtlscafile', ''),
+            'dtls_setup'                   =>  $v('dtlssetup', 'actpass'),
+            'dtls_verify'                  =>  $v('dtlsverify', 'no'),
+            'media_encryption'             =>  $v('encryption', 'no'),
+            'message_context'              =>  $v('message_context', ''),
+            'subscribe_context'            =>  $v('subscribe_context', ''),
+            'allow_subscribe'              =>  $v('allow_subscribe', 'yes'),
+            'stir_shaken'                  =>  $v('stir_shaken', 'off'),
+            'nat'                          =>  $v('nat', $this->_ampConf('DEVICE_SIP_NAT', 'no')),
+            'max_contacts'                 =>  $v('max_contacts', '1'),
+            'remove_existing'              =>  'no',
+            'qualify_timeout'              =>  $v('qualify_timeout', '3.0'),
+            'authenticate_qualify'         =>  $v('authenticate_qualify', 'no'),
+            'direct_media'                 =>  $v('direct_media', $this->_ampConf('DEVICE_SIP_CANREINVITE', 'no')),
+            'media_use_received_transport' =>  $v('media_use_received_transport', 'no'),
+            'outbound_proxy'               =>  '',
+            'account'                      =>  $ext,
+            'callerid'                     =>  $extension['name'].' <'.$ext.'>',
+        );
+    }
+
     private function _updateTechDevices($extension)
     {
-        /* Para la tecnología indicada, se borra la información de la misma
-         * extensión que esté presente en la otra tecnología */
-        if ($extension['tech'] == 'sip' || $extension['tech'] == 'pjsip') $sqlborrar = 'DELETE FROM iax WHERE id = ?';
-        if ($extension['tech'] == 'iax2') $sqlborrar = 'DELETE FROM sip WHERE id = ?';
-        if (!$this->_DB->genQuery($sqlborrar, array($extension['extension']))) {
+        $prop = $this->_buildTechProperties($extension);
+
+        if ($extension['tech'] == 'pjsip') {
+            /* Like an issabelPBX device save (core_devices_delsip + core_devices_addsip):
+             * every previous row of this id is replaced, so stale chan_sip keywords
+             * (host, port, type, username...) do not end up in pjsip.conf. */
+            foreach (array('DELETE FROM iax WHERE id = ?', 'DELETE FROM sip WHERE id = ?') as $sqlborrar) {
+                if (!$this->_DB->genQuery($sqlborrar, array($extension['extension']))) {
+                    $this->errMsg = $this->_DB->errMsg;
+                    return FALSE;
+                }
+            }
+            $sqlinsert = 'INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)';
+            $flag = 2;  // issabelPBX skips flags = 1 rows when generating pjsip.conf
+            foreach ($prop as $k => $v) {
+                if (!$this->_DB->genQuery($sqlinsert, array($extension['extension'], $k, $v, $flag++))) {
+                    $this->errMsg = "Ext: {$extension['extension']} - "._tr('Error updating Tech').': '.$this->_DB->errMsg;
+                    return FALSE;
+                }
+            }
+            return TRUE;
+        }
+
+        /* IAX2: the same extension present in the sip table is removed, then each
+         * property is updated or inserted */
+        if (!$this->_DB->genQuery('DELETE FROM sip WHERE id = ?', array($extension['extension']))) {
             $this->errMsg = $this->_DB->errMsg;
             return FALSE;
         }
+        $sqlleer = "SELECT COUNT(*) AS n FROM iax WHERE id = ? AND keyword = ?";
+        $sqlupdate = "UPDATE iax SET data = ? WHERE id = ? AND keyword = ? AND -1 <> ?";
+        $sqlinsert = "INSERT INTO iax (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
 
-        // Sentencias a usar para probar y actualizar cada propiedad
-        if ($extension['tech'] == 'sip') $tabla = 'sip';
-        if ($extension['tech'] == 'pjsip') $tabla = 'sip';
-        if ($extension['tech'] == 'iax2') $tabla = 'iax';
-        $sqlleer = "SELECT COUNT(*) AS n FROM $tabla WHERE id = ? AND keyword = ?";
-        $sqlupdate = "UPDATE $tabla SET data = ? WHERE id = ? AND keyword = ? AND -1 <> ?";
-        $sqlinsert = "INSERT INTO $tabla (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
-
-        // Las propiedades a insertar o actualizar para la extensión
-        $prop = array(
-            'callerid'      =>  'device <'.$extension['extension'].'>',
-            'account'       =>  $extension['extension'],
-            'mailbox'       =>  $extension['extension'].(($extension['voicemail'] == 'enable') ? '@default' : '@device'),
-            'accountcode'   =>  isset($extension['accountcode']) ? $extension['accountcode']:'',
-            'allow'         =>  isset($extension['allow']) ? $extension['allow'] : '',
-            'disallow'      =>  isset($extension['disallow']) ? $extension['disallow'] : '',
-            'qualify'       =>  'yes',
-            'type'          =>  'friend',
-            'host'          =>  'dynamic',
-            'context'       =>  $extension['context'],
-            'secret'        =>  $extension['secret'],
-            'deny'          =>  $extension['deny'],
-            'permit'        =>  $extension['permit'],
-            'nat'           =>  isset($extension['nat']) ? $extension['nat']:'',
-
-            //IssabelPBX 2.11: recording ya no se usa en mysql sino en astdb
-            //'record_out'    =>  $extension['record_out'],
-            //'record_in'     =>  $extension['record_in'],
-        );
-        if ($extension['tech'] == 'iax2') {
-            $prop = array_merge($prop, array(
-                'dial'              =>  'IAX2/'.$extension['extension'],
-                'port'              =>  4569,
-                'requirecalltoken'  =>  'yes',
-                'setvar'            =>  'REALCALLERIDNUM='.$extension['extension'],
-
-                // IssabelPBX 2.11: parámetro ya no aparece
-                //'notransfer'        =>  'yes',
-
-                // IssabelPBX 2.11: nuevos parámetros IAX2
-                'transfer'  =>  'yes',
-            ));
-        } elseif ($extension['tech'] == 'pjsip') {
-
-            $prop = array_merge($prop, array(
-                'dial'                         =>  'PJSIP/'.$extension['extension'],
-                'pickupgroup'                  =>  isset($extension['pickupgroup']) ? $extension['pickupgroup'] : '',
-                'callgroup'                    =>  isset($extension['callgroup']) ? $extension['callgroup'] : '',
-                'rtp_symmetric'                =>  isset($extension['rtp_symmetric']) ? $extension['rtp_symmetric'] : 'yes',
-                'force_rport'                  =>  isset($extension['force_rport']) ? $extension['force_rport'] : 'yes',
-                'rewrite_contact'              =>  isset($extension['rewrite_contact']) ? $extension['rewrite_contact'] : 'yes',
-                'stir_shaken'                  =>  isset($extension['stir_shaken']) ? $extension['stir_shaken'] : 'off',
-                'dtmfmode'                     =>  isset($extension['dtmfmode']) ? $extension['dtmfmode'] : 'rfc2833',
-                'qualifyfreq'                  =>  '60',
-                'transport'                    =>  isset($extension['transport']) ? $extension['transport']:'',
-                'dtls_cert_file'               =>  isset($extension['dtlscertfile']) ? $extension['dtlscertfile']:'',
-                'dtls_ca_file'                 =>  isset($extension['dtlscafile']) ? $extension['dtlscafile']:'',
-                'dtls_private_key'             =>  isset($extension['dtlsprivatekey']) ? $extension['dtlsprivatekey']:'',
-                'message_context'              =>  isset($extension['message_context']) ? $extension['message_context']:'',
-                'subscribe_context'            =>  isset($extension['subscribe_context']) ? $extension['subscribe_context']:'',
-                'allow_subscribe'              =>  isset($extension['allow_subscribe']) ? $extension['allow_subscribe']:'',
-                'max_contacts'                 =>  isset($extension['max_contacts']) ? $extension['max_contacts']:'',
-                'qualify_timeout'              =>  isset($extension['qualify_timeout']) ? $extension['qualify_timeout']:'3.0',
-                'authenticate_qualify'         =>  isset($extension['authenticate_qualify']) ? $extension['authenticate_qualify']:'',
-                'use_avpf'                     =>  isset($extension['avpf']) ? $extension['avpf']:'',
-                'ice_support'                  =>  isset($extension['icesupport']) ? $extension['icesupport']:'',
-                'rtcp_mux'                     =>  isset($extension['rtcp_mux']) ? $extension['rtcp_mux']:'',
-                'direct_media'                 =>  isset($extension['direct_media']) ? $extension['direct_media']:'',
-                'media_use_received_transport' =>  isset($extension['media_use_received_transport']) ? $extension['media_use_received_transport']:'',
-                'media_encryption'             =>  isset($extension['encryption']) ? $extension['encryption']:'no',
-                'dtls_verify'                  =>  isset($extension['dtlsverify']) ? $extension['dtlsverify']:'no',
-                'dtls_setup'                   =>  isset($extension['dtlssetup']) ? $extension['dtlssetup']:'',
-                'trust_id_inbound'             =>  'yes',
-                'sendrpid'                     =>  'no',
-            ));
-
-
-        } elseif ($extension['tech'] == 'sip') {
-            $prop = array_merge($prop, array(
-                'dial'              =>  'SIP/'.$extension['extension'],
-                'port'              =>  isset($extension['port']) ? $extension['port'] : '5060',
-                'pickupgroup'       =>  isset($extension['pickupgroup']) ? $extension['pickupgroup'] : '',
-                'callgroup'         =>  isset($extension['callgroup']) ? $extension['callgroup'] : '',
-                'canreinvite'       =>  'no',
-                'dtmfmode'          =>  'rfc2833',
-
-                // IssabelPBX 2.11: nuevos parámetros SIP
-                'qualifyfreq'       =>  '60',
-                'trustrpid'         =>  'yes',
-                'sendrpid'          =>  'no',
-                'rtcp_mux'          =>  isset($extension['rtcp_mux']) ? $extension['rtcp_mux']:'',
-                'transport'         =>  isset($extension['transport']) ? $extension['transport']:'no',
-                'encryption'        =>  isset($extension['encryption']) ? $extension['encryption']:'no',
-                'icesupport'        =>  isset($extension['icesupport']) ? $extension['icesupport']:'',
-                'avpf'              =>  isset($extension['avpf']) ? $extension['avpf']:'',
-                'force_avp'         =>  isset($extension['force_avp']) ? $extension['force_avp']:'',
-                'dtlsenable'        =>  isset($extension['dtlsenable']) ? $extension['dtlsenable']:'',
-                'dtlsverify'        =>  isset($extension['dtlsverify']) ? $extension['dtlsverify']:'',
-                'dtlssetup'         =>  isset($extension['dtlssetup']) ? $extension['dtlssetup']:'',
-                'dtlscertfile'      =>  isset($extension['dtlscertfile']) ? $extension['dtlscertfile']:'',
-                'dtlscafile'        =>  isset($extension['dtlscafile']) ? $extension['dtlscafile']:'',
-                'dtlsprivatekey'    =>  isset($extension['dtlsprivatekey']) ? $extension['dtlsprivatekey']:'',
-            ));
-        }
-
-    // Insertar o modificar todas las propiedades
-    $i=0;
-    foreach ($prop as $k => $v) {
-        $i++;
+        $i=0;
+        foreach ($prop as $k => $v) {
+            $i++;
             $tupla = $this->_DB->getFirstRowQuery($sqlleer, TRUE, array($extension['extension'], $k));
             if (!is_array($tupla)) {
                 $this->errMsg = $this->_DB->errMsg;
@@ -751,9 +820,7 @@ class paloSantoExtensionsBatch
 
     private function _updateDevices($extension)
     {
-        if ($extension['tech'] == 'pjsip') $dial = 'PJSIP/'.$extension['extension'];
-        if ($extension['tech'] == 'sip') $dial = 'SIP/'.$extension['extension'];
-        if ($extension['tech'] == 'iax2') $dial = 'IAX2/'.$extension['extension'];
+        $dial = $this->_dialString($extension);
 
         $tupla = $this->_DB->getFirstRowQuery(
             'SELECT COUNT(*) AS n FROM devices WHERE id = ?',
@@ -824,9 +891,7 @@ class paloSantoExtensionsBatch
 
     private function _updateAsteriskDB($extension, $astman)
     {
-        if ($extension['tech'] == 'pjsip') $dial = 'PJSIP/'.$extension['extension'];
-        if ($extension['tech'] == 'sip') $dial = 'SIP/'.$extension['extension'];
-        if ($extension['tech'] == 'iax2') $dial = 'IAX2/'.$extension['extension'];
+        $dial = $this->_dialString($extension);
 
         $dbprops = array(
             'AMPUSER'   => array(
@@ -975,43 +1040,45 @@ class paloSantoExtensionsBatch
         return $exito;
     }
 
+    /**
+     * Apply the new configuration the way issabelPBX "Apply Config" does (do_reload()):
+     * regenerate /etc/asterisk with retrieve_conf, reload Asterisk through AMI and clear
+     * the need_reload flag. The web server already runs as the asterisk user, so
+     * retrieve_conf runs directly. When retrieve_conf fails, need_reload is set (as
+     * issabelPBX needreload() does) so the GUI keeps offering "Apply Config".
+     * PRE_RELOAD/POST_RELOAD hooks and the retired bounce_op.sh are not run from here.
+     */
     private function _recargarAsterisk($astman)
     {
-        $bandera = true;
-
-        if (isset($this->_amportal["PRE_RELOAD"]['valor']) &&
-            !empty($this->_amportal['PRE_RELOAD']['valor'])) {
-            exec( $this->_amportal["PRE_RELOAD"]['valor']);
+        $ampbin = $this->_ampConf('AMPBIN', '/var/lib/asterisk/bin');
+        $retrieve = rtrim($ampbin, '/').'/retrieve_conf';
+        $output = array();
+        $exit_val = -1;
+        if ($ampbin[0] == '/' && is_file($retrieve) && is_executable($retrieve)) {
+            exec(escapeshellarg($retrieve).' 2>&1', $output, $exit_val);
+        }
+        if ($exit_val != 0) {
+            $this->_DB->genQuery("UPDATE admin SET value = 'true' WHERE variable = 'need_reload'");
+            $this->errMsg = _tr('Extensions saved, but retrieve_conf failed: apply the configuration from the PBX menu').
+                ' (exit '.$exit_val.')';
+            return FALSE;
         }
 
-        //para crear los archivos de configuracion en /etc/asterisk
-        $retrieve = $this->_amportal['AMPBIN']['valor'].'/retrieve_conf';
-        exec($retrieve);
-
-        //reload MOH to get around 'reload' not actually doing that, reload asterisk
-        foreach (array("moh reload", "reload") as $c)
-            $astman->command($c);
-
-        if (isset($this->_amportal['FOPRUN']['valor'])) {
-            //bounce op_server.pl
-            $wOpBounce = $this->_amportal['AMPBIN']['valor'].'/bounce_op.sh';
-            exec($wOpBounce.' &>'.$this->_astconfig['astlogdir']['valor'].'/issabelpbx-bounce_op.log');
+        //reload asterisk (Reload also reloads MOH)
+        $r = $astman->Reload();
+        if (!is_array($r) || !isset($r['Response']) || $r['Response'] != 'Success') {
+            $this->_DB->genQuery("UPDATE admin SET value = 'true' WHERE variable = 'need_reload'");
+            $this->errMsg = _tr('Extensions saved, but Asterisk could not be reloaded: apply the configuration from the PBX menu');
+            return FALSE;
         }
 
         //store asterisk reloaded status
         $sql = "UPDATE admin SET value = 'false' WHERE variable = 'need_reload'";
-        if (!$this->_DB->genQuery($sql))
-        {
+        if (!$this->_DB->genQuery($sql)) {
             $this->errMsg = $this->_DB->errMsg;
-            $bandera = false;
+            return FALSE;
         }
-
-        if (isset($this->_amportal["POST_RELOAD"]['valor']) &&
-            !empty($this->_amportal['POST_RELOAD']['valor'])) {
-            exec( $this->_amportal["POST_RELOAD"]['valor']);
-        }
-
-        return $bandera;
+        return TRUE;
     }
 }
 ?>

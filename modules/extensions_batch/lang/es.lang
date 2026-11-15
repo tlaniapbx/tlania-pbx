@@ -61,6 +61,10 @@ $arrLangModule = array(
     "Can't exist a technology empty. Line" => "No puede existir una tecnología vacía. Línea",
     "has a wrong tech in line" => "tiene una tecnología incorrecta en la línea",
     "Tech must be sip or iax" => "Tech debe ser sip o iax",
+    "Tech must be pjsip or iax2 (sip is imported as pjsip)" => "Tech debe ser pjsip o iax2 (sip se importa como pjsip)",
+    "Extensions with tech 'sip' were created as PJSIP (chan_sip is not available on this Asterisk)" => "Las extensiones con tech 'sip' se crearon como PJSIP (chan_sip no está disponible en este Asterisk)",
+    "Extensions saved, but retrieve_conf failed: apply the configuration from the PBX menu" => "Extensiones guardadas, pero retrieve_conf falló: aplique la configuración desde el menú PBX",
+    "Extensions saved, but Asterisk could not be reloaded: apply the configuration from the PBX menu" => "Extensiones guardadas, pero no se pudo recargar Asterisk: aplique la configuración desde el menú PBX",
     "The secret must be minimum" => "El Secret debe tener como mínimo 6 caracteres alfanuméricos, incluído mayúsculas y minúsculas.",
 );
 ?>

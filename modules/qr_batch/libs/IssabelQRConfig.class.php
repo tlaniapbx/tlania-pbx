@@ -28,6 +28,19 @@ class IssabelQRConfig {
 
     var $_DB;
     var $_allips = array();
+    var $errMsg = '';
+
+    /**
+     * paloDB DSN from the amportal.conf settings read by paloConfig. paloDB::parseDSN()
+     * rawurldecode()s user and password, so both are rawurlencode()d here.
+     */
+    static function buildDSN($arrConfig, $dbname)
+    {
+        return $arrConfig['AMPDBENGINE']['valor']."://".
+            rawurlencode($arrConfig['AMPDBUSER']['valor']).":".
+            rawurlencode($arrConfig['AMPDBPASS']['valor'])."@".
+            $arrConfig['AMPDBHOST']['valor']."/".$dbname;
+    }
 
     function __construct()
     {
@@ -36,20 +49,16 @@ class IssabelQRConfig {
         $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
         $arrConfig = $pConfig->leer_configuracion(false);
 
-        $dsnAsterisk = $arrConfig['AMPDBENGINE']['valor']."://".
-            $arrConfig['AMPDBUSER']['valor']. ":".
-            $arrConfig['AMPDBPASS']['valor']. "@".
-            $arrConfig['AMPDBHOST']['valor']."/asterisk";
-
-        $pDB = new paloDB($dsnAsterisk);
+        $pDB = new paloDB(self::buildDSN($arrConfig, 'asterisk'));
 
         if(!empty($pDB->errMsg)) {
-            echo "$this->rutaDB: $pDB->errMsg <br>";
+            $this->errMsg = $pDB->errMsg;
+            echo htmlspecialchars($pDB->errMsg, ENT_COMPAT, 'UTF-8')." <br>";
         } else{
             $this->_DB = $pDB;
             $sPeticionSQL = 'SELECT data FROM sipsettings WHERE keyword="externip_val" UNION SELECT data FROM pjsipsettings WHERE keyword="externip_val"';
             $result = $this->_DB->getFirstRowQuery($sPeticionSQL, TRUE, array());
-            if(count($result)>0) {
+            if(is_array($result) && isset($result['data']) && $result['data'] != '') {
                 $this->_allips[$result['data']]=1;
             }
 
@@ -81,7 +90,8 @@ class IssabelQRConfig {
     {
         $iflist = array(); $if = NULL;
         $output = NULL;
-        exec('/sbin/ip addr show', $output);
+        exec('/usr/sbin/ip addr show', $output);
+        if (!is_array($output)) $output = array();
         $bIsEther = FALSE;
         $ip = NULL;
         foreach ($output as $s) {
@@ -154,6 +164,7 @@ class IssabelQRConfig {
         $sPeticionSQL = 'SELECT name FROM qrcode_templates ORDER BY name';
         $results = $this->_DB->fetchTable($sPeticionSQL, true, array());
         $templates = array();
+        if (!is_array($results)) return $templates;
         foreach($results as $result) {
             $templates[] = $result['name'];
         }
@@ -163,7 +174,7 @@ class IssabelQRConfig {
     public function getTemplate($name) {
         $sPeticionSQL = 'SELECT template FROM qrcode_templates WHERE name=?';
         $result = $this->_DB->getFirstRowQuery($sPeticionSQL, TRUE, array($name));
-        if(count($result)>0) {
+        if(is_array($result) && isset($result['template'])) {
             return $result['template'];
         } else {
             return '';
@@ -171,11 +182,14 @@ class IssabelQRConfig {
     }
 
     public function generateQr($extension,$name,$secret,$server_ip,$template) {
-        $xml = trim(preg_replace('/\s+/', ' ', $template));
-        $xml = preg_replace("/\{SERVER\}/",$server_ip,$xml);
-        $xml = preg_replace("/{EXTENSION}/",$extension,$xml);
-        $xml = preg_replace("/{SECRET}/",$secret,$xml);
-        $xml = preg_replace("/{NAME}/",$name,$xml);
+        // Literal replacement (a secret with $1 or \\ is not a backreference). In XML
+        // templates the values are escaped so & < > ' " keep the document well formed.
+        $xml = trim(preg_replace('/\s+/', ' ', (string)$template));
+        $values = array((string)$server_ip, (string)$extension, (string)$secret, (string)$name);
+        if (substr($xml, 0, 1) == '<') {
+            $values = array_map(function ($v) { return htmlspecialchars($v, ENT_QUOTES | ENT_XML1, 'UTF-8'); }, $values);
+        }
+        $xml = str_replace(array('{SERVER}', '{EXTENSION}', '{SECRET}', '{NAME}'), $values, $xml);
         $tmpfname = tempnam("/tmp", "QR");
         QRcode::png($xml,$tmpfname);
         $imgdata = base64_encode(file_get_contents($tmpfname));

@@ -1,40 +1,140 @@
 <?php
 // This file should be part of issabel-pbx module verison 5, only file needed to wrap issabelPBX
 // It will override standalone issabelPBX authentication/authorization using issabel one instead
+//
+// It is loaded by issabelPBX admin/config.php before anything else (config.php:6-7), so it
+// runs before config.php has parsed the request and before bootstrap.php. When an Issabel
+// web session exists, it bootstraps issabelPBX itself (with issabelPBX's own login bypassed,
+// the Issabel session being the authenticator) and builds $_SESSION['AMP_user'] from the
+// Issabel ACL.
 
 require_once(dirname(__FILE__) . '/libraries/ampuser.class.php'); // must come first if we are loading the object from existing session
 
-if (!isset($_SESSION)) {
-    //start a session if we need one
-    session_set_cookie_params(60 * 60 * 24 * 30);//(re)set session cookie to 30 days
-    ini_set('session.gc_maxlifetime', 60 * 60 * 24 * 30);//(re)set session to 30 days
-    session_name("issabelSession");
-    session_start();
-    $user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+/**
+ * TRUE when the current request arrived over HTTPS.
+ */
+function issabel_sso_is_https(array $server)
+{
+    if (isset($server['HTTPS']) && $server['HTTPS'] !== '' && strtolower((string)$server['HTTPS']) !== 'off') {
+        return true;
+    }
+    return isset($server['SERVER_PORT']) && (string)$server['SERVER_PORT'] === '443';
 }
 
-if(is_file("../libs/misc.lib.php") ) {
+/**
+ * Cookie parameters for the shared "issabelSession" session. Lifetime 0 (browser session)
+ * matches the Issabel framework login, which keeps the php.ini defaults.
+ */
+function issabel_sso_session_cookie_params($https)
+{
+    return array(
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => (bool)$https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    );
+}
 
-    require_once "../libs/misc.lib.php";
-    require_once "../configs/default.conf.php";
-    require_once "../libs/paloSantoDB.class.php";
-    require_once "../libs/paloSantoACL.class.php";
-    $dsnAsterisk = generarDSNSistema('asteriskuser', 'asterisk', '../');
-
-    if (!isset($_SESSION)) {
-        //start a session if we need one
-        session_name("issabelSession");
-        session_start();
+/**
+ * Make an untrusted value safe for a single audit.log line: non-scalars are dropped,
+ * control characters (CR, LF, TAB, ESC, ...) and Unicode line separators become a space,
+ * and the result is capped to $maxlen bytes.
+ */
+function issabel_sso_log_sanitize($value, $maxlen = 256)
+{
+    if (is_bool($value)) {
+        $value = $value ? '1' : '0';
     }
+    if (!is_scalar($value)) {
+        return '';
+    }
+    $value = (string)$value;
+    $clean = preg_replace('/[\p{Cc}\x{2028}\x{2029}]+/u', ' ', $value);
+    if ($clean === null) {
+        // Not valid UTF-8: fall back to a byte-wise strip
+        $clean = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $value);
+    }
+    if (strlen($clean) > $maxlen) {
+        $clean = (function_exists('mb_strcut') ? mb_strcut($clean, 0, $maxlen, 'UTF-8') : substr($clean, 0, $maxlen)).'...';
+    }
+    return $clean;
+}
+
+/**
+ * Decode the issabelPBX module_xml 'mod_serialized' blob. No objects are ever instantiated;
+ * anything that is not a serialized array yields an empty array.
+ */
+function issabel_sso_unserialize_modules($data)
+{
+    if (!is_string($data) || $data === '') {
+        return array();
+    }
+    $modules = @unserialize($data, array('allowed_classes' => false));
+    return is_array($modules) ? $modules : array();
+}
+
+/**
+ * paloDB DSN for the issabelPBX database. paloDB::parseDSN() rawurldecode()s user and
+ * password, so both are rawurlencode()d here (passwords may contain @ : / %).
+ */
+function issabel_sso_dsn($engine, $user, $pass, $host, $dbname)
+{
+    return $engine.'://'.rawurlencode((string)$user).':'.rawurlencode((string)$pass).'@'.$host.'/'.$dbname;
+}
+
+/**
+ * The bootstrap inputs that issabelPBX config.php derives from the request before it
+ * includes bootstrap.php ($restrict_mods and $bootstrap_settings['skip_astman']). This file
+ * includes bootstrap.php earlier than config.php does, so it must hand bootstrap the same
+ * values config.php would.
+ */
+function issabel_sso_bootstrap_request(array $request)
+{
+    $restrictmods = (isset($request['restrictmods']) && is_string($request['restrictmods'])) ? $request['restrictmods'] : '';
+    $restrict_mods = ($restrictmods !== '') ? array_flip(explode('/', $restrictmods)) : false;
+    $skip_astman = isset($request['skip_astman']) ? $request['skip_astman'] : false;
+    if (isset($request['handler'])) {
+        if ($restrict_mods === false) {
+            $restrict_mods = true;
+        }
+        if (!in_array($request['handler'], array('api', 'reload'), true) && $skip_astman === false) {
+            $skip_astman = true;
+        }
+    }
+    return array('restrict_mods' => $restrict_mods, 'skip_astman' => $skip_astman);
+}
+
+$issabel_web_root = dirname(dirname(__FILE__)).'/';
+$issabel_sso_https = issabel_sso_is_https($_SERVER);
+$allow_direct_access = '';
+
+if (!isset($_SESSION)) {
+    //start a session if we need one
+    session_set_cookie_params(issabel_sso_session_cookie_params($issabel_sso_https));
+    session_name("issabelSession");
+    session_start();
+}
+$user = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user'])) ? $_SESSION['issabel_user'] : '';
+
+$issabel_framework_present = is_file($issabel_web_root.'libs/misc.lib.php');
+
+if ($issabel_framework_present) {
+
+    require_once $issabel_web_root.'libs/misc.lib.php';
+    require_once $issabel_web_root.'configs/default.conf.php';
+    require_once $issabel_web_root.'libs/paloSantoDB.class.php';
+    require_once $issabel_web_root.'libs/paloSantoACL.class.php';
 
     if($user!='') {
         $mylang = array('en'=>'en_US','es'=>'es_ES','br'=>'pt_BR');
-        $lang = get_language('../');
+        $lang = get_language($issabel_web_root);
         $finallang = isset($mylang[$lang])?$mylang[$lang]:$lang."_".strtoupper($lang);
-        setcookie("lang", $finallang);
+        setcookie("lang", $finallang, array('secure' => $issabel_sso_https, 'samesite' => 'Lax'));
+        // issabelPBX set_language() reads the cookie in this same request
+        $_COOKIE['lang'] = $finallang;
     }
-
-    $pDB = new paloDB($dsnAsterisk);
 
     $pDBsq = new paloDB($arrConf['issabel_dsn']['acl']);
     if (!empty($pDBsq->errMsg)) {
@@ -54,14 +154,28 @@ if(is_file("../libs/misc.lib.php") ) {
 // If its called from inside an iframe or it is an ajax request from config.php
 // an issabel-framework is installed, authenticate using issabel users instead of issabelpbx
 //
-if(is_file("../libs/misc.lib.php") && $user!='') {
+if($issabel_framework_present && $user!='') {
 
-    //    ( $_SERVER['HTTP_SEC_FETCH_DEST'] <> 'document' || ( preg_match("/admin\/config.php/",$_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_SEC_FETCH_SITE'] == 'same-origin') )) 
+    //    ( $_SERVER['HTTP_SEC_FETCH_DEST'] <> 'document' || ( preg_match("/admin\/config.php/",$_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_SEC_FETCH_SITE'] == 'same-origin') ))
     $allow_direct_access = '1';
+
+    // Hand bootstrap.php what config.php would (it has not parsed the request yet) and skip
+    // issabelPBX's own login (gui_auth.php): the Issabel session authenticates this request.
+    $issabel_sso_boot = issabel_sso_bootstrap_request($_REQUEST);
+    $restrict_mods = $issabel_sso_boot['restrict_mods'];
+    $bootstrap_settings['skip_astman'] = $issabel_sso_boot['skip_astman'];
+    $bootstrap_settings['issabelpbx_auth'] = false;
 
     if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
         include_once('/etc/asterisk/issabelpbx.conf');
     }
+
+    $pDB = new paloDB(issabel_sso_dsn(
+        isset($amp_conf['AMPDBENGINE']) ? $amp_conf['AMPDBENGINE'] : 'mysql',
+        isset($amp_conf['AMPDBUSER']) ? $amp_conf['AMPDBUSER'] : '',
+        isset($amp_conf['AMPDBPASS']) ? $amp_conf['AMPDBPASS'] : '',
+        isset($amp_conf['AMPDBHOST']) ? $amp_conf['AMPDBHOST'] : 'localhost',
+        !empty($amp_conf['AMPDBNAME']) ? $amp_conf['AMPDBNAME'] : 'asterisk'));
 
     $allprivs    = array();
     $id_resource = $pACL->getIdResource('pbxadmin');
@@ -69,8 +183,10 @@ if(is_file("../libs/misc.lib.php") && $user!='') {
     if($id_group === false) { $id_group=1; }
     $privs       = $pACL->getModulePrivileges('pbxadmin');
 
-    foreach($privs as $idx=>$priv) {
-        $allprivs[]=$priv['privilege'];
+    if (is_array($privs)) {
+        foreach($privs as $idx=>$priv) {
+            $allprivs[]=$priv['privilege'];
+        }
     }
 
     $username = "admin"; // no matter the user, login as admin, we will set permissions down bellow
@@ -87,7 +203,7 @@ if(is_file("../libs/misc.lib.php") && $user!='') {
 
     $query = "SELECT `data` FROM `module_xml` WHERE `id` = 'mod_serialized'";
     $module_serialized = $pDB->getFirstRowQuery($query, false, array());
-    $unserialized = unserialize($module_serialized[0]);
+    $unserialized = issabel_sso_unserialize_modules(is_array($module_serialized) && isset($module_serialized[0]) ? $module_serialized[0] : null);
 
     // special issabelPBX section, not in modules.xml, needed for reload bar and also device type selection on extensions section
     $adddevice = array('menuitems'=>array('999'=>'Add Devices'),'embedcategory'=>'dummy');
@@ -103,7 +219,7 @@ if(is_file("../libs/misc.lib.php") && $user!='') {
     $noadmin=0;
 
     foreach($unserialized as $modulekey=>$moduledata) {
-        if(isset($moduledata['embedcategory'])) {
+        if(is_array($moduledata) && isset($moduledata['embedcategory']) && isset($moduledata['menuitems']) && is_array($moduledata['menuitems'])) {
             foreach($moduledata['menuitems'] as $urlkey=>$name) {
 
                 // if module does not exists as privilege, insert it and grant administrator access
@@ -114,121 +230,67 @@ if(is_file("../libs/misc.lib.php") && $user!='') {
                 }
 
                 if (!$pACL->hasModulePrivilege($user, 'pbxadmin', $urlkey)) {
-                    //echo "salteo $user =  $urlkey<br>";
                     $noadmin=1;
                     continue;
                 }
 
                 $_SESSION['AMP_user']->allowSection($urlkey);
-                //echo "permito ($modulekey) $user = $urlkey<bR>";
             }
         }
     }
 
-    if($noadmin==0) { 
-        // $_SESSION['AMP_user']->setAdmin();
-    }
-
     set_language();
 
-    // Audit
-    
-    
-    $logvars = array(
-        'action'             => null,
-        'confirm_email'      => '',
-        'confirm_password'   => '',
-        'display'            => '',
-        'extdisplay'         => null,
-        'email_address'      => '',
-        'fw_popover'         => '',
-        'fw_popover_process' => '',
-        'logout'             => false,
-        'password'           => '',
-        'quietmode'          => '',
-        'restrictmods'       => false,
-        'skip'               => 0,
-        'skip_astman'        => false,
-        'type'               => '',
-        'username'           => '',
+    // Audit: one sanitized line per action. Only the fields below are logged, never
+    // passwords or secrets.
+    $issabel_sso_logfields = array(
+        'extension'       => 'extension=',
+        'routename'       => 'route=',
+        'trunk_name'      => 'trunk=',
+        'account'         => '',
+        'displayname'     => 'Display Name=',
+        'name'            => 'Name=',
+        'extdisplay'      => '',
+        'announcement_id' => 'Announcement ID=',
+        'cid_id'          => 'Set CID ID=',
+        'qlog_id'         => 'Queue Log ID=',
+        'description'     => 'Desc=',
+        'fc_description'  => 'Desc=',
+        'destdial'        => 'Dial=',
+        'callbacknum'     => 'Dial=',
+        'tech'            => 'TECH=',
+        'customcontext'   => 'COS=',
     );
 
-    $action  = isset($_POST['action'])?$_POST['action'].' ':'';
-    $display = isset($_POST['display'])?$_POST['display'].' ':'';
-
-    $logMSG="issabelPBX ".$display.$action;
-
-    if(isset($_POST['extension'])) {
-        $logMSG .= "extension=".$_POST['extension']." ";
+    $logMSG = "issabelPBX ";
+    foreach (array('display', 'action') as $k) {
+        if (isset($_POST[$k])) {
+            $logMSG .= issabel_sso_log_sanitize($_POST[$k])." ";
+        }
     }
-    if(isset($_POST['routename'])) {
-        $logMSG .= "route=".$_POST['routename']." ";
-    }
-    if(isset($_POST['trunk_name'])) {
-        $logMSG .= "trunk=".$_POST['trunk_name']." ";
-    }
-    if(isset($_POST['account'])) {
-        $logMSG .= $_POST['account']." ";
-    }
-    if(isset($_POST['displayname'])) {
-        $logMSG .= "Display Name=".$_POST['displayname']." ";
-    }
-    if(isset($_POST['name'])) {
-        $logMSG .= "Name=".$_POST['name']." ";
-    }
-    if(isset($_POST['extdisplay']) && !isset($_POST['extension'])) {
-        $logMSG .= $_POST['extdisplay']." ";
-    }
-    if(isset($_POST['announcement_id'])) {
-        $logMSG .= "Announcement ID=".$_POST['announcement_id']." ";
-    }
-    if(isset($_POST['cid_id'])) {
-        $logMSG .= "Set CID ID=".$_POST['cid_id']." ";
-    }
-    if(isset($_POST['qlog_id'])) {
-        $logMSG .= "Queue Log ID=".$_POST['qlog_id']." ";
-    }
-    if(isset($_POST['description'])) {
-        $logMSG .= "Desc=".$_POST['description']." ";
-    }
-    if(isset($_POST['fc_description'])) {
-        $logMSG .= "Desc=".$_POST['fc_description']." ";
-    }
-    if(isset($_POST['destdial'])) {
-        $logMSG .= "Dial=".$_POST['destdial']." ";
-    }
-    if(isset($_POST['callbacknum'])) {
-        $logMSG .= "Dial=".$_POST['callbacknum']." ";
-    }
-    if(isset($_POST['tech'])) {
-        $logMSG .= "TECH=".$_POST['tech']." ";
-    }
-    if(isset($_POST['customcontext'])) {
-        $logMSG .= "COS=".$_POST['customcontext']." ";
-    }
-
-
-    foreach ($logvars as $k => $v) {
-        //set message for audit.log
-        if ($logvars[$k] != null && $logvars[$k] != "") {
-            $logMSG .= $k . "=" . $logvars[$k] . " ";
+    foreach ($issabel_sso_logfields as $k => $label) {
+        if ($k == 'extdisplay' && isset($_POST['extension'])) {
+            continue;
+        }
+        if (isset($_POST[$k])) {
+            $logMSG .= $label.issabel_sso_log_sanitize($_POST[$k])." ";
         }
     }
 
-    $ipaddr = $_SERVER['REMOTE_ADDR'];
+    $log_user = issabel_sso_log_sanitize($user, 64);
+    $ipaddr = issabel_sso_log_sanitize(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', 64);
 
     if(isset($_POST['action'])) {
-        writeLOG("audit.log", "PBX $user: User $user performed an action [".trim($logMSG)."] from $ipaddr.");
+        writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user performed an action [".trim($logMSG)."] from $ipaddr.", 2048));
     }
 
-    if(isset($_POST['handler'])) {
-        if($_POST['handler']=='reload') {
-            writeLOG("audit.log", "PBX $user: User $user applied changes from $ipaddr.");
-        }
+    if(isset($_POST['handler']) && $_POST['handler']==='reload') {
+        writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user applied changes from $ipaddr.", 2048));
     }
 } else {
-    if($allow_direct_access==0) {
-	$display='noaccess';
-       // die("no direct script access allowed");
+    // NOTE: config.php re-reads $display from the request right after this file, so this
+    // assignment does not currently block direct access (pre-existing behaviour).
+    if((string)$allow_direct_access !== '1') {
+        $display='noaccess';
     }
 }

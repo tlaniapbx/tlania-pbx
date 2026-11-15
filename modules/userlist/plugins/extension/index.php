@@ -95,8 +95,8 @@ class paloUserPlugin_extension extends paloSantoUserPluginBase
 
     function runPostCreateUser($smarty, $username, $id_user)
     {
-        $r = $this->_pACL->setUserExtension($username,
-            (trim($_POST['extension']) == '') ? NULL : trim($_POST['extension']));
+        $extension = (isset($_POST['extension']) && is_string($_POST['extension'])) ? trim($_POST['extension']) : '';
+        $r = $this->_pACL->setUserExtension($username, ($extension == '') ? NULL : $extension);
         if (!$r) {
             $smarty->assign(array(
                 'mb_title'  =>  'ERROR',
