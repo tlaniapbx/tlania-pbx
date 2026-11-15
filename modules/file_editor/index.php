@@ -23,6 +23,7 @@
 require_once "libs/paloSantoForm.class.php";
 require_once("libs/paloSantoGrid.class.php");
 require_once "libs/misc.lib.php";
+require_once "libs/paloSantoACL.class.php";
 
 if (file_exists("/var/lib/asterisk/agi-bin/phpagi-asmanager.php")) {
 require_once "/var/lib/asterisk/agi-bin/phpagi-asmanager.php";
@@ -31,12 +32,23 @@ require_once "/var/lib/asterisk/agi-bin/phpagi-asmanager.php";
 function _moduleContent(&$smarty, $module_name)
 {
     include_once "modules/$module_name/configs/default.conf.php";
+    include_once "modules/$module_name/libs/paloSantoFileEditor.class.php";
 
     load_language_module($module_name);
 
     global $arrConf;
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
+
+    // Editing Asterisk configuration is restricted to administrators,
+    // independently of the menu ACL.
+    $pACL = new paloACL(new paloDB($arrConf['issabel_dsn']['acl']));
+    $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
+    if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
+        $smarty->assign("mb_title", _tr("ERROR"));
+        $smarty->assign("mb_message", _tr("Only administrators can edit Asterisk configuration files"));
+        return '';
+    }
 
     //folder path for custom templates
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
@@ -60,17 +72,24 @@ function _moduleContent(&$smarty, $module_name)
 
 function listarArchivos($module_name, $smarty, $local_templates_dir, $sDirectorio)
 {
-    // Función que rechaza los directorios punto y doble punto
-    function _reject_dotdirs($s) { return !($s == '.' || $s == '..'); }
+    // Only editable *.conf files (see paloSantoFileEditor) are listed
     $listaArchivos = (file_exists($sDirectorio) && is_dir($sDirectorio))
-        ? array_filter(scandir($sDirectorio), '_reject_dotdirs')
-        : NULL;
+        ? scandir($sDirectorio)
+        : FALSE;
     if (!is_array($listaArchivos)) {
         $smarty->assign("msj_err", _tr('This is not a valid directory'));
+        $listaArchivos = array();
     }
+    $t = array();
+    foreach ($listaArchivos as $sArchivo) {
+        $sRuta = paloSantoFileEditor::resolvePath($sDirectorio, $sArchivo, TRUE);
+        if (!is_null($sRuta)) $t[$sArchivo] = $sRuta;
+    }
+    $listaRutas = $t;
+    $listaArchivos = array_keys($t);
 
     // Filtrar por la cadena indicada en el filtro
-    $sSubStrArchivo = getParameter('file');
+    $sSubStrArchivo = (string)getParameter('file');
     if ($sSubStrArchivo != '') {
         $t = array();
         foreach ($listaArchivos as $sArchivo) {
@@ -93,7 +112,7 @@ function listarArchivos($module_name, $smarty, $local_templates_dir, $sDirectori
 		    'page'	=>  getParameter('page'),
                 )),
                 htmlentities($sArchivo, ENT_COMPAT, 'UTF-8')),
-            filesize($sDirectorio.$sArchivo),
+            filesize($listaRutas[$sArchivo]),
         );
     }
     ////PARA EL PAGINEO
@@ -119,7 +138,7 @@ function listarArchivos($module_name, $smarty, $local_templates_dir, $sDirectori
     if(empty($_POST))
 	$_POST = $arr;
 
-    $oGrid->addFilterControl(_tr("Filter applied ")._tr("File")." = ".$sSubStrArchivo, $_POST, array("file" => ""));
+    $oGrid->addFilterControl(_tr("Filter applied ")._tr("File")." = ".htmlentities($sSubStrArchivo, ENT_COMPAT, 'UTF-8'), $_POST, array("file" => ""));
     $htmlFilter = $oForm->fetchForm("$local_templates_dir/new.tpl", _tr("File Editor"), $_POST);
 
     $oGrid->setLimit($limit);
@@ -157,6 +176,7 @@ function modificarArchivo($module_name, $smarty, $local_templates_dir, $sDirecto
     $sNombreArchivo = '';
     $sMensajeStatus = '';
 
+    $sContenidoNuevo = isset($_POST['content']) ? str_replace("\r\n", "\n", (string)$_POST['content']) : '';
     if(isset($_POST['Reload'])){
         $parameters = array('Command'=>"module reload");
         $result = AsteriskManagerAPI("Command",$parameters,true);
@@ -175,12 +195,15 @@ function modificarArchivo($module_name, $smarty, $local_templates_dir, $sDirecto
             if (!isset($_POST['basename']) || trim($_POST['basename']) == '') {
                 $sMensajeStatus .= _tr('Please write the file name').'<br/>';
             } else {
-                $sNombreArchivo = basename($_POST['basename'].'.conf');
+                $sNombreArchivo = trim((string)$_POST['basename']).'.conf';
+                $sRuta = paloSantoFileEditor::resolvePath($sDirectorio, $sNombreArchivo, FALSE);
                 /* Los datos del archivo se envían desde el navegador con líneas
                    separadas por CRLF que debe ser convertido a LF para estilo Unix
                  */
-                if (file_put_contents($sDirectorio.$sNombreArchivo,
-                        str_replace("\r\n", "\n", $_POST['content'])) === FALSE) {
+                if (is_null($sRuta)) {
+                    $sMensajeStatus .= _tr('Invalid file name or file already exists').'<br/>';
+                    $sNombreArchivo = '';
+                } elseif (file_put_contents($sRuta, $sContenidoNuevo) === FALSE) {
                     $sMensajeStatus .= _tr("This file doesn't have permisses to write").'<br/>';
                 } else {
                     $sMensajeStatus .= _tr("The changes was saved in the file").'<br/>';
@@ -188,30 +211,33 @@ function modificarArchivo($module_name, $smarty, $local_templates_dir, $sDirecto
             }
         }
     } elseif ($sAccion == 'edit') {
-        $sNombreArchivo = basename(getParameter('file'));
-        if (is_null($sNombreArchivo) ||
-            !file_exists($sDirectorio.$sNombreArchivo)) {
+        $sNombreArchivo = (string)getParameter('file');
+        $sRuta = paloSantoFileEditor::resolvePath($sDirectorio, $sNombreArchivo, TRUE);
+        if (is_null($sRuta)) {
             Header("Location: ?menu=$module_name");
             return '';
+        }
+
+        if (paloSantoFileEditor::isGeneratedByIssabelPBX($sRuta)) {
+            $sMensajeStatus .= '<b>'._tr('Warning: this file is regenerated by IssabelPBX, manual changes will be lost on the next Apply Config. Use the matching *_custom.conf file instead.').'</b><br/>';
         }
 
         if (isset($_POST['Guardar'])) {
             /* Los datos del archivo se envían desde el navegador con líneas
                separadas por CRLF que debe ser convertido a LF para estilo Unix
              */
-            if (!is_writable($sDirectorio.$sNombreArchivo) ||
-                file_put_contents($sDirectorio.$sNombreArchivo,
-                    str_replace("\r\n", "\n", $_POST['content'])) === FALSE) {
+            if (!is_writable($sRuta) ||
+                file_put_contents($sRuta, $sContenidoNuevo) === FALSE) {
                 $sMensajeStatus .= _tr("This file doesn't have permisses to write").'<br/>';
             } else {
                 $sMensajeStatus .= _tr("The changes was saved in the file").'<br/>';
             }
         } else {
-            if (!is_writable($sDirectorio.$sNombreArchivo)) {
+            if (!is_writable($sRuta)) {
                 $sMensajeStatus .= _tr("This file doesn't have permisses to write").'<br/>';
             }
         }
-        $sContenido = file_get_contents($sDirectorio.$sNombreArchivo);
+        $sContenido = file_get_contents($sRuta);
         if ($sContenido === FALSE) {
             $sMensajeStatus .= _tr("This file doesn't have permisses to read").'<br/>';
         }
@@ -262,6 +288,7 @@ function AsteriskManagerAPI($action, $parameters, $return_data=false)
     $astman_user = 'admin';
     $astman_pwrd = obtenerClaveAMIAdmin();
 
+    if (!class_exists('AGI_AsteriskManager')) return false;
     $astman = new AGI_AsteriskManager();
 
     if (!$astman->connect("$astman_host", "$astman_user" , "$astman_pwrd")) {
@@ -269,7 +296,7 @@ function AsteriskManagerAPI($action, $parameters, $return_data=false)
     } else{
         $salida = $astman->send_request($action, $parameters);
         $astman->disconnect();
-        if (strtoupper($salida["Response"]) != "ERROR") {
+        if (is_array($salida) && isset($salida["Response"]) && strtoupper($salida["Response"]) != "ERROR") {
             if($return_data) return $salida;
             else return explode("\n", $salida["Response"]);
         }else return false;

@@ -37,11 +37,13 @@ class paloSantoVoiceMail
 
     function listVoicemail($param)
     {
+        $directorios = array();
         if (isset($param['extension'])) {
-            if (ctype_digit($param['extension']))
+            if (ctype_digit((string)$param['extension']))
                 $directorios[] = $param['extension'];
-        } else {
-            $directorios = array_filter(scandir(DEFAULT_ASTERISK_VOICEMAIL_BASEDIR), 'ctype_digit');
+        } elseif (is_dir(DEFAULT_ASTERISK_VOICEMAIL_BASEDIR)) {
+            $lista = scandir(DEFAULT_ASTERISK_VOICEMAIL_BASEDIR);
+            if (is_array($lista)) $directorios = array_filter($lista, 'ctype_digit');
         }
         $ts_inicio = isset($param['date_start']) ? strtotime($param['date_start']) : NULL;
         $ts_final = isset($param['date_end']) ? strtotime($param['date_end']) : NULL;
@@ -51,7 +53,9 @@ class paloSantoVoiceMail
         foreach ($directorios as $directorio) {
             $voicemailPath = DEFAULT_ASTERISK_VOICEMAIL_BASEDIR."/$directorio/INBOX";
             if (!is_dir($voicemailPath)) continue;
-            foreach (scandir($voicemailPath) as $file) {
+            $archivos = scandir($voicemailPath);
+            if (!is_array($archivos)) continue;
+            foreach ($archivos as $file) {
                 if (strtolower(substr($file, -4)) == '.txt') {
                     $pConfig = new paloConfig($voicemailPath, $file, "=", "[[:space:]]*=[[:space:]]*");
                     $arrVoiceMailDes = $pConfig->leer_configuracion(FALSE);
@@ -66,9 +70,9 @@ class paloSantoVoiceMail
 
                         $tupla = array(
                             'origtime'      =>  $arrVoiceMailDes['origtime']['valor'],
-                            'callerid'      =>  $arrVoiceMailDes['callerid']['valor'],
-                            'extension'     =>  $arrVoiceMailDes['origmailbox']['valor'],
-                            'duration'      =>  $arrVoiceMailDes['duration']['valor'],
+                            'callerid'      =>  isset($arrVoiceMailDes['callerid']['valor']) ? $arrVoiceMailDes['callerid']['valor'] : '',
+                            'extension'     =>  isset($arrVoiceMailDes['origmailbox']['valor']) ? $arrVoiceMailDes['origmailbox']['valor'] : $directorio,
+                            'duration'      =>  isset($arrVoiceMailDes['duration']['valor']) ? $arrVoiceMailDes['duration']['valor'] : 0,
                             'file'          =>  $file,
                             'mailbox'       =>  $directorio,
                             'recordingfile' =>  NULL,
@@ -104,11 +108,11 @@ class paloSantoVoiceMail
      */
     function resolveVoiceMailFiles($extension, $msgbase)
     {
-        if (!ctype_digit($extension)) {
+        if (!ctype_digit((string)$extension)) {
             $this->errMsg = '(internal) Invalid extension';
             return NULL;
         }
-        if (!preg_match('/^[[:alpha:]]+[[:digit:]]+$/', $msgbase)) {
+        if (!preg_match('/^[[:alpha:]]+[[:digit:]]+$/', (string)$msgbase)) {
             $this->errMsg = '(internal) Invalid message name';
             return NULL;
         }
@@ -163,8 +167,13 @@ class paloSantoVoiceMail
             'operator', 'callback', 'dialout', 'exitcontext',
         );
 
+        $lineas = file(ASTERISK_VOICEMAIL_CONF);
+        if (!is_array($lineas)) {
+            $this->errMsg = "File ".ASTERISK_VOICEMAIL_CONF." could not be read";
+            return FALSE;
+        }
         $new_content = array();
-        foreach (file(ASTERISK_VOICEMAIL_CONF) as $l) {
+        foreach ($lineas as $l) {
             list($old_vmext, $old_vmparam) = $this->_parseVoicemailContext(trim($l));
             if (!is_null($old_vmext) && $new_vmext == $old_vmext) {
                 if (!is_null($new_vmparam)) {
@@ -189,7 +198,9 @@ class paloSantoVoiceMail
 
     function loadConfiguration($extension)
     {
-        foreach (file(ASTERISK_VOICEMAIL_CONF) as $l) {
+        $lineas = is_readable(ASTERISK_VOICEMAIL_CONF) ? file(ASTERISK_VOICEMAIL_CONF) : FALSE;
+        if (!is_array($lineas)) return NULL;
+        foreach ($lineas as $l) {
             list($vmext, $vmparam) = $this->_parseVoicemailContext(trim($l));
             if (!is_null($vmext) && $extension == $vmext)
                 return $vmparam;
@@ -235,8 +246,11 @@ class paloSantoVoiceMail
             isset($vmparam['pager_email_address']) ? $vmparam['pager_email_address'] : '',
         );
         $o = array();
-        foreach ($vmparam['user_options'] as $k => $v) $o[] = "$k=$v";
+        if (isset($vmparam['user_options']) && is_array($vmparam['user_options'])) {
+            foreach ($vmparam['user_options'] as $k => $v) $o[] = "$k=$v";
+        }
         $param[] = implode('|', $o);
-        return "$vmext => ".implode(',', $param)."\n";
+        // A line break in any value would inject extra lines into voicemail.conf
+        return "$vmext => ".str_replace(array("\r", "\n"), '', implode(',', $param))."\n";
     }
 }

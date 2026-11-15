@@ -69,20 +69,49 @@ class core_Voicemail
     /**
      * Constructor
      *
+     * @param   array|null  $ampConf    Parsed amportal.conf (paloConfig format),
+     *                                  read from /etc/amportal.conf when NULL
      */
-    public function core_Voicemail()
+    public function __construct(?array $ampConf = NULL)
     {
         $this->errMsg   = NULL;
         $this->_id_user = NULL;
         $this->_dbCache = array();
         $this->_pACL    = NULL;
-        $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
-        $ampConf = $pConfig->leer_configuracion(false);
-        $this->_astDSN =
-            $ampConf['AMPDBENGINE']['valor']."://".
-            $ampConf['AMPDBUSER']['valor']. ":".
-            $ampConf['AMPDBPASS']['valor']. "@".
-            $ampConf['AMPDBHOST']['valor']."/asterisk";
+        if (is_null($ampConf)) {
+            $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
+            $ampConf = $pConfig->leer_configuracion(false);
+        }
+        $this->_astDSN = self::buildAsteriskDSN(is_array($ampConf) ? $ampConf : array());
+    }
+
+    /**
+     * Build the DSN for the asterisk database from amportal.conf values.
+     * User and password are rawurlencode()d because paloDB::parseDSN()
+     * rawurldecode()s them, so passwords with special characters survive.
+     *
+     * @param   array   $ampConf    Parsed amportal.conf (paloConfig format)
+     * @return  string  DSN
+     */
+    public static function buildAsteriskDSN(array $ampConf)
+    {
+        $v = function ($k, $default = '') use ($ampConf) {
+            return isset($ampConf[$k]['valor']) ? (string)$ampConf[$k]['valor'] : $default;
+        };
+        return $v('AMPDBENGINE', 'mysql')."://".
+            rawurlencode($v('AMPDBUSER')).":".
+            rawurlencode($v('AMPDBPASS'))."@".
+            $v('AMPDBHOST', 'localhost')."/asterisk";
+    }
+
+    /**
+     * DSN for the asterisk database
+     *
+     * @return  string
+     */
+    public function getAsteriskDSN()
+    {
+        return $this->_astDSN;
     }
 
     /**

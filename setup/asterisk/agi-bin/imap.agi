@@ -91,6 +91,18 @@
 #                                                                          #
 ############################################################################
 
+# Missing Perl modules (not guaranteed on EL10) must not break the call:
+# drain the AGI environment, log, and return to the dialplan.
+BEGIN {
+    my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI Mail::IMAPClient MIME::Parser);
+    if (@missing) {
+        while (defined(my $l = <STDIN>)) { last if $l =~ /^\s*$/; }
+        print STDERR "$0: missing Perl module(s): @missing\n";
+        print STDOUT "VERBOSE \"$0: missing Perl module(s): @missing\" 1\n";
+        exit 0;
+    }
+}
+
 use Asterisk::AGI;
 use File::Basename;
 use Mail::IMAPClient;
@@ -138,27 +150,29 @@ my $ONEDAY = (60 * 60) * 24;
 # Notes:  must call with username, password, imap server                    #
 #-----------------------------------------------------------------------------
 
-die "Usage: $0 user&pass&server" if ($#ARGV != 0);
-
-my @auth = split('&', $ARGV0);
-die "Usage: $0 user&pass&server" if ($#auth != 2);
-
 my $AGI  = new Asterisk::AGI;
 my %input = $AGI->ReadParse();
+
+my @auth = (defined $ARGV[0]) ? split('&', $ARGV[0]) : ();
+if ($#ARGV != 0 || $#auth != 2)
+  {
+  $AGI->verbose("Usage: $0 user&pass&server", 1);
+  exit 0;
+  }
 
 $AGI->setcallback(\&myExit);           # Hangup/Error detection
 
 my $IMAP = Mail::IMAPClient->new(
-           User    => $auth0,
-           Password => $auth1,
-           Server  => $auth2);
+           User    => $auth[0],
+           Password => $auth[1],
+           Server  => $auth[2]);
 
 if (! $IMAP->login)
   {
-  $AGI->verbose("Unable to login ($auth0)") if ($DEBUG);
+  $AGI->verbose("Unable to login ($auth[0])") if ($DEBUG);
   #$AGI->stream_file('?????', '""');
   play_text("Sorry, I could not login to the IMAP server!");
-  myExit("Unable to login ($auth0)");
+  myExit("Unable to login ($auth[0])");
   }
 
 if ( ! $IMAP->select("INBOX"))
@@ -292,7 +306,7 @@ if (($new) && ($newmsgcnt < 1))
 
 for ($i=$msgcnt; $i >=0; $i--)
   {
-  $msg = $all$i;
+  $msg = $all[$i];
 
   next if (($new) && (! defined $newMSGs{$msg}));
 
@@ -326,7 +340,7 @@ for ($i=$msgcnt; $i >=0; $i--)
           {
          for $j ($i+1 .. $msgcnt)
            {
-           if (defined $newMSGs{$all$j})
+           if (defined $newMSGs{$all[$j]})
              {
              $newmsg = $j;
              last;
@@ -369,7 +383,7 @@ for ($i=$msgcnt; $i >=0; $i--)
           {
           for ($j = $i-1; $j >= 0; $j--)
            {
-           if (defined $newMSGs{$all$j})
+           if (defined $newMSGs{$all[$j]})
              {
              $newmsg = $j;
              last;
@@ -481,7 +495,7 @@ my ($msgtxt) = @_;
 my $newtxt = '';
 my $parser =  new MIME::Parser;
 
-$parser->output_under('/tmp');
+$parser->output_to_core(1);           # never write message parts to disk
 $parser->decode_headers(1);
 $parser->extract_nested_messages(0);
 $parser->ignore_errors(1);
@@ -780,26 +794,26 @@ my $subj = $IMAP->get_header($msg, 'Subject');
 
 if ($from =~ m|\W+\"*\w+\<|)
   {
-  $from =~ s|^\w*\"*(^\<)+\<*.*$|$1|;
+  $from =~ s|^\w*\"*([^\<]+)\<*.*$|$1|;
   $from =~ s|"||sg;                    # " Fixup colorizers
   }
 else
   {
-  $from =~ s|^.*?\<(^\>)\>.*$|$1|;
+  $from =~ s|^.*?\<([^\>]+)\>.*$|$1|;
   }
 
 $date =~ s|^\S+,*(.*?)$|$1|s;          # Strip DOW name, if present
 $date =~ s|:| |sg;                     # remove colons from time
 
 my @dt = split(' ', $date);
-$dt1 = $MONTHV{$dt1};
+$dt[1] = $MONTHV{$dt[1]};
 
-my $mtime = POSIX::mktime($dt5, $dt4, $dt3, $dt0, $dt1, ($dt2 - 1900));
+my $mtime = POSIX::mktime($dt[5], $dt[4], $dt[3], $dt[0], $dt[1], ($dt[2] - 1900));
 my $ctime = time();
 my @ltime = localtime($ctime);
 
-my $lag = $ltime0 + (60 * $ltime1) + (3600 * $ltime2);
-my $lag2 = ($ltime6 * $ONEDAY) + $lag;
+my $lag = $ltime[0] + (60 * $ltime[1]) + (3600 * $ltime[2]);
+my $lag2 = ($ltime[6] * $ONEDAY) + $lag;
 
 if (($ctime - $lag) <= $mtime)
   {
@@ -812,14 +826,14 @@ elsif ((($ctime - $lag) - $ONEDAY) <= $mtime)
 elsif (($ctime - $lag2) <= $mtime)
   {
   my @ztime = localtime($mtime);
-  $when = $DAYN[$ztime6];
+  $when = $DAYN[$ztime[6]];
   }
 else
   {
-  $when = $MONTHN[$dt1] . ' ' . $dt0 . ', ' . $dt2;
+  $when = $MONTHN[$dt[1]] . ' ' . $dt[0] . ', ' . $dt[2];
   }
 
-$when .= ' at ' . $dt3 . ':' . $dt4;
+$when .= ' at ' . $dt[3] . ':' . $dt[4];
 
 my $txt = "From: " . $from . "  on " . $when . '.  Subject: ' . $subj . ".";
 $key = $AGI->stream_file('vm-message', $listenfor);
@@ -845,13 +859,26 @@ my ($text, $listenfor) = @_;
 my $hash = md5_hex($text);
 my $wavefile = "$SOUNDTMP/tts-$hash.wav";
 
-open(fileOUT, ">$SOUNDTMP/say-text-$hash.txt");
-print fileOUT "$text";
-close(fileOUT);
+# Festival (text2wave) is not packaged for EL10: skip the text instead of
+# failing the call.
+unless (-x $T2WP . "text2wave" && -d $SOUNDTMP)
+  {
+  $AGI->verbose("imap.agi: text2wave not available, skipping TTS", 1) if ($DEBUG);
+  return(0);
+  }
 
-my $execf = $T2WP . "text2wave $SOUNDTMP/say-text-$hash.txt -F 8000 -o $wavefile";
-system($execf);
-unlink($SOUNDTMP ."/say-text-$hash.txt");
+unless (-f $wavefile)
+  {
+  my $txtfile = "$SOUNDTMP/say-text-$hash.txt";
+  if (open(my $fh, '>', $txtfile))
+    {
+    print $fh $text;
+    close($fh);
+    system($T2WP . "text2wave", $txtfile, "-F", "8000", "-o", $wavefile);
+    unlink($txtfile);
+    }
+  }
+return(0) unless (-f $wavefile);
 
 my $key = $AGI->stream_file('tts/'.basename($wavefile,".wav"),$listenfor);
 return($key);

@@ -7,13 +7,14 @@
 	// ------------
 	
 	// If the application is having problems you can log to this file
-	$parm_error_log = '/tmp/wakeup.log';
+	$parm_error_log = '/var/log/asterisk/wakeup.log';
 	
 	// Set to 1 to turn on the log file
 	$parm_debug_on = 1;	
 	
 	// This is where the Temporary WakeUp Call Files will be created
-	$parm_temp_dir = '/tmp';
+	// (same filesystem as $parm_call_dir so the final rename is atomic)
+	$parm_temp_dir = '/var/spool/asterisk/tmp';
 	
 	// This is where the WakeUp Call Files will be moved to when finished
 	$parm_call_dir = '/var/spool/asterisk/outgoing';
@@ -85,8 +86,11 @@
 	// want to write to a log file in the TMP directory
 	if ($parm_debug_on)
 	{
-		$stdlog = fopen( $parm_error_log, 'w' );
-		fputs( $stdlog, "---Start---\n" );
+		$stdlog = @fopen( $parm_error_log, 'a' );
+		if ($stdlog)
+			fputs( $stdlog, "---Start---\n" );
+		else
+			$parm_debug_on = 0;
 	}
 	
 	
@@ -95,6 +99,8 @@
 	while ( !feof($stdin) ) 
 	{
 		$temp = fgets( $stdin );
+		if ( $temp === FALSE )
+			break;
 		
 		if ($parm_debug_on)
 			fputs( $stdlog, $temp );
@@ -102,12 +108,12 @@
 		// Strip off any new-line characters
 		$temp = str_replace( "\n", "", $temp );
 		
-		$s = explode( ":", $temp );
-		$agivar[$s[0]] = trim( $s[1] );
-		if ( ( $temp == "") || ($temp == "\n") )
+		if ( $temp == "" )
 		{
 			break;
 		}
+		$s = explode( ":", $temp, 2 );
+		$agivar[$s[0]] = isset($s[1]) ? trim( $s[1] ) : '';
 	} 
 	
 	
@@ -115,7 +121,10 @@
 	// extension number.  This next session will extract both sides
 	
 	// split the Channel  SIP/11-Company-3ef4  or Zap/4-1 into is components
-	$channel = $agivar['agi_channel'];
+	$channel = isset($agivar['agi_channel']) ? $agivar['agi_channel'] : '';
+	$sta = '';
+	$chan = '';
+	if (!isset($agivar['agi_context'])) $agivar['agi_context'] = 'from-internal';
 	
 	if ( $parm_debug_on )
 		fputs( $stdlog, "Channel: $channel\n" );
@@ -132,7 +141,7 @@
 	
 	
 	// Go Split the Caller ID into its components
-	$callerid = $agivar['agi_callerid'];
+	$callerid = isset($agivar['agi_callerid']) ? $agivar['agi_callerid'] : '';
 	
 	// First look for the Extension in <####> 
 	if (preg_match('/<([ 0-9]+)>/', $callerid, $match) )
@@ -304,8 +313,9 @@
 	// to prompt each and every one.  So I went back to JUST ONE wakeup call
 	// But this will get a list of all of them incase of problems
 	$outc=0;
-	$dir_handle = opendir( $parm_call_dir );
-	while( $file = readdir($dir_handle ) )
+	$out = array();
+	$dir_handle = @opendir( $parm_call_dir );
+	while( $dir_handle && ($file = readdir($dir_handle )) !== FALSE )
 	{
 		if ($parm_debug_on)
 			fputs( $stdlog, "File=$file\n" );
@@ -315,7 +325,8 @@
 			$out[$outc++] = $file;
 		
 	}
-	closedir( $dir_handle );
+	if ($dir_handle)
+		closedir( $dir_handle );
 
 
 	
@@ -323,7 +334,7 @@
 	if ( $outc )
 	{
 		$i = 0;
-		while ( $out[$i] )
+		while ( $i < $outc )
 		{
 			
 			$wtime = strtok( $out[$i], '.' );
@@ -772,7 +783,7 @@ function execute_agi( $command )
 			}
 			
 			if ($parm_debug_on)
-				fputs( $stdlog, "1=$match[1], 2=$match[2], 3=$match[3], 4=$match[4]\n" );
+				fputs( $stdlog, "1=$match[1], 2=$match[2]\n" );
 			
 			
 			return $arr;

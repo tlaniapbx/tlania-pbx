@@ -85,9 +85,14 @@ function _moduleContent(&$smarty, $module_name)
 function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $pACL, $arrConf, $user, $extension)
 {
     require_once "libs/paloSantoForm.class.php";
-    $arrUniqueids=explode(',', $_POST['uniqueid']);    
-    if (isset($_POST['submit_eliminar']) && isset($_POST['uniqueid']) &&
-        is_array($arrUniqueids) && count($arrUniqueids) > 0) {
+    $arrUniqueids = array();
+    if (isset($_POST['uniqueid']) && is_string($_POST['uniqueid'])) {
+        foreach (explode(',', $_POST['uniqueid']) as $uid) {
+            $uid = trim($uid);
+            if (preg_match('/^[[:digit:]]+\.[[:digit:]]+$/', $uid)) $arrUniqueids[] = $uid;
+        }
+    }
+    if (isset($_POST['submit_eliminar']) && count($arrUniqueids) > 0) {
         deleteRecord($smarty, $module_name, $local_templates_dir, $pDB, $pACL, $arrConf, $user, $extension, $arrUniqueids);
     }
 
@@ -114,12 +119,12 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
             break;
     }
     if($filter_field == "recordingfile"){
-        $filter_value     = getParameter("filter_value_recordingfile");
+        $filter_value     = (string)getParameter("filter_value_recordingfile");
         $filter           = "";
         $filter_recordingfile = $filter_value;
     }
     else{
-        $filter_value     = getParameter("filter_value");
+        $filter_value     = (string)getParameter("filter_value");
         $filter           = $filter_value;
         $filter_recordingfile = "";
     }
@@ -144,9 +149,11 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $date_ini = getParameter("date_start");
     $date_end = getParameter("date_end");
     $limit    = getParameter("limit");
-    if ($limit == 0) {
+    // Only the limits offered by the filter form are accepted
+    if (!in_array((string)$limit, array('100000', '50000', '20000', '10000', '1000'), TRUE)) {
         $limit = 100000;
     }
+    $limit = (int)$limit;
 
     $_POST['date_start'] = isset($date_ini)?$date_ini:date("d M Y");
     $_POST['date_end']   = isset($date_end)?$date_end:date("d M Y");
@@ -204,11 +211,11 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
             // checkbox(id_uniqueid) date time src dst hh:mm:ss rectype namefile
             if ($arrTmp[3] == '') $arrTmp[3] = "<font color='gray'>"._tr("unknown")."</font>";
             if ($arrTmp[4] == '') $arrTmp[4] = "<font color='gray'>"._tr("unknown")."</font>";
-            $arrTmp[5] = "<label title='".$value['duration']." "._tr('seconds')."' style='color:green'>".$arrTmp[5]."</label>";
+            $arrTmp[5] = "<label title='".(int)$value['duration']." "._tr('seconds')."' style='color:green'>".$arrTmp[5]."</label>";
 
             if ($arrTmp[7] != 'deleted') {
-                $esc_recfile = htmlentities($value['recordingfile'], ENT_COMPAT, 'UTF-8');
-                $esc_uniqueid = htmlentities($value['uniqueid'], ENT_COMPAT, 'UTF-8');
+                $esc_recfile = htmlentities((string)$value['recordingfile'], ENT_COMPAT, 'UTF-8');
+                $esc_uniqueid = htmlentities((string)$value['uniqueid'], ENT_COMPAT, 'UTF-8');
                 $urlparams = array(
                     'menu'      =>  $module_name,
                     'action'    =>  'display_record',
@@ -217,7 +224,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
                     'rawmode'   =>  'yes',
                 );
                 $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http");
-                $recURL=$protocol.'://'.$_SERVER["HTTP_HOST"].'/'.'index.php?'.urlencode(http_build_query($urlparams));
+                $recURL=$protocol.'://'.(isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : '').'/'.'index.php?'.urlencode(http_build_query($urlparams));
                 $actions = "<a title=\"$esc_recfile\" href=\"javascript:playaudio('".$recURL."')\">"._tr("Listen")."</a>&nbsp;";
                 $urlparams['action'] = 'download';
                 $actions .= "<a title=\"$esc_recfile\" href='?".http_build_query($urlparams)."' >"._tr("Download")."</a>";
@@ -274,7 +281,8 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     _tr("Start Date")." = ".$paramFilter['date_start'].", "._tr("End Date")." = ".
     $paramFilter['date_end']." - ".
     '<span class="glyphicon glyphicon-phone-alt" aria-hidden="true"></span>'." ".
-    $filter_field." = ".$paramFilter['filter_value'] . _tr(ucfirst($paramFilter['filter_value_recordingfile'])) . " - ".
+    $filter_field." = ".htmlspecialchars((string)$paramFilter['filter_value'], ENT_QUOTES, 'UTF-8') .
+    htmlspecialchars(_tr(ucfirst((string)$paramFilter['filter_value_recordingfile'])), ENT_QUOTES, 'UTF-8') . " - ".
     $msgLimit;
     $smarty->assign("FILTER_SHOW"  , _tr("Show Filter"));
     $smarty->assign("FILTER_MSG"  , $MsgFilter);
@@ -285,7 +293,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $lang = get_language();
     $smarty->assign("LANG",$lang);
     $smarty->assign("module_name","monitoring");
-    $content .= $oFilterForm->fetchForm("$local_templates_dir/filter.tpl", "", $paramFilter);
+    $content  = $oFilterForm->fetchForm("$local_templates_dir/filter.tpl", "", $paramFilter);
     $content .= $smarty->fetch("$local_templates_dir/datatables.tpl");
     return $content;
 }
@@ -327,10 +335,10 @@ function checkRecordings($smarty, $module_name, $local_templates_dir, &$pDB, $pA
 
 function formatCallRecordingTuple($value)
 {
-    $namefile = basename($value['recordingfile']);
+    $namefile = basename((string)$value['recordingfile']);
     if ($namefile == 'deleted') {
         $rectype = _tr('Deleted');
-    } else switch($namefile[0]){
+    } else switch(substr($namefile, 0, 1)){
         case 'O':  // FreePBX 2.8.1
         case 'o':  // FreePBX 2.11+
             $rectype = _tr("Outgoing");
@@ -360,7 +368,7 @@ function formatCallRecordingTuple($value)
         date('H:i:s',strtotime($value['calldate'])),
         $final_src,
         isset($value['dst']) ? $value['dst'] : '',
-        SecToHHMMSS($value['duration']),
+        SecToHHMMSS((int)$value['duration']),
         $rectype,
         $namefile,
     );
@@ -425,6 +433,9 @@ function downloadFile($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
 function display_record($smarty, $module_name, $local_templates_dir, &$pDB, $pACL, $arrConf, $user, $extension){
     $file = getParameter("id");
     $namefile = getParameter('namefile');
+    if (is_null($file) || !preg_match('/^[[:digit:]]+\.[[:digit:]]+$/', $file)) {
+        return _tr("no_file");
+    }
     $pMonitoring = new paloSantoMonitoring($pDB,
         isset($arrConf['records_dir']) ? $arrConf['records_dir'] : NULL);
 
@@ -463,7 +474,7 @@ modal.style.display = "block";
 </html>
 contenido;
     $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http");
-    $sContenido=$protocol.'://'.$_SERVER["HTTP_HOST"].'/index.php'.$audiourl;
+    $sContenido=$protocol.'://'.(isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : '').'/index.php'.$audiourl;
     return $sContenido;
 }
 
@@ -478,7 +489,7 @@ function deleteRecord($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
         isset($arrConf['records_dir']) ? $arrConf['records_dir'] : NULL);
     foreach ($arrUniqueids as $ID) {
         $nameFile=$pMonitoring->getAudioByUniqueId($ID);
-        if ($nameFile['recordingfile'] != "") $pMonitoring->deleteRecordFile($ID, $nameFile['recordingfile']);
+        if (is_array($nameFile) && $nameFile['recordingfile'] != "") $pMonitoring->deleteRecordFile($ID, $nameFile['recordingfile']);
     }
 
     return TRUE;

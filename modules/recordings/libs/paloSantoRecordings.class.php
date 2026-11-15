@@ -34,13 +34,44 @@ class paloSantoRecordings {
     {
     }
 
+    /**
+     * AMI connection data taken from parsed amportal.conf (paloConfig format).
+     *
+     * @param   array   $ampConf
+     * @return  array   ('host', 'user', 'password')
+     */
+    static function managerCredentials(array $ampConf)
+    {
+        $v = function ($k, $default) use ($ampConf) {
+            return (isset($ampConf[$k]['valor']) && $ampConf[$k]['valor'] !== '')
+                ? (string)$ampConf[$k]['valor'] : $default;
+        };
+        $host = $v('ASTMANAGERHOST', '127.0.0.1');
+        $port = $v('ASTMANAGERPORT', '');
+        if ($port !== '' && ctype_digit($port)) $host .= ':'.$port;
+        return array(
+            'host'      =>  $host,
+            'user'      =>  $v('AMPMGRUSER', 'admin'),
+            'password'  =>  $v('AMPMGRPASS', ''),
+        );
+    }
+
+    /**
+     * Recording names may only hold word characters, dash, dot, parenthesis
+     * and spaces, and never start with a dot.
+     */
+    static function isValidRecordingName($name)
+    {
+        return is_string($name) && preg_match('/^[\w\-() ][\w\-.() ]*$/', $name) === 1;
+    }
+
     function Obtain_Extension_Current_User($arrConf)
     {
         $pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
         $pACL = new paloACL($pDB_acl);
-        $username = $_SESSION["issabel_user"];
+        $username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
         $extension = $pACL->getUserExtension($username);
-        if(is_null($extension))
+        if(is_null($extension) || $extension === '')
             return false;
         else return $extension;
     }
@@ -49,7 +80,7 @@ class paloSantoRecordings {
     {
         $pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
         $pACL = new paloACL($pDB_acl);
-        $username = $_SESSION["issabel_user"];
+        $username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
         $extension = $pACL->getUserExtension($username);
 
         if($extension)
@@ -75,6 +106,10 @@ class paloSantoRecordings {
     }
 
     function AsteriskManager_Originate($host, $user, $password, $command_data) {
+        if (!class_exists('AGI_AsteriskManager')) {
+            $this->errMsg = _tr("Error when connecting to Asterisk Manager");
+            return false;
+        }
         $astman = new AGI_AsteriskManager();
 
         if (!$astman->connect("$host", "$user" , "$password")) {
@@ -85,7 +120,7 @@ class paloSantoRecordings {
             $salida = $astman->send_request('Originate', $parameters);
 
             $astman->disconnect();
-            if (strtoupper($salida["Response"]) != "ERROR") {
+            if (is_array($salida) && isset($salida["Response"]) && strtoupper($salida["Response"]) != "ERROR") {
                 return explode("\n", $salida["Response"]);
             }else return false;
         }

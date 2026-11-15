@@ -68,7 +68,7 @@ function _moduleContent(&$smarty, $module_name)
     if (getParameter('config') && !is_null($extension)) {
         return form_config($smarty, $module_name, $local_templates_dir, $extension);
     }
-    if (getParameter('save')) {
+    if (getParameter('save') && !is_null($extension)) {
         if( !save_config($smarty, $module_name, $local_templates_dir, $extension) )
             return form_config($smarty, $module_name, $local_templates_dir, $extension);
     }
@@ -276,7 +276,9 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
     $arrForm = createFieldFormConfig();
     $oForm = new paloForm($smarty, $arrForm);
 
-    if(!$oForm->validateForm($_POST) || $_POST['password'] != $_POST['password_confir']){
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
+    $passwordConfirm = isset($_POST['password_confir']) ? $_POST['password_confir'] : '';
+    if(!$oForm->validateForm($_POST) || $password != $passwordConfirm){
         $smarty->assign("mb_title", "Validation Error");
         $arrErrores = $oForm->arrErroresValidacion;
         $strErrorMsg = "<b>'The following fields contain errors':</b><br/>";
@@ -285,24 +287,25 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
                 $strErrorMsg .= "$k, ";
         }
 
-        if($_POST['password'] != $_POST['password_confir']) $strErrorMsg .= "Confirm Password";
+        if($password != $passwordConfirm) $strErrorMsg .= "Confirm Password";
 
         $smarty->assign("mb_message", $strErrorMsg);
         return false;
     }
 
-    $bandera = $paloVoice->writeFileVoiceMail($ext, ($_POST['status'] == "Enable")
+    $p = function ($k) { return isset($_POST[$k]) ? (string)$_POST[$k] : ''; };
+    $bandera = $paloVoice->writeFileVoiceMail($ext, ($p('status') == "Enable")
         ? array(
-            'voicemail_password'    =>  $_POST['password'],
+            'voicemail_password'    =>  $password,
             // user_name se conserva
-            'user_email_address'    =>  $_POST['email'],
-            'pager_email_address'   =>  $_POST['pager_email'],
+            'user_email_address'    =>  $p('email'),
+            'pager_email_address'   =>  $p('pager_email'),
             'user_options'          =>  array(
                 // toda bandera distinta de las indicadas abajo se conserva
-                'attach'    =>  ($_POST['email_attach'] == 'Yes') ? 'yes' : 'no',
-                'saycid'    =>  ($_POST['play_cid'] == 'Yes')     ? 'yes' : 'no',
-                'envelope'  =>  ($_POST['play_envelope'] == 'Yes')? 'yes' : 'no',
-                'delete'    =>  ($_POST['delete_vmail'] == 'Yes') ? 'yes' : 'no',
+                'attach'    =>  ($p('email_attach') == 'Yes') ? 'yes' : 'no',
+                'saycid'    =>  ($p('play_cid') == 'Yes')     ? 'yes' : 'no',
+                'envelope'  =>  ($p('play_envelope') == 'Yes')? 'yes' : 'no',
+                'delete'    =>  ($p('delete_vmail') == 'Yes') ? 'yes' : 'no',
             ),
         )
         : NULL);
@@ -318,7 +321,7 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
 
 function downloadFile($smarty, $module_name, $local_templates_dir, $user, $extension)
 {
-    ob_end_clean();
+    while (ob_get_level() > 0) ob_end_clean();
     $record = getParameter("name");
     $ext  = getParameter("ext");
 
@@ -471,13 +474,13 @@ function createFieldFormConfig()
                                      "INPUT_TYPE"             => "PASSWORD",
                                      "INPUT_EXTRA_PARAM"      => "",
                                      "VALIDATION_TYPE"        => "ereg",
-                                     "VALIDATION_EXTRA_PARAM" => "[[:digit:]]+"),
+                                     "VALIDATION_EXTRA_PARAM" => "^[[:digit:]]+$"),
         "password_confir"   => array("LABEL"                  => _tr('Confirm Password'),
                                      "REQUIRED"               => "yes",
                                      "INPUT_TYPE"             => "PASSWORD",
                                      "INPUT_EXTRA_PARAM"      => "",
                                      "VALIDATION_TYPE"        => "ereg",
-                                     "VALIDATION_EXTRA_PARAM" => "[[:digit:]]+"),
+                                     "VALIDATION_EXTRA_PARAM" => "^[[:digit:]]+$"),
         "email_attach"      => array("LABEL"                  => _tr("Email Attachment"),
                                      "REQUIRED"               => "yes",
                                      "INPUT_TYPE"             => "RADIO",

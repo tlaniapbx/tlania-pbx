@@ -1,5 +1,5 @@
-#!/usr/bin/php -q 
-<? 
+#!/usr/bin/php -q
+<?php
  ob_implicit_flush(false); 
  error_reporting(0); 
  set_time_limit(300); 
@@ -22,7 +22,7 @@ if ($debug and $newlogeachdebug) :
  endif ;
 endif ;
 
- $stdlog = fopen($log, 'a'); 
+ $stdlog = @fopen($log, 'a'); 
  $stdin = fopen('php://stdin', 'r'); 
  $stdout = fopen( 'php://stdout', 'w' ); 
 
@@ -44,7 +44,7 @@ function write($line) {
 
 function dlog($line) { 
  global $debug, $stdlog; 
- if ($debug) fputs($stdlog, $line); 
+ if ($debug && $stdlog) fputs($stdlog, $line); 
 } 
 
 function execute_agi( $command ) 
@@ -100,72 +100,90 @@ return $arr;
 // }  
 //}  
 
-while ( !feof($stdin) )  
-{ 
-$temp = fgets( $stdin ); 
- 
-if ($debug) 
-fputs( $stdlog, $temp ); 
- 
-// Strip off any new-line characters 
-$temp = str_replace( "\n", "", $temp ); 
- 
-$s = explode( ":", $temp ); 
-$agivar[$s[0]] = trim( $s[1] ); 
-if ( ( $temp == "") || ($temp == "\n") ) 
-{ 
-break; 
-} 
-}  
+while ( !feof($stdin) )
+{
+$temp = fgets( $stdin );
+if ($temp === FALSE) break;
 
-$airportcode = $_SERVER["argv"][1];
+if ($debug)
+fputs( $stdlog, $temp );
+
+// Strip off any new-line characters
+$temp = str_replace( "\n", "", $temp );
+
+if ( $temp == "" )
+{
+break;
+}
+$s = explode( ":", $temp, 2 );
+$agivar[$s[0]] = isset($s[1]) ? trim( $s[1] ) : '';
+}
+
+$airportcode = isset($_SERVER["argv"][1]) ? (string)$_SERVER["argv"][1] : '';
 
 if ($debug) :
-fputs($stdlog, "Airport Code: " . $APCODE . "\n" );
+fputs($stdlog, "Airport Code: " . $airportcode . "\n" );
 endif ;
 
-
-
-
-$token = md5 (uniqid (""));
-$tmptext = "/tmp/tts-$token.txt" ;
-$tmpwave = "/var/lib/asterisk/sounds/tts/tts-$token.wav" ;
-$fd = fopen("http://pdaweather.org/text.php?city=$airportcode", "r"); 
-if (!$fd) {
- echo "<p>Unable to open web connection. \n"; 
- exit; 
-} 
-$value = "";
-while(!feof($fd)){
-	$value .= fread($fd, 4096);	
+// Failures must not write anything but AGI commands to stdout: log them and
+// return an empty TMPWAVE so the dialplan can continue the call.
+function nv_weather_fail($msg)
+{
+    global $stdin, $stdout, $stdlog;
+    error_log("nv-weather: $msg");
+    execute_agi("SET VARIABLE TMPWAVE \"\"");
+    fclose($stdin);
+    fclose($stdout);
+    if ($stdlog) fclose($stdlog);
+    exit(0);
 }
-fclose($fd);
 
-$fd = fopen($tmptext, "w"); 
-if (!$fd) {
- echo "<p>Unable to open temporary text file in /tmp for writing. \n"; 
- exit; 
-} 
-$retcode = fwrite($fd,$value);	
-fclose($fd);
+if (!preg_match('/^[A-Za-z0-9]{3,4}$/', $airportcode)) {
+    nv_weather_fail("invalid airport code");
+}
+$flite = '/usr/bin/flite';
+if (!is_executable($flite)) {
+    nv_weather_fail("$flite is not installed");
+}
+if (!is_dir('/var/lib/asterisk/sounds/tts')) {
+    nv_weather_fail("/var/lib/asterisk/sounds/tts does not exist");
+}
 
-$retcode2 = system ("flite -f  $tmptext -o $tmpwave") ;
+$token = bin2hex(random_bytes(16));
+$tmpwave = "/var/lib/asterisk/sounds/tts/tts-$token.wav" ;
+$ctx = stream_context_create(array('http' => array('timeout' => 10)));
+$value = @file_get_contents("http://pdaweather.org/text.php?city=".rawurlencode($airportcode), FALSE, $ctx);
+if ($value === FALSE || trim($value) === '') {
+    nv_weather_fail("unable to fetch the weather report");
+}
 
-unlink ("$tmptext") ;
+$tmptext = tempnam(sys_get_temp_dir(), 'tts-');
+if ($tmptext === FALSE || file_put_contents($tmptext, $value) === FALSE) {
+    nv_weather_fail("unable to write a temporary text file");
+}
+
+$output = array();
+$retcode2 = 0;
+exec(escapeshellarg($flite)." -f ".escapeshellarg($tmptext)." -o ".escapeshellarg($tmpwave), $output, $retcode2);
+
+unlink($tmptext);
+if ($retcode2 != 0 || !file_exists($tmpwave)) {
+    nv_weather_fail("flite failed with code $retcode2");
+}
 
 $tmpwave = "tts/tts-$token" ;
 
-execute_agi("SET VARIABLE TMPWAVE $tmpwave"); 
+execute_agi("SET VARIABLE TMPWAVE $tmpwave");
 
 if ($emaildebuglog) :
- system("mime-construct --to $email --subject " . chr(34) . "Nerd Vittles Weather Session Log" . chr(34) . " --attachment $log --type text/plain --file $log") ;
+ exec("mime-construct --to ".escapeshellarg($email)." --subject " . escapeshellarg("Nerd Vittles Weather Session Log") . " --attachment ".escapeshellarg($log)." --type text/plain --file ".escapeshellarg($log)) ;
 endif ;
 
 
 // clean up file handlers etc.  
 fclose($stdin);  
 fclose($stdout);
-fclose($stdlog);  
+if ($stdlog) fclose($stdlog);  
 exit;   
   
 ?>

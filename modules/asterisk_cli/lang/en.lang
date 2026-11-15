@@ -28,5 +28,7 @@ $arrLangModule=array(
 "Asterisk-Cli"=>"Asterisk-Cli",
 "Command"=> "Command",
 "Execute"=> "Execute",
+    "Only administrators can use the Asterisk CLI" => "Only administrators can use the Asterisk CLI",
+    "Command denied: only read-only commands starting with one of these prefixes are allowed" => "Command denied: only read-only commands starting with one of these prefixes are allowed",
 );
 ?>

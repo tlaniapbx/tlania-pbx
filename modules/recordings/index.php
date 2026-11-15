@@ -49,9 +49,8 @@ function _moduleContent(&$smarty, $module_name)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrConfig = $pConfig->leer_configuracion(false);
 
-    $dsn_agi_manager['password'] = $arrConfig['AMPMGRPASS']['valor'];
-    $dsn_agi_manager['host'] = $arrConfig['AMPDBHOST']['valor'];
-    $dsn_agi_manager['user'] = 'admin';
+    // AMI credentials are read from amportal.conf as data (never through a shell)
+    $dsn_agi_manager = paloSantoRecordings::managerCredentials(is_array($arrConfig) ? $arrConfig : array());
 
     $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
     $accion = getAction();
@@ -94,20 +93,23 @@ function save_recording($smarty, $module_name, $local_templates_dir, $arrConf, $
             $path = "/var/spool/asterisk/tmp";
             $archivo = "";
             $file_ext = "";
-            if ($handle = opendir($path)) {
+            $regs = NULL;
+            if (paloSantoRecordings::isValidRecordingName($filename) && is_dir($path) && ($handle = opendir($path))) {
+                $patron = '/^('.preg_quote((string)$extension, '/').'-[^\/]*)\.(gsm|wav|WAV|wav49)$/';
                 while (false !== ($dir = readdir($handle))) {
-                    if (preg_match("/({$extension}-.*)\.([gsm|wav]*)$/", $dir, $regs)) {
+                    if (preg_match($patron, $dir, $regs)) {
                         $archivo = $regs[1];
                         $file_ext = $regs[2];
                         break;
                     }
                 }
+                closedir($handle);
             }
 
-            $tmp_file = "$archivo.$file_ext";
+            $tmp_file = ($archivo != '') ? "$archivo.$file_ext" : '';
             $filename .= ".$file_ext";
 
-            if($filename != "" && $tmp_file != "" && $extension != "")
+            if($archivo != "" && $tmp_file != "" && $extension != "")
             {
                 if(!file_exists($destiny_path))
                 {

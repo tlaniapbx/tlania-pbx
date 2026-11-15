@@ -63,6 +63,12 @@ function _moduleContent(&$smarty, $module_name)
 function viewFormFestival($smarty, $module_name, $local_templates_dir, $arrConf)
 {
     $pFestival = new paloSantoFestival();
+    if (!$pFestival->isFestivalInstalled()) {
+        // Festival is optional (not packaged for EL10): show a notice, not errors
+        $smarty->assign("mb_title", _tr("Message").":");
+        $smarty->assign("mb_message", _tr("Festival is not installed"));
+        return '';
+    }
     $arrFormFestival = createFieldForm();
     $oForm = new paloForm($smarty,$arrFormFestival);
     $_DATA = $_POST;
@@ -85,12 +91,17 @@ function changeStatusFestival()
     $status    = getParameter("status");
     $message   = "";
     $arrMessage["button_title"] = _tr("Dismiss");
+    if (!$pFestival->isFestivalInstalled()) {
+        $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
+        $arrMessage["mb_message"] = _tr("Festival is not installed");
+        $jsonObject->set_message($arrMessage);
+        return $jsonObject->createJSON();
+    }
     if($status=="activate"){
         $arrMessage["mb_message"] = '';
         $arrMessage["mb_title"] = _tr("Message").":<br/>";
         switch ($pFestival->activateFestival()) {
         case 1:     // Servicio iniciado, se modificó archivo
-            $arrMessage["mb_message"] = _tr("");
         // cae al siguiente caso
         case 0:     // Servicio iniciado, sin modificación
             $arrMessage["mb_message"] .= _tr("Festival has been successfully activated");

@@ -2,6 +2,18 @@
 # YAWA - Yet another wakeup agi
 #
 
+# Missing Perl modules (not guaranteed on EL10) must not break the call:
+# drain the AGI environment, log, and return to the dialplan.
+BEGIN {
+    my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI Date::Manip);
+    if (@missing) {
+        while (defined(my $l = <STDIN>)) { last if $l =~ /^\s*$/; }
+        print STDERR "$0: missing Perl module(s): @missing\n";
+        print STDOUT "VERBOSE \"$0: missing Perl module(s): @missing\" 1\n";
+        exit 0;
+    }
+}
+
 use Asterisk::AGI;
 use Date::Manip;
 use strict;
@@ -114,8 +126,13 @@ my $uniqueid = $stuff{uniqueid};
 sub createwake
 {
 	my $date = &UnixDate(DateCalc("today","+ ".$_[0]."minutes"), "%H%M");
-	my $filename = sprintf("%s%04s.%s.call", $pending_dir, $date, $caller);
-	open(FILE, ">$filename");
+	# $caller comes from the channel name: keep it to safe characters
+	(my $safecaller = (defined $caller ? $caller : '')) =~ s/[^A-Za-z0-9_.\-]//g;
+	my $filename = sprintf("%s%04s.%s.call", $pending_dir, $date, $safecaller);
+	unless (-d $pending_dir && open(FILE, '>', $filename)) {
+		$agi->verbose("wakeconfirm.agi: cannot write $filename", 1);
+		return;
+	}
 
 	printf FILE q{#
 Channel: %s/%s

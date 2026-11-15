@@ -113,7 +113,7 @@ if(is_dir(ADDONS_SCRIPTS_DIR)){
 	$arrScripts = scandir(ADDONS_SCRIPTS_DIR);
 	if(is_array($arrScripts) && count($arrScripts)>0){
 		foreach($arrScripts as $script){
-		    if($script[strlen($script)-1]!="~" && $script!="." && $script!=".." && is_executable(ADDONS_SCRIPTS_DIR."/".$script)){
+		    if(substr($script, -1)!="~" && $script!="." && $script!=".." && is_file(ADDONS_SCRIPTS_DIR."/".$script) && is_executable(ADDONS_SCRIPTS_DIR."/".$script)){
 			$infoScript = @stat(ADDONS_SCRIPTS_DIR."/".$script);
 			if(!is_executable(ADDONS_SCRIPTS_DIR."/".$script)) error("The addon script ".ADDONS_SCRIPTS_DIR."/".$script." must be executable");
 			elseif(!is_array($infoScript)) error("The addon script ".ADDONS_SCRIPTS_DIR."/".$script." does not exist!\n");
@@ -134,7 +134,9 @@ if(is_dir(ADDONS_SCRIPTS_DIR)){
 
 				*/
 
-				exec(ADDONS_SCRIPTS_DIR."/".$script.$parameters,$output,$ret);
+				$output = array();
+				$ret = 0;
+				exec(escapeshellarg(ADDONS_SCRIPTS_DIR."/".$script).$parameters,$output,$ret);
 				if($ret != 0) error("The addon script ".ADDONS_SCRIPTS_DIR."/".$script." could not be executed successfully");
 			}
 		    }
@@ -148,7 +150,7 @@ exit(0);
 function get_var( $agi, $value) {
 	$r = $agi->get_variable( $value );
 
-        if ($r['result'] == 1) {
+        if (is_array($r) && isset($r['result']) && $r['result'] == 1 && isset($r['data'])) {
                 $result = $r['data'];
                 return $result;
         }

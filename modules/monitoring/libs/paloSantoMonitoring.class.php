@@ -302,6 +302,10 @@ private function _rutaAbsolutaGrabacion($file)
     {
         /* Si la ruta almacenada en recordingfile es absoluta, sólo se acepta
          * si luego de canonicalizar inicia en el basedir indicado */
+        $file = (string)$file;
+        if ($file === '') return NULL;
+        // A relative path may never climb out of the base directory
+        if (in_array('..', explode('/', $file), TRUE)) return NULL;
         $archivoBuscar = $file;
         if ($file[0] == '/') {
             $dir = realpath(dirname($file)); // FALSE si el directorio no existe
@@ -358,10 +362,10 @@ private function _rutaAbsolutaGrabacion($file)
             // $datedir puede ser "" si no se resolvió una fecha
             if ($datedir != '') {
                 $r = glob($basedir.$datedir.$archivoBuscar.'*');
-                if (count($r) > 0) return $r[0];
+                if (is_array($r) && count($r) > 0) return $r[0];
             }
             $r = glob($basedir.$archivoBuscar.'*');
-            if (count($r) > 0) return $r[0];
+            if (is_array($r) && count($r) > 0) return $r[0];
         }
 
         return NULL;

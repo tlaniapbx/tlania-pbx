@@ -1,10 +1,12 @@
 <?php
 require_once "libs/paloSantoForm.class.php";
+require_once "libs/paloSantoACL.class.php";
 
 function _moduleContent(&$smarty, $module_name)
 {
     //include module files
     require_once "modules/$module_name/configs/default.conf.php";
+    require_once "modules/$module_name/libs/paloSantoAsteriskCli.class.php";
 
 	load_language_module($module_name);
 
@@ -18,10 +20,16 @@ function _moduleContent(&$smarty, $module_name)
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
-    $txtCommand = isset($_POST['txtCommand'])? trim($_POST['txtCommand']) : '';
+    $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
+    $pACL = new paloACL(new paloDB($arrConf['issabel_dsn']['acl']));
+    if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
+        $smarty->assign("mb_title", _tr("ERROR"));
+        $smarty->assign("mb_message", _tr("Only administrators can use the Asterisk CLI"));
+        return '';
+    }
 
-    $pattern = '/(\/[a-zA-Z0-9_\-\.]+)+/';
-    $cleanedCommand = preg_replace($pattern, '', $txtCommand);
+    $txtCommand = (isset($_POST['txtCommand']) && is_string($_POST['txtCommand'])) ? trim($_POST['txtCommand']) : '';
+    $cleanedCommand = paloSantoAsteriskCli::normalize($txtCommand);
 
     $oForm = new paloForm($smarty, array());
     $smarty->assign(array(
@@ -35,11 +43,14 @@ function _moduleContent(&$smarty, $module_name)
     $result = "";
     if (!empty($txtCommand)) {
     	$output = $retval = NULL;
-        $ipaddr = $_SERVER['REMOTE_ADDR'];
-        $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : 'unknown';
-        if(preg_match("/(originate|system|xmldoc)/i",$cleanedCommand)) {
-            writeLOG("audit.log", sprintf('ASTCLI %s Command denied: %s from %s.',$user,escapeshellarg($cleanedCommand),$ipaddr));
-            $result = "Command denied";
+        $ipaddr = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        // Only read-only commands from the allowlist are executed
+        if (!paloSantoAsteriskCli::isAllowed($txtCommand)) {
+            // Control characters are stripped so the audit line cannot be forged
+            $logCommand = preg_replace('/[^\x20-\x7E]/', '?', $cleanedCommand);
+            writeLOG("audit.log", sprintf('ASTCLI %s Command denied: %s from %s.',$user,escapeshellarg($logCommand),$ipaddr));
+            $result = htmlspecialchars(_tr('Command denied: only read-only commands starting with one of these prefixes are allowed').': '.
+                implode(', ', paloSantoAsteriskCli::allowedPrefixes()));
         } else {
             exec("/usr/sbin/asterisk -rnx ".escapeshellarg($cleanedCommand), $output, $retval);
             writeLOG("audit.log", sprintf('ASTCLI %s: %s from %s.',$user,escapeshellarg($cleanedCommand),$ipaddr));
