@@ -53,20 +53,15 @@ function _moduleContent(&$smarty, $module_name)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrConfig = $pConfig->leer_configuracion(false);
 
-    $dsnMeetme =  $arrConfig['AMPDBENGINE']['valor'] . "://".
-                  $arrConfig['AMPDBUSER']['valor'] . ":".
-                  $arrConfig['AMPDBPASS']['valor'] . "@".
-                  $arrConfig['AMPDBHOST']['valor'] . "/meetme";
+    // Booking table of the scheduled conferences (database name kept as "meetme")
+    $dsnMeetme = paloSantoConference::buildDSN($arrConfig, 'meetme');
 
-    $dsn_agi_manager['password'] = $arrConfig['AMPMGRPASS']['valor'];
+    $dsn_agi_manager['password'] = isset($arrConfig['AMPMGRPASS']['valor']) ? $arrConfig['AMPMGRPASS']['valor'] : '';
     $dsn_agi_manager['host'] = $arrConfig['AMPDBHOST']['valor'];
-    $dsn_agi_manager['user'] = 'admin';
+    $dsn_agi_manager['user'] = !empty($arrConfig['AMPMGRUSER']['valor']) ? $arrConfig['AMPMGRUSER']['valor'] : 'admin';
 
     //solo para obtener los devices (extensiones) creadas.
-    $dsnAsterisk = $arrConfig['AMPDBENGINE']['valor']."://".
-                   $arrConfig['AMPDBUSER']['valor']. ":".
-                   $arrConfig['AMPDBPASS']['valor']. "@".
-                   $arrConfig['AMPDBHOST']['valor']."/asterisk";
+    $dsnAsterisk = paloSantoConference::buildDSN($arrConfig, 'asterisk');
 
     $pDB     = new paloDB($dsnMeetme);
 
@@ -123,7 +118,7 @@ function _moduleContent(&$smarty, $module_name)
             break;
         case "update_show_callers":
             $room = getParameter('roomNo');
-            header("location: ?menu=$module_name&accion=show_callers&roomNo=$room");
+            header("location: ?menu=$module_name&accion=show_callers&roomNo=".rawurlencode((string)$room));
             break;
         case 'list_guests': // Para caso de conferencias web
             $content = embedded_webConf_mostrarListaInvitados($smarty, $module_name, $local_templates_dir, $pDB, $arrConfig, $dsn_agi_manager,$dsnAsterisk);
@@ -361,7 +356,7 @@ function createFieldForm()
                                                      "REQUIRED"               => "yes",
                                                      "INPUT_TYPE"             => "TEXT",
                                                      "INPUT_EXTRA_PARAM"      => "",
-                                                     "VALIDATION_TYPE"        => "text",
+                                                     "VALIDATION_TYPE"        => "numeric", // dialed by the booking AGI
                                                      "VALIDATION_EXTRA_PARAM" => ""),
                             "moderator_pin"     => array("LABEL"              => _tr('Moderator PIN'),
                                                      "REQUIRED"               => "no",
@@ -501,12 +496,12 @@ function add_conference($smarty, $module_name, $local_templates_dir, $pDB, $arrC
         array(
             'confOwner'         =>  empty($_POST['conference_owner']) ? '' : $_POST['conference_owner'],
             'silPass'           =>  empty($_POST['moderator_pin']) ? '' : $_POST['moderator_pin'],
-            'moderatorAnnounce' =>  ($_POST['moderator_options_1'] == 'on'),
-            'moderatorRecord'   =>  ($_POST['moderator_options_2'] == 'on'),
+            'moderatorAnnounce' =>  (isset($_POST['moderator_options_1']) && $_POST['moderator_options_1'] == 'on'),
+            'moderatorRecord'   =>  (isset($_POST['moderator_options_2']) && $_POST['moderator_options_2'] == 'on'),
             'roomPass'          =>  empty($_POST['user_pin']) ? '' : $_POST['user_pin'],
-            'userAnnounce'      =>  ($_POST['user_options_1'] == 'on'),
-            'userListenOnly'    =>  ($_POST['user_options_2'] == 'on'),
-            'userWaitLeader'    =>  ($_POST['user_options_3'] == 'on'),
+            'userAnnounce'      =>  (isset($_POST['user_options_1']) && $_POST['user_options_1'] == 'on'),
+            'userListenOnly'    =>  (isset($_POST['user_options_2']) && $_POST['user_options_2'] == 'on'),
+            'userWaitLeader'    =>  (isset($_POST['user_options_3']) && $_POST['user_options_3'] == 'on'),
         ));
     if (is_null($id_cbmysql_conference)) {
         $smarty->assign("mb_message", _tr('Unable to create conference').': '.$pConference->errMsg);
@@ -565,11 +560,13 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
 
     if(is_array($arrCallers) && count($arrCallers)>0){
         foreach($arrCallers as $key => $caller){
-            $arrTmp[0] = $caller['userId'];
-            $arrTmp[1] = isset($arrDevices[$caller['callerId']])?$arrDevices[$caller['callerId']]:$caller['callerId'];
+            // ConfBridge identifies participants by channel name; hex keeps it
+            // a valid form field / JS identifier (see callerKey()).
+            $callerKey = bin2hex($caller['channel']);
+            $arrTmp[0] = $key + 1;
+            $arrTmp[1] = htmlspecialchars(isset($arrDevices[$caller['callerId']])?$arrDevices[$caller['callerId']]:$caller['callerId'], ENT_QUOTES, 'UTF-8');
             $arrTmp[2] = $caller['duration'];
-            $mode = strstr($caller['mode'], "Muted");
-            if(!$mode)
+            if(!$caller['muted'])
             {
                 $arrTmp[3] = _tr("UnMuted");
                 $checked = 'off';
@@ -578,8 +575,8 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
                 $arrTmp[3] = _tr("Muted");
                 $checked = 'on';
             }
-            $arrTmp[4] = checkbox("mute_".$caller['userId'], $checked);
-            $arrTmp[5] = checkbox("kick_".$caller['userId']);
+            $arrTmp[4] = checkbox("mute_".$callerKey, $checked);
+            $arrTmp[5] = checkbox("kick_".$callerKey);
             $arrData[] = $arrTmp;
         }
     }
@@ -600,7 +597,7 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     $url = array(
         'menu'      =>  $module_name,
         'accion'    =>  'show_callers',
-        'roomNo'    =>  $_GET['roomNo'],
+        'roomNo'    =>  $room,
     );
 
     $arrGrid = array("title"    => _tr("Conference"),
@@ -649,6 +646,15 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     return $contenidoModulo;
 }
 
+/* Channel name encoded by show_callers() in a "mute_"/"kick_" field name. */
+function callerKey($key, $prefix)
+{
+    if (strncmp($key, $prefix, strlen($prefix)) != 0) return NULL;
+    $hex = substr($key, strlen($prefix));
+    if ($hex === '' || strlen($hex) % 2 != 0 || !ctype_xdigit($hex)) return NULL;
+    return hex2bin($hex);
+}
+
 function callers_mute($smarty, $module_name, $local_templates_dir, $pDB, $arrConfig, $dsn_agi_manager, $dsnAsterisk)
 {
     $pConference = new paloSantoConference($pDB);
@@ -656,14 +662,12 @@ function callers_mute($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     $room = getParameter('roomNo');
     foreach($_POST as $key => $values)
     {
-        if(substr($key,0,5) == "mute_")
-        {
-            $tmpCallerId = substr($key, 5);
-            $arrCallers = $pConference->MuteCaller($dsn_agi_manager, $room, $tmpCallerId, $_POST["$key"]);
-        }
+        $channel = callerKey($key, "mute_");
+        if(!is_null($channel))
+            $pConference->MuteCaller($dsn_agi_manager, $room, $channel, $values);
     }
 
-    header("location: ?menu=$module_name&accion=show_callers&roomNo=$room");
+    header("location: ?menu=$module_name&accion=show_callers&roomNo=".rawurlencode((string)$room));
 }
 
 function callers_kick($smarty, $module_name, $local_templates_dir, $pDB, $arrConfig, $dsn_agi_manager, $dsnAsterisk)
@@ -673,15 +677,12 @@ function callers_kick($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     $room = getParameter('roomNo');
     foreach($_POST as $key => $values)
     {
-        if(substr($key,0,5) == "kick_")
-        {
-            $tmpCallerId = substr($key, 5);
-            if($_POST["$key"] == "on")
-                $arrCallers = $pConference->KickCaller($dsn_agi_manager, $room, $tmpCallerId);
-        }
+        $channel = callerKey($key, "kick_");
+        if(!is_null($channel) && $values == "on")
+            $pConference->KickCaller($dsn_agi_manager, $room, $channel);
     }
     sleep(3);
-    header("location: ?menu=$module_name&accion=show_callers&roomNo=$room");
+    header("location: ?menu=$module_name&accion=show_callers&roomNo=".rawurlencode((string)$room));
 }
 
 function callers_kick_all($smarty, $module_name, $local_templates_dir, $pDB, $arrConfig, $dsn_agi_manager, $dsnAsterisk)
@@ -745,6 +746,10 @@ function view_conference($smarty, $module_name, $local_templates_dir, $pDB, $arr
     $conferenceId = isset($_GET['conferenceId'])?$_GET['conferenceId']:"";
 
     $conferenceData = $pConference->ObtainConferenceData($conferenceId);
+    if (!is_array($conferenceData) || count($conferenceData) == 0) {
+        header("Location: ?menu=$module_name");
+        return '';
+    }
 
     $arrData['conference_number'] = $conferenceData['roomNo'];
     $arrData['conference_owner'] = $conferenceData['confOwner'];

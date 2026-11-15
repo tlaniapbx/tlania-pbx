@@ -1,0 +1,61 @@
+#!/usr/bin/php -q
+<?php
+/*
+ * issabel-conference-booking.agi - dial-in to a scheduled conference.
+ *
+ * Called from [issabel-conference-booking] (extensions_override_issabel.conf).
+ * Replaces MeetMe's realtime "schedule" (removed with MeetMe in Asterisk 21):
+ * asks for the room number and PIN, checks them and the booking time window
+ * against the Conference module's booking table (MariaDB "meetme" database)
+ * and, on success, sets ISSABEL_CONF_BRIDGE and the CONFBRIDGE()/TIMEOUT()
+ * settings of the booking. The dialplan then runs ConfBridge(${ISSABEL_CONF_BRIDGE}).
+ */
+
+require_once "phpagi.php";
+require_once "/var/www/html/libs/paloSantoDB.class.php";
+require_once "/var/www/html/libs/paloSantoConfig.class.php";
+require_once "/var/www/html/modules/conference/libs/paloSantoConference.php";
+
+if (!function_exists('_tr')) {
+    function _tr($s) { return $s; }
+}
+
+define('MAX_TRIES', 3);
+
+$agi = new AGI();
+
+$pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
+$pDB = new paloDB(paloSantoConference::buildDSN($pConfig->leer_configuracion(false), 'meetme'));
+if ($pDB->connStatus) {
+    $agi->verbose("conference-booking: cannot open the booking database: " . $pDB->errMsg);
+    exit(0);
+}
+$pConference = new paloSantoConference($pDB);
+
+$booking = NULL;
+for ($i = 0; $i < MAX_TRIES && is_null($booking); $i++) {
+    $r = $agi->get_data('conf-getconfno', 10000, 10);
+    $room = isset($r['result']) ? trim((string)$r['result']) : '';
+    $booking = $pConference->findActiveBooking($room);
+    if (is_null($booking)) $agi->stream_file('conf-invalid');
+}
+if (is_null($booking)) exit(0);
+
+$role = NULL;
+if (!$pConference->bookingRequiresPin($booking)) {
+    $role = $pConference->bookingRole($booking, '');
+} else {
+    for ($i = 0; $i < MAX_TRIES && is_null($role); $i++) {
+        $r = $agi->get_data('conf-getpin', 10000, 20);
+        $role = $pConference->bookingRole($booking, isset($r['result']) ? trim((string)$r['result']) : '');
+        if (is_null($role)) $agi->stream_file('conf-invalidpin');
+    }
+}
+if (is_null($role)) exit(0);
+
+foreach ($pConference->confbridgeSettings($booking, $role) as $name => $value) {
+    $agi->set_variable($name, $value);
+}
+$agi->set_variable('ISSABEL_CONF_BRIDGE', paloSantoConference::bridgeName($booking['roomNo']));
+$agi->verbose("conference-booking: room {$booking['roomNo']} (bookId {$booking['bookId']}) as $role");
+exit(0);
