@@ -42,7 +42,8 @@ function _moduleContent(&$smarty, $module_name)
 
     // Editing Asterisk configuration is restricted to administrators,
     // independently of the menu ACL.
-    $pACL = new paloACL(new paloDB($arrConf['issabel_dsn']['acl']));
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL takes it by reference
+    $pACL = new paloACL($pDBACL);
     $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
     if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
         $smarty->assign("mb_title", _tr("ERROR"));

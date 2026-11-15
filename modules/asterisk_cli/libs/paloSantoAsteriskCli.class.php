@@ -44,7 +44,7 @@ class paloSantoAsteriskCli
         'confbridge list',
         'confbridge show',      // profile/menu definitions
         'module show',
-        'database show',
+        // 'database show' removed: it dumps the whole AstDB
         'database showkey',
         'manager show',
         'voicemail show',

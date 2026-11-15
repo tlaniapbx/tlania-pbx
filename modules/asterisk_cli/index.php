@@ -21,7 +21,8 @@ function _moduleContent(&$smarty, $module_name)
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
     $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
-    $pACL = new paloACL(new paloDB($arrConf['issabel_dsn']['acl']));
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL takes it by reference
+    $pACL = new paloACL($pDBACL);
     if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
         $smarty->assign("mb_title", _tr("ERROR"));
         $smarty->assign("mb_message", _tr("Only administrators can use the Asterisk CLI"));

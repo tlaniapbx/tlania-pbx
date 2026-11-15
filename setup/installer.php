@@ -49,6 +49,9 @@ $ok = runStep('acl.db', function () use ($DataBaseRoot) {
 $ok = runStep('extensions_override', function () use ($SetupDir, $AsteriskEtc) {
     installExtensionsOverride($SetupDir, $AsteriskEtc);
 }) && $ok;
+$ok = runStep('sso', function () use ($SetupDir) {
+    installSSO($SetupDir, '/var/www/html/admin');
+}) && $ok;
 exit($ok ? 0 : 1);
 
 function runStep($name, callable $step)
@@ -205,6 +208,25 @@ function installExtensionsOverride($SetupDir, $AsteriskEtc)
 }
 
 // Write through an exclusively created temporary file and rename it into place.
+/**
+ * Copy the SSO file into issabelPBX's web directory. The directory belongs
+ * to issabelPBX (install_amp creates it as asterisk): when it is not there
+ * yet, the file is skipped with a notice and installed by the next run.
+ */
+function installSSO($SetupDir, $adminDir)
+{
+    $src = "$SetupDir/var/www/html/admin/issabel_issabelpbx_auth.php";
+    if (!is_dir($adminDir) || is_link($adminDir)) {
+        fwrite(STDOUT, "NOTICE: $adminDir not present (issabelPBX not installed yet), SSO file not installed\n");
+        return;
+    }
+    $content = file_get_contents($src);
+    if ($content === FALSE) {
+        throw new RuntimeException("cannot read $src");
+    }
+    writeFileAtomic("$adminDir/issabel_issabelpbx_auth.php", $content);
+}
+
 function writeFileAtomic($path, $data)
 {
     $tmp = $path.'.pbxnew.'.bin2hex(random_bytes(6));

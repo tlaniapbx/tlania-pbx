@@ -47,8 +47,8 @@ Requires: procps-ng
 Requires: util-linux
 
 # Not ported to EL10 yet.
-Recommends: issabel-my_extension >= 5.0.0-1
-Recommends: issabel-system >= 5.0.0-1
+# issabel-my_extension and issabel-system are not ported to EL10 yet: as weak
+# dependencies dnf pulled their el8 builds, whose SHA1-signed key EL10 rejects
 
 # Text to speech: no festival/picotts package for EL10 nor EPEL 10. The
 # Festival page and the TTS AGIs degrade gracefully without them.
@@ -96,8 +96,9 @@ install -d -m 0755 %{buildroot}/var/log/festival
 rm -rf setup/etc/cron.daily setup/etc/systemd
 
 # Single sign-on from the Issabel login into issabelPBX (/admin belongs to issabelPBX)
-install -D -m 0644 setup/var/www/html/admin/issabel_issabelpbx_auth.php \
-    %{buildroot}/var/www/html/admin/issabel_issabelpbx_auth.php
+# the SSO file for /var/www/html/admin is not in the payload: rpm would create
+# /admin root:root before issabelPBX's install_amp (running as asterisk)
+# fills it; installer.php copies it from module_installer as asterisk
 rm -rf setup/var
 
 # Privileged helpers (run as root through issabel-helper)
@@ -172,7 +173,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %files
 %defattr(-, root, root, -)
 /var/www/html/modules/*
-/var/www/html/admin/issabel_issabelpbx_auth.php
 /var/lib/asterisk/agi-bin/*
 %attr(0644, asterisk, asterisk) /var/lib/asterisk/moh/*
 %dir %attr(0755, asterisk, asterisk) /var/log/festival
