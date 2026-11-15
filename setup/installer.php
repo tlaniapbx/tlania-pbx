@@ -21,152 +21,207 @@
   +----------------------------------------------------------------------+
 */
 
-require_once "/var/www/html/libs/paloSantoDB.class.php";
-require_once "/var/www/html/libs/misc.lib.php";
-//require_once "/var/lib/asterisk/agi-bin/phpagi-asmanager.php";
-
-$DocumentRoot = (isset($_SERVER['argv'][1]))?$_SERVER['argv'][1]:"/var/www/html";
-$DataBaseRoot = "/var/www/db";
-$tmpDir = '/tmp/new_module/pbx';  # in this folder the load module extract the package content
-
 /*
-if (!file_exists("$DataBaseRoot/control_panel_design.db")) {
-    $cmd_mv    = "mv $tmpDir/setup/control_panel_design.db $DataBaseRoot/";
-    $cmd_chown = "chown asterisk.asterisk $DataBaseRoot/control_panel_design.db";
-    exec($cmd_mv);
-    exec($cmd_chown);
-}
-*/
+ * issabel-pbx module installer. The RPM %post runs it as the asterisk user
+ * (setsid -w runuser -u asterisk -- /usr/bin/php installer.php), never as
+ * root: every file it touches (/var/www/db/*.db, /etc/asterisk/*) belongs to
+ * asterisk. It runs no shell commands; SQLite is accessed through PDO.
+ *
+ * Exit status: 0 when every step succeeded, 1 otherwise (each step still runs).
+ */
 
-createTrunkDB($DataBaseRoot);
-if (!file_exists("$DataBaseRoot/trunk.db")) {
-    if (file_exists("$tmpDir/setup/trunk.db")) {
-        $cmd_mv    = "mv $tmpDir/setup/trunk.db $DataBaseRoot/";
-        $cmd_chown = "chown asterisk.asterisk $DataBaseRoot/trunk.db";
-        exec($cmd_mv);
-        exec($cmd_chown);
-    } else {
-        $cmd_mv = "mv $DataBaseRoot/trunk-pbx.db $DataBaseRoot/trunk.db";
-        exec($cmd_mv);
-    }
+if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+    fwrite(STDERR, "installer.php must not run as root; run it as the asterisk user\n");
+    exit(1);
 }
 
+$DataBaseRoot = '/var/www/db';
+$AsteriskEtc  = '/etc/asterisk';
+$SetupDir     = __DIR__;
 
-// creacion de la tabla provider_account
-$provider_account = existDBTable("provider_account", "trunk.db", $DataBaseRoot);
-if ($provider_account['flagStatus']==0) {
-    $arrConsole = $provider_account['arrConsole'];
-    $exists = (isset($arrConsole) && isset($arrConsole[0]))?true:false;
-// antes verificar si hay datos en proveedores configurados sino existen solo se reemplaza la base
-    if (!$exists) {
-        echo "Changing database trunk.db...\n";
-        $pDB    = new paloDB("sqlite3:////var/www/db/trunk.db");
-        $pDBNew = new paloDB("sqlite3:////var/www/db/trunk-pbx.db");
-        $pDBIssabelPBX = new paloDB(generarDSNSistema('asteriskuser', 'asterisk', '/var/www/html/'));
+$ok = TRUE;
+$ok = runStep('trunk.db', function () use ($DataBaseRoot) {
+    setupTrunkDB($DataBaseRoot);
+}) && $ok;
+$ok = runStep('acl.db', function () use ($DataBaseRoot) {
+    grantOperatorControlPanel("$DataBaseRoot/acl.db");
+}) && $ok;
+$ok = runStep('extensions_override', function () use ($SetupDir, $AsteriskEtc) {
+    installExtensionsOverride($SetupDir, $AsteriskEtc);
+}) && $ok;
+exit($ok ? 0 : 1);
 
-        $query  = "SELECT
-                        t.name        AS account_name,
-                        t.username    AS username,
-                        t.password    AS password,
-                        a.type        AS type,
-                        a.qualify     AS qualify,
-                        a.insecure    AS insecure,
-                        a.host        AS host,
-                        a.fromuser    AS fromuser,
-                        a.fromdomain  AS fromdomain,
-                        a.dtmfmode    AS dtmfmode,
-                        a.disallow    AS disallow,
-                        a.context     AS context,
-                        a.allow       AS allow,
-                        a.trustrpid   AS trustrpid,
-                        a.sendrpid    AS sendrpid,
-                        a.canreinvite AS canreinvite,
-                        p.id          AS id_provider
-                   FROM 
-                        trunk t, 
-                        attribute a, 
-                        provider p
-                   WHERE 
-                        t.id_provider = p.id AND 
-                        a.id_trunk = t.id;";
-        $result = $pDB->fetchTable($query, true);
-        if (isset($result) & $result != "") {
-            //recorriendo el $result
-            foreach($result as $key => $value) {
-                $data[0]  = $value['account_name'];
-                $data[1]  = $value['username'];
-                $data[2]  = $value['password'];
-        		$data[3]  = "";
-                $data[4]  = $value['type'];
-                $data[5]  = $value['qualify'];
-                $data[6]  = $value['insecure'];
-                $data[7]  = $value['host'];
-                $data[8]  = $value['fromuser'];
-                $data[9]  = $value['fromdomain'];
-                $data[10] = $value['dtmfmode'];
-                $data[11] = $value['disallow'];
-                $data[12] = $value['context'];
-                $data[13] = $value['allow'];
-                $data[14] = $value['trustrpid'];
-                $data[15] = $value['sendrpid'];
-                $data[16] = $value['canreinvite'];
-                $tech     = getTechnology($value['account_name'], $pDBNew);
-                $data[17] = $tech;
-                $data[18] = $value['id_provider'];
-                if ($value['username'] != "" && $value['password'] != "") {
-                    if ($value["account_name"] != "NuFone IAX") {
-                        echo "Inserting trunk $value[account_name]...\n";
-                        insertAccount($data, $pDBNew, $pDBIssabelPBX);
-                    }
-                    if (strtolower($tech) == "sip")
-                        echo "Deleting trunk $value[account_name] from file /etc/asterisk/sip_custom.conf...\n";
-                    else
-                        echo "Deleting trunk $value[account_name] from file /etc/asterisk/iax_custom.conf...\n";
-                    deleteInFileCustom($value["account_name"],$tech);
-                    if (strtolower($tech) == "sip")
-                        echo "Deleting register string of trunk $value[account_name] from file /etc/asterisk/sip_register_custom.conf...\n";
-                    else
-                        echo "Deleting register string of trunk $value[account_name] from file /etc/asterisk/iax_register_custom.conf...\n";
-                    deleteInFileRegister($value["username"],$value["password"],$value["host"],$tech);
-                }
-            }
-        }
-        // para la tabla trunk_bill
-        $query  = "SELECT COUNT(*) AS size FROM trunk_bill;";
-        $result = $pDB->getFirstRowQuery($query, true);
-        if ($result['size'] > 0) {
-            $result2 = getTrunkBills($pDB);
-            foreach($result2 as $key2 => $value2) {
-                $trunkName = $value2['trunk'];
-                insertTrunlBill($trunkName, $pDBNew);
-            }
-        }
-        exec("mv $DataBaseRoot/trunk.db $DataBaseRoot/trunk-old.db");
-        exec("mv $DataBaseRoot/trunk-pbx.db $DataBaseRoot/trunk.db");
-
-    	$pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
-    	$arrAMP = $pConfig->leer_configuracion(false);
-    	$dsn_agi_manager['password'] = $arrAMP['AMPMGRPASS']['valor'];
-    	$dsn_agi_manager['host'] = $arrAMP['AMPDBHOST']['valor'];
-    	$dsn_agi_manager['user'] = $arrAMP['AMPMGRUSER']['valor'];
-    	$pConfig2 = new paloConfig($arrAMP['ASTETCDIR']['valor'], "asterisk.conf", "=", "[[:space:]]*=[[:space:]]*");
-    	$arrAST  = $pConfig2->leer_configuracion(false);
-        echo "Reloading asterisk...\n";
-    	do_reloadAll($dsn_agi_manager, $arrAST, $arrAMP, $pDBIssabelPBX);
-    }
-    $result = existDBField("provider", "orden", "trunk.db", $DataBaseRoot);
-    if ($result['flagStatus']!=0)
-      doUpdatesTrunkDB($DataBaseRoot);
-}
-
-// Remove temporary file if not renamed
-if (file_exists("$DataBaseRoot/trunk-pbx.db")) {
-    unlink("$DataBaseRoot/trunk-pbx.db");
-}
-
-function createTrunkDB($DataBaseRoot)
+function runStep($name, callable $step)
 {
-  $sql = <<<TEMP
+    try {
+        $step();
+        return TRUE;
+    } catch (Throwable $e) {
+        fwrite(STDERR, "ERR: $name: ".$e->getMessage()."\n");
+        return FALSE;
+    }
+}
+
+function openSqlite($path)
+{
+    $db = new PDO('sqlite:'.$path);
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    return $db;
+}
+
+function tableExists(PDO $db, $table)
+{
+    $st = $db->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?");
+    $st->execute(array($table));
+    return (bool)$st->fetchColumn();
+}
+
+// $table is always a literal from this file (PRAGMA does not take parameters).
+function columnExists(PDO $db, $table, $column)
+{
+    foreach ($db->query("PRAGMA table_info($table)") as $row) {
+        if ($row['name'] == $column) return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * Make sure /var/www/db/trunk.db has the current schema (provider,
+ * attribute, provider_account, trunk_bill), keeping the trunk_bill rows.
+ *
+ * issabel-dbprocess creates trunk.db with trunk_bill only, so a fresh install
+ * replaces it with the full schema. A database from Elastix 1.x/2.0 (provider
+ * trunks without provider_account) is kept as trunk-old.db: those trunks were
+ * chan_sip/IAX peers and are not migrated, since chan_sip does not exist in
+ * Asterisk 21+; they must be recreated as PJSIP trunks in issabelPBX.
+ */
+function setupTrunkDB($DataBaseRoot)
+{
+    $trunkDB = "$DataBaseRoot/trunk.db";
+    $newDB   = "$DataBaseRoot/trunk-pbx.db";
+    $bills   = array();
+    $legacy  = FALSE;
+
+    if (file_exists($trunkDB)) {
+        $db = openSqlite($trunkDB);
+        if (tableExists($db, 'provider_account')) {
+            updateTrunkDB($db);
+            return;
+        }
+        if (tableExists($db, 'trunk_bill')) {
+            $bills = $db->query('SELECT trunk FROM trunk_bill')->fetchAll(PDO::FETCH_COLUMN);
+        }
+        if (tableExists($db, 'trunk')) {
+            $legacy = TRUE;
+            $n = (int)$db->query('SELECT COUNT(*) FROM trunk')->fetchColumn();
+            if ($n > 0) {
+                echo "NOTICE: $n legacy provider trunk(s) in trunk.db were not migrated: ".
+                    "chan_sip is not available in Asterisk 21+. Recreate them as PJSIP ".
+                    "trunks in PBX Configuration > Trunks. The old database is kept as ".
+                    "$DataBaseRoot/trunk-old.db\n";
+            }
+        }
+        $db = NULL;
+    }
+
+    // Build the new database next to the old one, then rename it into place.
+    if (file_exists($newDB) || is_link($newDB)) unlink($newDB);
+    $db = openSqlite($newDB);
+    $db->exec(trunkSchema());
+    $st = $db->prepare('INSERT INTO trunk_bill (trunk) VALUES (?)');
+    foreach ($bills as $trunk) $st->execute(array($trunk));
+    $db = NULL;
+
+    if ($legacy && !rename($trunkDB, "$DataBaseRoot/trunk-old.db")) {
+        unlink($newDB);
+        throw new RuntimeException("cannot rename $trunkDB to trunk-old.db");
+    }
+    if (!rename($newDB, $trunkDB)) {
+        unlink($newDB);
+        throw new RuntimeException("cannot rename $newDB to $trunkDB");
+    }
+    echo "trunk.db created with ".count($bills)." billed trunk(s)\n";
+}
+
+function updateTrunkDB(PDO $db)
+{
+    if (!columnExists($db, 'provider_account', 'id_trunk')) {
+        $db->exec('ALTER TABLE provider_account ADD COLUMN id_trunk INTEGER');
+    }
+    if (!columnExists($db, 'provider', 'orden')) {
+        $db->beginTransaction();
+        $db->exec('ALTER TABLE provider ADD COLUMN orden INTEGER');
+        $st = $db->prepare('UPDATE provider SET orden = ? WHERE id = ?');
+        // provider id => display order
+        foreach (array(1 => 1, 2 => 2, 9 => 3, 6 => 4, 7 => 5, 4 => 6, 3 => 7, 8 => 8, 10 => 9) as $id => $orden) {
+            $st->execute(array($orden, $id));
+        }
+        $db->commit();
+    }
+}
+
+/**
+ * Grant the Operator group access to the Operator Panel (control_panel)
+ * when both exist and the permission is missing.
+ */
+function grantOperatorControlPanel($aclDB)
+{
+    if (!file_exists($aclDB)) {
+        echo "NOTICE: $aclDB not found, skipping Operator permissions\n";
+        return;
+    }
+    $db = openSqlite($aclDB);
+    $n = $db->exec(
+        "INSERT INTO acl_group_permission (id_action, id_group, id_resource) ".
+        "SELECT 1, g.id, r.id FROM acl_group g, acl_resource r ".
+        "WHERE g.name = 'Operator' AND r.name = 'control_panel' ".
+        "AND NOT EXISTS (SELECT 1 FROM acl_group_permission p ".
+        "WHERE p.id_group = g.id AND p.id_resource = r.id)");
+    if ($n > 0) echo "updating group Operator with permissions in Control Panel Module\n";
+}
+
+/**
+ * Install extensions_override_issabel.conf in /etc/asterisk and include it
+ * from extensions_override_issabelpbx.conf (once).
+ */
+function installExtensionsOverride($SetupDir, $AsteriskEtc)
+{
+    $content = file_get_contents("$SetupDir/extensions_override_issabel.conf");
+    if ($content === FALSE) {
+        throw new RuntimeException("cannot read $SetupDir/extensions_override_issabel.conf");
+    }
+    writeFileAtomic("$AsteriskEtc/extensions_override_issabel.conf", $content);
+
+    $includer = "$AsteriskEtc/extensions_override_issabelpbx.conf";
+    $current = '';
+    if (file_exists($includer)) {
+        $current = file_get_contents($includer);
+        if ($current === FALSE) throw new RuntimeException("cannot read $includer");
+    }
+    if (!preg_match('/^#include\s+extensions_override_issabel\.conf\s*$/m', $current)) {
+        writeFileAtomic($includer, "#include extensions_override_issabel.conf\n".$current);
+        echo "macros issabel written.\n";
+    }
+}
+
+// Write through an exclusively created temporary file and rename it into place.
+function writeFileAtomic($path, $data)
+{
+    $tmp = $path.'.pbxnew.'.bin2hex(random_bytes(6));
+    $fp = @fopen($tmp, 'x');
+    if ($fp === FALSE) throw new RuntimeException("cannot create $tmp");
+    $written = fwrite($fp, $data);
+    fclose($fp);
+    $mode = file_exists($path) ? (fileperms($path) & 0777) : 0644;
+    if ($written !== strlen($data) || !chmod($tmp, $mode) || !rename($tmp, $path)) {
+        unlink($tmp);
+        throw new RuntimeException("cannot write $path");
+    }
+}
+
+function trunkSchema()
+{
+    return <<<'TEMP'
 BEGIN TRANSACTION;
 CREATE TABLE attribute 
 (
@@ -244,342 +299,4 @@ CREATE TABLE provider_account
 );
 COMMIT;
 TEMP;
-    
-    // Undo previous leftover garbage
-    if (file_exists('/tmp/trunk_dump.sql')) unlink('/tmp/trunk_dump.sql');
-
-    $filename = tempnam('/tmp', 'issabel-pbx-installer-');
-    $dbname = "$DataBaseRoot/trunk-pbx.db";
-
-    // Undo previous leftover garbage
-    if (file_exists($dbname)) unlink($dbname);
-
-    file_put_contents($filename, $sql);
-    exec("sqlite3 $dbname '.read $filename'");
-    chown($dbname, 'asterisk'); chgrp($dbname, 'asterisk');
 }
-
-function doUpdatesTrunkDB($DataBaseRoot)
-{
-    $command  = "sqlite3 $DataBaseRoot/trunk.db 'ALTER TABLE provider_account ADD COLUMN id_trunk INTEGER'";
-    exec($command);
-    $command2 = "sqlite3 $DataBaseRoot/trunk.db 'ALTER TABLE provider ADD COLUMN orden INTEGER'";
-    exec($command2);
-    $command3 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 1 WHERE id=1'";
-    exec($command3);
-    $command4 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 2 WHERE id=2'";
-    exec($command4);
-    $command5 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 3 WHERE id=9'";
-    exec($command5);
-    $command6 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 4 WHERE id=6'";
-    exec($command6);
-    $command7 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 5 WHERE id=7'";
-    exec($command7);
-    $command8 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 6 WHERE id=4'";
-    exec($command8);
-    $command9 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 7 WHERE id=3'";
-    exec($command9);
-    $command10 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 8 WHERE id=8'";
-    exec($command10);
-    $command11 = "sqlite3 $DataBaseRoot/trunk.db 'UPDATE provider SET orden = 9 WHERE id=10'";
-    exec($command11);
-}
-
-function existDBField($table, $field, $db_name, $DataBaseRoot)
-{
-    $query = "select $field from $table;";
-    exec("sqlite3 $DataBaseRoot/$db_name '$query'",$arrConsole,$flagStatus);
-    $result['flagStatus'] = $flagStatus;
-    $result['arrConsole'] = $arrConsole;
-    return $result;
-}
-
-function existDBTable($table, $db_name, $DataBaseRoot)
-{
-    exec("sqlite3 $DataBaseRoot/$db_name '.tables $table'",$arrConsole,$flagStatus);
-    $result['flagStatus'] = $flagStatus;
-    $result['arrConsole'] = $arrConsole;
-    return $result;
-}
-
-function insertAccount($data, &$pDB, &$pDBIssabelPBX)
-{
-    $pDB->beginTransaction();
-    $pDBIssabelPBX->beginTransaction();
-    $id_trunk = getIdNextTrunk($pDBIssabelPBX);
-    if (!saveTrunkIssabelPBX($data,$id_trunk,$pDBIssabelPBX)) {
-	$pDB->rollBack();
-	$pDBIssabelPBX->rollBack();
-	echo "Error during the copy of trunks\n";
-	return false;
-    }
-    $query = "INSERT INTO provider_account(account_name,username,password,callerID,type,qualify,insecure,host,fromuser,fromdomain,dtmfmode,disallow,context,allow,trustrpid,sendrpid,canreinvite,type_trunk,id_provider,id_trunk) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);";
-    $result = $pDB->genQuery($query, array_merge($data,array($id_trunk)));
-    if ($result==FALSE) {
-	$pDB->rollBack();
-	$pDBIssabelPBX->rollBack();
-        return false;
-    }
-    $pDB->commit();
-    $pDBIssabelPBX->commit();
-    return true;
-}
-
-function insertTrunlBill($trunkName, &$pDB)
-{
-    $data = array($trunkName);
-    $query = "INSERT INTO trunk_bill(trunk) VALUES(?);";
-    $result = $pDB->genQuery($query, $data);
-    if ($result==FALSE) {
-        return false;
-    }
-    return true;
-}
-
-function getTrunkBills(&$pDB)
-{
-    $query = "SELECT * FROM trunk_bill;";
-    $result = $pDB->fetchTable($query,true);
-    if ($result==FALSE) {
-        return false;
-    }
-    return $result;
-}
-
-function getTechnology($account_name, &$pDB)
-{
-    $account_name[0] = strtoupper($account_name[0]);
-    if ($account_name == "NuFone IAX")
-        return "iax";
-    $data   = array($account_name);
-    $query  = "SELECT type_trunk FROM provider WHERE name = ?;";
-    $result = $pDB->getFirstRowQuery($query,true,$data);
-    if ($result==FALSE) {
-        return null;
-    }
-    return $result['type_trunk'];
-}
-
-function saveTrunkIssabelPBX($data,$id,&$pDB)
-{
-    if (strtolower($data[17]) == "sip") {
-	$tech = "sip";
-	$register = "$data[1]:$data[2]@$data[7]/$data[1]";
-    }
-    else{
-	$tech = "iax";
-	$register = "$data[1]:$data[2]@$data[7]";
-    }
-
-    $arrParam = array($id,$data[0],$tech,$data[0],$data[3]);
-    $query = "insert into trunks (trunkid,name,tech,keepcid,channelid,disabled,usercontext,provider,outcid) values (?,?,?,'off',?,'off','','',?)";
-    $result = $pDB->genQuery($query, $arrParam);
-    if ($result==FALSE) {
-	echo $pDB->errMsg."\n";
-	return false;
-    }
-    $arrDataTech = getDataTech($data);
-    $query = "insert into $tech (id,keyword,data,flags) values (?,?,?,?)";
-    foreach($arrDataTech as $key => $value) {
-	$arrParam = array("tr-peer-$id",$key,$value['data'],$value['flag']);
-	$result = $pDB->genQuery($query, $arrParam);
-	if ($result==FALSE) {
-	    echo $pDB->errMsg."\n";
-	    return false;
-	}
-    }
-    $query = "insert into $tech (id,keyword,data,flags) values (?,?,?,0)";
-    $arrParam = array("tr-reg-$id","register",$register);
-    $result = $pDB->genQuery($query, $arrParam);
-    if ($result==FALSE) {
-	echo $pDB->errMsg."\n";
-	return false;
-    }
-    return true;
-}
-
-function getIdNextTrunk(&$pDB)
-{
-    $query = "select max(trunkid) as id from trunks";
-    $result= $pDB->getFirstRowQuery($query,true);
-    if ($result==FALSE) {
-	echo $pDB->errMsg."\n";
-	return false;
-    }
-    return 1 + $result['id'];
-}
-
-function deleteInFileCustom($trunkName,$tech)
-{
-    if (strtolower($tech) == "sip")
-        $file = "/etc/asterisk/sip_custom.conf";
-    else
-        $file = "/etc/asterisk/iax_custom.conf";
-    if (file_exists($file)) {
-        $file_sipCustom = file($file);
-        $arrLines = array();
-        $record = true;
-        $trunkName = str_replace(" ","",$trunkName);
-        foreach($file_sipCustom as $line) {
-            if (preg_match("/^#include/",rtrim($line)))
-                $arrLines[] = $line;
-            elseif (preg_match("/^\[$trunkName\]$/",rtrim($line)))
-                $record = false;
-            elseif (preg_match("/^\[/",rtrim($line))) {
-                $record = true;
-                $arrLines[] = $line;
-            }
-            elseif ($record)
-                $arrLines[] = $line;
-        }
-        file_put_contents($file,implode("",$arrLines));
-    }
-}
-
-function deleteInFileRegister($user,$password,$host,$tech)
-{
-    if (strtolower($tech) == "sip") {
-        $arrFiles = array("/etc/asterisk/sip_registrations_custom.conf","/etc/asterisk/sip_registrations.conf");
-        $register = "register=$user:$password@$host/$user";
-    }
-    else{
-        $arrFiles = array("/etc/asterisk/iax_registrations_custom.conf","/etc/asterisk/iax_registrations.conf");
-        $register = "register=$user:$password@$host";
-    }
-    foreach($arrFiles as $file) {
-        if (file_exists($file)) {
-            $file_sipRegister = file($file);
-            $arrLines = array();
-            foreach($file_sipRegister as $line) {
-                if (rtrim($line) != $register)
-                    $arrLines[] = $line;
-            }
-            file_put_contents($file,implode("",$arrLines));
-        }
-    }
-}
-
-function getDataTech($data)
-{
-    $dataTech['account']['data'] = $data[0];
-    $dataTech['account']['flag'] = 2;
-    $dataTech['host']['data'] = $data[7];
-    $dataTech['host']['flag'] = 3;
-    $dataTech['username']['data'] = $data[1];
-    $dataTech['username']['flag'] = 4;
-    $dataTech['secret']['data'] = $data[2];
-    $dataTech['secret']['flag'] = 5;
-    $dataTech['type']['data'] = $data[4];
-    $dataTech['type']['flag'] = 6;
-    if ($data[5] != "") {
-	$dataTech['qualify']['data'] = $data[5];
-	$dataTech['qualify']['flag'] = 7;
-    }
-    if ($data[6] != "") {
-	$dataTech['insecure']['data'] = $data[6];
-	$dataTech['insecure']['flag'] = 8;
-    }
-    if ($data[8] != "") {
-	$dataTech['fromuser']['data'] = $data[8];
-	$dataTech['fromuser']['flag'] = 9;
-    }
-    if ($data[9] != "") {
-	$dataTech['fromdomain']['data'] = $data[9];
-	$dataTech['fromdomain']['flag'] = 10;
-    }
-    if ($data[10] != "") {
-	$dataTech['dtmfmode']['data'] = $data[10];
-	$dataTech['dtmfmode']['flag'] = 11;
-    }
-    if ($data[11] != "") {
-	$dataTech['disallow']['data'] = $data[11];
-	$dataTech['disallow']['flag'] = 12;
-    }
-    if ($data[12] != "") {
-	$dataTech['context']['data'] = $data[12];
-	$dataTech['context']['flag'] = 13;
-    }
-    if ($data[13] != "") {
-	$dataTech['allow']['data'] = $data[13];
-	$dataTech['allow']['flag'] = 14;
-    }
-    if ($data[14] != "") {
-	$dataTech['trustrpid']['data'] = $data[14];
-	$dataTech['trustrpid']['flag'] = 15;
-    }
-    if ($data[15] != "") {
-	$dataTech['sendrpid']['data'] = $data[15];
-	$dataTech['sendrpid']['flag'] = 16;
-    }
-    if ($data[16] != "") {
-	$dataTech['canreinvite']['data'] = $data[16];
-	$dataTech['canreinvite']['flag'] = 17;
-    }
-    return $dataTech;
-}
-
-function do_reloadAll($data_connection, $arrAST, $arrAMP, &$pDB) 
-{
-    $bandera = true;
-
-    if (isset($arrAMP["PRE_RELOAD"]['valor']) && !empty($arrAMP['PRE_RELOAD']['valor'])) {
-	exec( $arrAMP["PRE_RELOAD"]['valor']);
-    }
-
-    //para crear los archivos de configuracion en /etc/asterisk
-    $retrieve = $arrAMP['AMPBIN']['valor'].'/retrieve_conf';
-    exec($retrieve);
-
-    /*
-    //reload MOH to get around 'reload' not actually doing that, reload asterisk
-    $command_data = array("moh reload", "reload");
-    $arrResult = AsteriskManager_Command($data_connection['host'], $data_connection['user'], $data_connection['password'], $command_data);
-    */
-
-    /*
-    if (isset($arrAMP['FOPRUN']['valor'])) {
-	//bounce op_server.pl
-	$wOpBounce = $arrAMP['AMPBIN']['valor'].'/bounce_op.sh';
-	exec($wOpBounce.' &>'.$arrAST['astlogdir']['valor'].'/issabelpbx-bounce_op.log');
-    }
-    */
-
-    //store asterisk reloaded status
-    $sql = "UPDATE admin SET value = 'false' WHERE variable = 'need_reload'";
-    if (!$pDB->genQuery($sql))
-    {
-	echo $pDB->errMsg."\n";
-	$bandera = false;
-    }
-
-    if (isset($arrAMP["POST_RELOAD"]['valor']) && !empty($arrAMP['POST_RELOAD']['valor']))  {
-	exec( $arrAMP["POST_RELOAD"]['valor']);
-    }
-
-    if (!$bandera) return false;
-    else return true;
-}
-
-/*
-function AsteriskManager_Command($host, $user, $password, $command_data) 
-{
-    $salida = array();
-    $astman = new AGI_AsteriskManager();
-    //$salida = array();
-
-    if (!$astman->connect("$host", "$user" , "$password")) {
-	echo "Error when connecting to Asterisk Manager\n";
-    } else{
-	foreach($command_data as $key => $valor)
-	    $salida = $astman->send_request('Command', array('Command'=>"$valor"));
-
-	$astman->disconnect();
-	$salida["Response"] = isset($salida["Response"])?$salida["Response"]:"";
-	if (strtoupper($salida["Response"]) != "ERROR") {
-	    return explode("\n", $salida["Response"]);
-	}else return false;
-    }
-    return false;
-}
-*/
-?>

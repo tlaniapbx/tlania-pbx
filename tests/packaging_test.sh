@@ -1,0 +1,111 @@
+#!/bin/bash
+# Static packaging checks for issabel-pbx on EL10 (AlmaLinux 10, dnf, systemd).
+# Usage: bash tests/packaging_test.sh   (from anywhere; exits 1 on any FAIL)
+set -u
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+DOCKER_DIR=$(cd "$REPO/.." && pwd)/docker
+SPEC=$REPO/issabel-pbx.spec
+INSTALLER=$REPO/setup/installer.php
+FESTIVAL=$REPO/setup/usr/share/issabel/privileged/festival
+UNIT=$REPO/setup/etc/systemd/system/festival.service
+CRON=$REPO/setup/etc/cron.daily/asterisk_cleanup
+
+fails=0
+pass() { echo "PASS: $*"; }
+fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
+# check "description" command...: PASS when the command succeeds
+check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
+# refute "description" command...: PASS when the command fails (pattern absent)
+refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
+
+# Spec without %changelog (history may mention removed things).
+BODY=$(mktemp)
+trap 'rm -f "$BODY"' EXIT
+sed '/^%changelog/,$d' "$SPEC" > "$BODY"
+# %files section only.
+FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
+
+# --- spec: dependencies ---
+refute "spec: no file requires on /bin or /sbin paths" \
+    grep -Eq '^(Requires|Requires\([a-z,]+\)):[[:space:]]*/(s?bin)/' "$BODY"
+for pkg in festival picotts issabel-my_extension issabel-system; do
+    refute "spec: $pkg is not a hard Requires" \
+        grep -Eq "^Requires(\([a-z,]+\))?:[[:space:]]*$pkg([[:space:]]|$)" "$BODY"
+done
+check "spec: issabel-my_extension is Recommends" grep -Eq '^Recommends:[[:space:]]*issabel-my_extension' "$BODY"
+check "spec: issabel-system is Recommends" grep -Eq '^Recommends:[[:space:]]*issabel-system' "$BODY"
+refute "spec: no hard Requires on perl modules" grep -Eq '^Requires:[[:space:]]*perl\(' "$BODY"
+check "spec: perl deps of the AGIs are not auto-required" grep -q '__requires_exclude_from' "$BODY"
+check "spec: requires util-linux (runuser, setsid)" grep -Eq '^Requires(\([a-z,]+\))?:[[:space:]]*util-linux' "$BODY"
+
+# --- spec: SysV, service, chown, /tmp ---
+refute "spec: no /etc/init.d" grep -q 'init\.d' "$BODY"
+refute "spec: no chkconfig" grep -q 'chkconfig' "$BODY"
+refute "spec: no 'service' command" grep -Eq '(^|[;&|`[:space:]])service[[:space:]]+[a-z]' "$BODY"
+refute "spec: no chown -R" grep -Eq 'chown[[:space:]]+(-[a-zA-Z]*R|.*[[:space:]]-R)' "$BODY"
+refute "spec: no chown user.group syntax" grep -Eq 'chown[[:space:]].*asterisk\.asterisk' "$BODY"
+refute "spec: no /tmp/ paths" grep -q '/tmp/' "$BODY"
+refute "spec: no sqlite3 CLI in scriptlets" grep -Eq '^[^#]*sqlite3[[:space:]]+\$' "$BODY"
+check "spec: installer.php runs as asterisk without a shell" \
+    grep -Eq 'setsid -w runuser -u asterisk -- /usr/bin/php [^ ]*/setup/installer\.php' "$BODY"
+check "spec: uses systemctl" grep -q 'systemctl' "$BODY"
+
+# --- spec: dead files ---
+refute "spec: no asterisk.reload" grep -q 'asterisk\.reload' "$BODY"
+refute "spec: no migrationFilesMonitor" grep -q 'migrationFilesMonitor' "$BODY"
+refute "spec: no sip_notify_custom" grep -q 'sip_notify_custom' "$BODY"
+refute "spec: nothing installed under /bin" grep -Eq 'BUILD_ROOT/bin|buildroot}/bin' "$BODY"
+
+# --- spec: %files ---
+refute "%files: does not claim /var/www/html/*" grep -Eq '^(%\{_localstatedir\}|/var)/www/html/\*' <<<"$FILES"
+refute "%files: does not claim /var/www/html/admin as a directory" \
+    grep -Eq '^(%dir[[:space:]]+)?(%attr\([^)]*\)[[:space:]]+)?/var/www/html/admin/?$' <<<"$FILES"
+check "%files: lists the SSO file explicitly" grep -q '/var/www/html/admin/issabel_issabelpbx_auth.php' <<<"$FILES"
+check "%files: lists festival.service" grep -q 'festival.service' <<<"$FILES"
+refute "%files: no /var/lib/asterisk/* glob" grep -Eq '^/var/lib/asterisk/\*' <<<"$FILES"
+
+# --- installer.php ---
+refute "installer: no shell execution functions" \
+    grep -Eq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen|proc_open)[[:space:]]*\(|`' "$INSTALLER"
+refute "installer: no PRE_RELOAD/POST_RELOAD/AMPBIN" grep -Eq 'PRE_RELOAD|POST_RELOAD|AMPBIN' "$INSTALLER"
+refute "installer: no chan_sip config files" grep -Eq 'sip_custom|sip_registrations|sip_register' "$INSTALLER"
+refute "installer: no /tmp paths" grep -q '/tmp' "$INSTALLER"
+check "installer: php -l" php -l "$INSTALLER"
+
+# --- privileged festival helper ---
+check "festival helper: uses systemctl" grep -q '/usr/bin/systemctl' "$FESTIVAL"
+refute "festival helper: no chkconfig/service" grep -Eq 'chkconfig|/sbin/service' "$FESTIVAL"
+refute "festival helper: no shell-string execution" \
+    grep -Eq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(|`' "$FESTIVAL"
+check "festival helper: php -l" php -l "$FESTIVAL"
+
+# --- systemd unit / cron ---
+check "festival.service exists" test -f "$UNIT"
+check "festival.service runs as asterisk" grep -q '^User=asterisk' "$UNIT"
+check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
+
+# --- dead files ---
+for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/bin/asterisk.reload \
+         setup/etc/init.d/festival setup/etc/asterisk/sip_notify_custom_issabel.conf; do
+    refute "removed: $f" test -e "$REPO/$f"
+done
+
+# --- docker test layer ---
+check "docker: pbxmodule Dockerfile builds FROM issabelpbx" \
+    grep -Eq '^ARG BASE_IMAGE=issabel/issabelpbx:alma10' "$DOCKER_DIR/pbxmodule/Dockerfile"
+check "docker: Makefile has a pbxmodule target" grep -Eq '^pbxmodule:' "$DOCKER_DIR/Makefile"
+
+# --- optional RPM tooling ---
+if command -v rpmspec >/dev/null 2>&1; then
+    check "rpmspec -P parses the spec" rpmspec -P "$SPEC"
+else
+    echo "SKIP: rpmspec not installed on this host"
+fi
+
+echo "----"
+if [[ $fails -gt 0 ]]; then
+    echo "$fails check(s) failed"
+    exit 1
+fi
+echo "all checks passed"

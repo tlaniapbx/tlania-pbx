@@ -1,0 +1,20 @@
+[Unit]
+Description=Festival text-to-speech server for Asterisk TTS
+Documentation=man:festival(1)
+After=network.target
+# festival is not packaged for EL10 (nor EPEL 10): the unit is a no-op until
+# the binaries are installed by hand. Enabled from the Issabel Festival page.
+ConditionPathExists=/usr/bin/festival_server
+
+[Service]
+Type=simple
+User=asterisk
+Group=asterisk
+ExecStart=/usr/bin/festival_server -l /var/log/festival
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

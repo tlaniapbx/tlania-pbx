@@ -2,42 +2,68 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 5
+Release: 6
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
-BuildRoot: %{_tmppath}/%{name}-%{version}-root
 BuildArch: noarch
-Requires(pre): issabel-framework >= 5.0.0-1
-Requires(pre): issabel-my_extension >= 5.0.0-1
-Requires(pre): issabel-system >= 5.0.0-1
-Requires(pre): vsftpd
-#Requires(pre): asterisk >= 1.8
-Requires: festival >= 1.95
-Requires: picotts
-Requires(pre): issabelPBX >= 2.12.0
 
-#Requires: issabel-endpointconfig2 >= 4.0.0-1
+%{!?_unitdir: %global _unitdir /usr/lib/systemd/system}
+
+# The AGIs use optional Perl modules (Asterisk::AGI, Mail::IMAPClient,
+# MIME::Parser, Date::Manip, Data::UUID) that EL10 does not ship: do not turn
+# them into hard requirements. They are listed below as weak dependencies.
+%global __requires_exclude_from ^/var/lib/asterisk/agi-bin/.*$
+
+# %%post: issabel-menumerge, issabel-dbprocess; installer.php as asterisk
+Requires(post): issabel-framework >= 5.0.0-1
+Requires(post): coreutils
+Requires(post): sed
+Requires(post): util-linux
+Requires(post): php-cli
+Requires(post): php-pdo
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+Requires: issabel-framework >= 5.0.0-1
+Requires: issabelPBX >= 2.12.0
+Requires: vsftpd
+Requires: php-cli
+Requires: php-pdo
 
 # commands: mv chown
 Requires: coreutils
-
 # commands: sed
 Requires: sed
-
 # commands: grep
 Requires: grep
-
-# commands: /usr/bin/killall
+# commands: killall
 Requires: psmisc
-
-# commands: /usr/bin/sqlite3
+# commands: sqlite3
 Requires: sqlite
+# commands: pidof
+Requires: procps-ng
+# commands: runuser, setsid
+Requires: util-linux
 
-# commands: /sbin/chkconfig
-Requires: chkconfig
+# Not ported to EL10 yet.
+Recommends: issabel-my_extension >= 5.0.0-1
+Recommends: issabel-system >= 5.0.0-1
 
-Requires: /sbin/pidof
+# Text to speech: no festival/picotts package for EL10 nor EPEL 10. The
+# Festival page and the TTS AGIs degrade gracefully without them.
+Suggests: festival >= 1.95
+Suggests: picotts
+
+# Perl AGIs (wakeup, weather, imap, festival scripts)
+Recommends: perl-interpreter
+Recommends: perl(Net::FTP)
+Recommends: perl(Digest::MD5)
+Suggests: perl(Asterisk::AGI)
+Suggests: perl(Date::Manip)
+Suggests: perl(Data::UUID)
+Suggests: perl(Mail::IMAPClient)
+Suggests: perl(MIME::Parser)
 
 Obsoletes: elastix-pbx
 
@@ -48,241 +74,91 @@ Issabel PBX Module
 %setup -n %{name}-%{version}
 
 %install
-rm -rf $RPM_BUILD_ROOT
-
-# Asterisk files
-mkdir -p $RPM_BUILD_ROOT/var/lib/asterisk/agi-bin
-mkdir -p $RPM_BUILD_ROOT/var/lib/asterisk/moh
-
-mkdir -p $RPM_BUILD_ROOT/etc/cron.daily
-
-# ** /bin path ** #
-mkdir -p $RPM_BUILD_ROOT/bin
+rm -rf %{buildroot}
 
 # Files provided by all Issabel modules
-mkdir -p    $RPM_BUILD_ROOT/var/www/html/
-mv modules/ $RPM_BUILD_ROOT/var/www/html/
+mkdir -p %{buildroot}/var/www/html/
+mv modules/ %{buildroot}/var/www/html/
 
-# ** files ftp ** #
-#mkdir -p $RPM_BUILD_ROOT/var/ftp/config
+# Asterisk AGIs and music on hold
+install -d %{buildroot}/var/lib/asterisk/agi-bin %{buildroot}/var/lib/asterisk/moh
+install -m 0755 setup/asterisk/agi-bin/* %{buildroot}/var/lib/asterisk/agi-bin/
+install -m 0644 setup/asterisk/moh/*     %{buildroot}/var/lib/asterisk/moh/
+rm -rf setup/asterisk
 
-# ** /asterisk path ** #
-mkdir -p $RPM_BUILD_ROOT/etc/asterisk/
+# cron, httpd and the festival systemd unit (disabled by default; the
+# Festival page enables it through the privileged helper)
+install -D -m 0755 setup/etc/cron.daily/asterisk_cleanup %{buildroot}/etc/cron.daily/asterisk_cleanup
+mkdir -p %{buildroot}/etc
+mv setup/etc/httpd %{buildroot}/etc/
+install -D -m 0644 setup/etc/systemd/system/festival.service %{buildroot}%{_unitdir}/festival.service
+install -d -m 0755 %{buildroot}/var/log/festival
+rm -rf setup/etc/cron.daily setup/etc/systemd
 
-# ** service festival ** #
-mkdir -p $RPM_BUILD_ROOT/etc/init.d/
-mkdir -p $RPM_BUILD_ROOT/var/log/festival/
+# Single sign-on from the Issabel login into issabelPBX (/admin belongs to issabelPBX)
+install -D -m 0644 setup/var/www/html/admin/issabel_issabelpbx_auth.php \
+    %{buildroot}/var/www/html/admin/issabel_issabelpbx_auth.php
+rm -rf setup/var
+
+# Privileged helpers (run as root through issabel-helper)
+install -d %{buildroot}/usr/share/issabel/privileged/
+install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+rm -rf setup/usr
 
 # The following folder should contain all the data that is required by the installer,
 # that cannot be handled by RPM.
-mkdir -p      $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-mkdir -p      $RPM_BUILD_ROOT/usr/share/issabel/privileged/
-
-# crons config
-mv setup/etc/cron.daily/asterisk_cleanup      $RPM_BUILD_ROOT/etc/cron.daily/
-chmod 755 $RPM_BUILD_ROOT/etc/cron.daily/*
-rmdir setup/etc/cron.daily/
-
-# ** asterisk.reload file ** #
-mv setup/bin/asterisk.reload                  $RPM_BUILD_ROOT/bin/
-chmod 755 $RPM_BUILD_ROOT/bin/asterisk.reload
-rmdir setup/bin
-
-# ** files asterisk for agi-bin and moh ** #
-mv setup/asterisk/agi-bin/*                   $RPM_BUILD_ROOT/var/lib/asterisk/agi-bin/
-chmod 755 $RPM_BUILD_ROOT/var/lib/asterisk/agi-bin/*
-mv setup/asterisk/moh/*                    $RPM_BUILD_ROOT/var/lib/asterisk/moh/
-rmdir setup/asterisk/*
-rmdir setup/asterisk
-
-# issabel_issabelpbx
-mkdir -p $RPM_BUILD_ROOT/var/www/html/admin/
-mv setup/var/www/html/admin/issabel_issabelpbx_auth.php $RPM_BUILD_ROOT/var/www/html/admin/
-rmdir setup/var/www/html/admin
-rmdir setup/var/www/html
-rmdir setup/var/www
-rmdir setup/var
-
-# Moviendo archivos festival y sip_notify_custom_issabel.conf
-chmod +x setup/etc/asterisk/sip_notify_custom_issabel.conf
-chmod +x setup/etc/init.d/festival
-mv setup/etc/asterisk/sip_notify_custom_issabel.conf      $RPM_BUILD_ROOT/etc/asterisk/
-mv setup/etc/init.d/festival                              $RPM_BUILD_ROOT/etc/init.d/
-mv setup/usr/share/issabel/privileged/*                   $RPM_BUILD_ROOT/usr/share/issabel/privileged/
-mv setup/etc/httpd/                                       $RPM_BUILD_ROOT/etc/
-rmdir setup/etc/init.d
-rmdir setup/etc/asterisk
-rmdir setup/usr/share/issabel/privileged
-
-rmdir setup/usr/share/issabel setup/usr/share setup/usr
-
-chmod +x setup/migrationFilesMonitor*php
-mv setup/     $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-mv menu.xml   $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-
+install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 
 %pre
-#Para migrar monitor
-touch /tmp/migration_version_monitor.info
-rpm -q --queryformat='%{VERSION}\n%{RELEASE}' issabel > /tmp/migration_version_monitor.info
-
-# TODO: TAREA DE POST-INSTALACIÓN
-#useradd -d /var/ftp -M -s /sbin/nologin ftpuser
-
-# Try to fix mess left behind by previous packages.
-if [ -e /etc/vsftpd.user_list ] ; then
-    echo "   NOTICE: broken vsftpd detected, will try to fix..."
-    cp /etc/vsftpd.user_list /tmp/
-fi
-
 mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
 if [ $1 -eq 2 ]; then
-    rpm -q --queryformat='%{VERSION}-%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+    rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
 fi
 
 %post
-######### Para ejecucion del migrationFilesMonitor.php ##############
-
-#/usr/share/issabel/migration_version_monitor.info
-#obtener la primera linea que contiene la version
-
-vers=`sed -n '1p' "/tmp/migration_version_monitor.info"`
-if [ "$vers" = "1.6.2" ]; then
-  rels=`sed -n '2p' "/tmp/migration_version_monitor.info"`
-  if [ $rels -le 13 ]; then # si el release es menor o igual a 13 entonces ejecuto el script
-
-    echo "Executing process migration audio files Monitor"
-    chmod +x /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/migrationFilesMonitor.php
-    php /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/migrationFilesMonitor.php
-  fi
-fi
-rm -rf /tmp/migration_version_monitor.info
-###################################################################
-
-varwriter=0
-
-if [ -f "/etc/asterisk/extensions_override_issabelpbx.conf" ]; then
-    echo "File extensions_override_issabelpbx.conf in asterisk exits, verifying macro record-enable and hangupcall exists..."
-    grep "#include extensions_override_issabel.conf" /etc/asterisk/extensions_override_issabelpbx.conf &>/dev/null
-    res=$?
-    if [ $res -eq 1 ]; then #macro record-enable not exists
-	echo "#include extensions_override_issabel.conf" > /tmp/ext_over_issabelpbx.conf
-        cat /etc/asterisk/extensions_override_issabelpbx.conf >> /tmp/ext_over_issabelpbx.conf
-        cat /tmp/ext_over_issabelpbx.conf > /etc/asterisk/extensions_override_issabelpbx.conf
-	rm -rf /tmp/ext_over_issabelpbx.conf
-        echo "macros issabel written."
-    fi
-else
-    echo "File extensions_override_issabelpbx.conf in asterisk not exits, copying include macros for Issabel..."
-    touch /etc/asterisk/extensions_override_issabelpbx.conf
-    echo "#include extensions_override_issabel.conf" > /etc/asterisk/extensions_override_issabelpbx.conf
-fi
-
-# se verifica si extensions_override_issabel.conf usa audio: sin migrar
-if [ -f "/etc/asterisk/extensions_override_issabel.conf" ]; then
-    if grep -q 'audio:' /etc/asterisk/extensions_override_issabel.conf ; then
-        echo "/etc/asterisk/extensions_override_issabel.conf contains CDR(userfield)=audio: , migrating database..."
-        /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/migrationFilesMonitor2.php
-    fi
-fi
-
-# verifico si se incluye a sip_notify_custom_issabel.conf
-if [ -f "/etc/asterisk/sip_notify_custom.conf" ]; then
-    echo "/etc/asterisk/sip_notify_custom.conf exists, verifying the inclusion of sip_notify_custom_issabel.conf"
-    grep "#include sip_notify_custom_issabel.conf" /etc/asterisk/sip_notify_custom.conf &> /dev/null
-    if [ $? -eq 1 ]; then
-	echo "including sip_notify_custom_issabel.conf..."
-	echo "#include sip_notify_custom_issabel.conf" > /tmp/custom_issabel.conf
-	cat /etc/asterisk/sip_notify_custom.conf >> /tmp/custom_issabel.conf
-	cat /tmp/custom_issabel.conf > /etc/asterisk/sip_notify_custom.conf
-	rm -rf /tmp/custom_issabel.conf
-    else
-	echo "sip_notify_custom_issabel.conf is already included"
-    fi
-else
-    echo "creating file /etc/asterisk/sip_notify_custom.conf"
-    touch /etc/asterisk/sip_notify_custom.conf
-    echo "#include sip_notify_custom_issabel.conf" > /etc/asterisk/sip_notify_custom.conf
-fi
-
-varwriter=1
-cp /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/extensions_override_issabel.conf /etc/asterisk/
-chown -R asterisk.asterisk /etc/asterisk
-
-if [ $varwriter -eq 1  ]; then
-    service asterisk status &>/dev/null
-    res2=$?
-    if [ $res2 -eq 0  ]; then #service is up
-         service asterisk reload
-    fi
-fi
-
 pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
-# Run installer script to fix up ACLs and add module to Issabel menus.
-issabel-menumerge /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/menu.xml
+preversion=$(cat "$pathModule/preversion_%{modname}.info" 2>/dev/null)
+rm -f "$pathModule/preversion_%{modname}.info"
 
-pathSQLiteDB="/var/www/db"
-mkdir -p $pathSQLiteDB
-preversion=`cat $pathModule/preversion_%{modname}.info`
-rm -f $pathModule/preversion_%{modname}.info
+# Add module to Issabel menus.
+issabel-menumerge "$pathModule/menu.xml"
 
 if [ $1 -eq 1 ]; then #install
-  # The installer database
-  issabel-dbprocess "install" "/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/db"
+    issabel-dbprocess "install" "$pathModule/setup/db"
 elif [ $1 -eq 2 ]; then #update
-  # The installer database
-   issabel-dbprocess "update"  "$pathModule/setup/db" "$preversion"
+    issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
 fi
 
-#verificando si existe el menu en pbx
-path="/var/www/db/acl.db"
-path2="/var/www/db/menu.db"
-id_menu="control_panel"
-
-#obtenemos el id del recurso (EOP)
-res=`sqlite3 $path "select id from acl_resource  where name='control_panel'"`
-
-#obtenemos el id del grupo operador
-opid=`sqlite3 $path "select id from acl_group  where name='Operator'"`
-
-if [ $res ]; then #debe de existir el recurso EOP
-   if [ $opid ]; then #debe de existir el grupo operador
-      val=`sqlite3 $path "select * from acl_group_permission where id_group=$opid and id_resource=$res"`
-      if [ -z $val ]; then #se pregunta si existe el permiso de EOP para el grupo Operador
-         echo "updating group Operator with permissions in Control Panel Module"
-	 `sqlite3 $path "insert into acl_group_permission(id_action, id_group, id_resource) values(1,$opid,$res)"`
-      fi
-   fi
+# trunk.db schema, Operator permission on the Operator Panel and the
+# extensions_override include. Every file it touches belongs to asterisk, so
+# it runs as asterisk, without a shell, in its own session.
+if ! setsid -w runuser -u asterisk -- /usr/bin/php "$pathModule/setup/installer.php" ; then
+    echo "WARNING: $pathModule/setup/installer.php reported errors" >&2
 fi
 
-# The installer script expects to be in /tmp/new_module
-mkdir -p /tmp/new_module/%{modname}
-cp -r /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/* /tmp/new_module/%{modname}/
-chown -R asterisk.asterisk /tmp/new_module/%{modname}
+# Load the new extensions_override_issabel.conf.
+if systemctl is-active --quiet asterisk.service ; then
+    setsid -w runuser -u asterisk -- /usr/sbin/asterisk -rx 'dialplan reload' >/dev/null 2>&1 || :
+fi
 
-php /tmp/new_module/%{modname}/setup/installer.php
-rm -rf /tmp/new_module
-
-# Detect need to fix up vsftpd configuration
-if [ -e /tmp/vsftpd.user_list ] ; then
+# Fix up the vsftpd configuration left behind by old Elastix packages.
+if [ -e /etc/vsftpd.user_list ] && [ -f /etc/vsftpd/vsftpd.conf ] ; then
     echo "   NOTICE: fixing up vsftpd configuration..."
-    # userlist_deny=NO
-    sed --in-place "s,userlist_deny=NO,#userlist_deny=NO,g" /etc/vsftpd/vsftpd.conf
-    rm -f /tmp/vsftpd.user_list
+    sed --in-place "s,^userlist_deny=NO,#userlist_deny=NO," /etc/vsftpd/vsftpd.conf
 fi
 
 # Remove old endpoints_batch menu item
 issabel-menuremove endpoints_batch
 
-chown asterisk.asterisk /var/www/html -R
-
-%clean
-rm -rf $RPM_BUILD_ROOT
+systemctl daemon-reload >/dev/null 2>&1 || :
 
 %preun
 if [ $1 -eq 0 ] ; then # Validation for desinstall this rpm; delete
-pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+  systemctl --no-reload disable --now festival.service >/dev/null 2>&1 || :
+
+  pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
   echo "Delete System menus"
   issabel-menuremove "pbxconfig"
 
@@ -290,24 +166,33 @@ pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
   issabel-dbprocess "delete" "$pathModule/setup/db"
 fi
 
+%postun
+systemctl daemon-reload >/dev/null 2>&1 || :
+
 %files
-%defattr(-, asterisk, asterisk)
-/etc/asterisk/sip_notify_custom_issabel.conf
-/var/lib/asterisk/*
-/var/lib/asterisk/agi-bin
-/var/log/festival
-/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/extensions_override_issabel.conf
+%defattr(-, root, root, -)
+/var/www/html/modules/*
 /var/www/html/admin/issabel_issabelpbx_auth.php
-%defattr(-, root, root)
-%{_localstatedir}/www/html/*
-/usr/share/issabel/module_installer/*
-%defattr(644, root, root)
-%config(noreplace) /etc/httpd/conf.d/*
-%defattr(755, root, root)
-/etc/init.d/festival
-/bin/asterisk.reload
-/usr/share/issabel/privileged/*
 /var/lib/asterisk/agi-bin/*
-/etc/cron.daily/asterisk_cleanup
+%attr(0644, asterisk, asterisk) /var/lib/asterisk/moh/*
+%dir %attr(0755, asterisk, asterisk) /var/log/festival
+/usr/share/issabel/module_installer/*
+%attr(0755, root, root) /usr/share/issabel/privileged/*
+%{_unitdir}/festival.service
+%config(noreplace) %attr(0644, root, root) /etc/httpd/conf.d/*
+%attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Sun Nov 15 2026 Issabel modernization <noreply@localhost> - 5.0.0-6
+- EL10 packaging: package requires instead of /bin and /sbin paths; festival
+  and picotts as Suggests, issabel-my_extension and issabel-system as
+  Recommends; Perl AGI modules as weak dependencies.
+- festival is a systemd unit (festival.service, disabled by default) instead
+  of a SysV script; the privileged helper uses systemctl with argv only.
+- Remove /bin/asterisk.reload, migrationFilesMonitor*.php and the chan_sip
+  sip_notify_custom_issabel.conf.
+- installer.php runs as the asterisk user from %%post, uses PDO instead of
+  the sqlite3 CLI, runs no shell commands and no longer migrates legacy
+  chan_sip trunks (it reports them for manual PJSIP setup).
+- %%post: no temporary files, no recursive chown of /var/www/html or
+  /etc/asterisk; %%files lists only the files of this package.

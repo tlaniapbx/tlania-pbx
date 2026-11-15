@@ -21,22 +21,17 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: dialerd,v 1.2 2008/09/08 18:29:36 alex Exp $ */
-require_once 'Console/Getopt.php';
+// Runs as root through issabel-helper: arguments are matched against a fixed
+// list and every command is executed as an argv array, never through a shell.
+const FESTIVAL_SERVER = '/usr/bin/festival_server';
+const FESTIVAL_UNIT = 'festival.service';
+const SYSTEMCTL = '/usr/bin/systemctl';
 
-// Parse command-line options
-$opt = Console_Getopt::getopt($argv, '', array(
-    'enable',   // Refresh configuration from database
-    'disable',  // Disable festival service
-));
-if (PEAR::isError($opt)) error_exit($opt->getMessage()."\n");
-//validateOptions($opt);
-foreach ($opt[0] as $option) switch ($option[0]) {
-case '--disable':
-    exit(action_disableFestival($opt) ? 0 : 1);
-case '--enable':
-    exit(action_enableFestival($opt) ? 0 : 1);
+$action = $argv[1] ?? '';
+if (count($argv) != 2 || !in_array($action, array('--enable', '--disable'), TRUE)) {
+    error_exit("Usage: festival --enable | --disable\n");
 }
-error_exit("No action specified (--enable, --disable)\n");
+exit(($action == '--enable' ? action_enableFestival() : action_disableFestival()) ? 0 : 1);
 
 function error_exit($sMsg, $errorcode = 1)
 {
@@ -44,9 +39,32 @@ function error_exit($sMsg, $errorcode = 1)
     exit($errorcode);
 }
 
-
-function action_enableFestival($opt)
+function festival_installed()
 {
+    return is_file(FESTIVAL_SERVER) && is_executable(FESTIVAL_SERVER);
+}
+
+/**
+ * Run a command given as an argv array without a shell. Output is discarded.
+ *
+ * @return int  exit status of the command, or -1 if it could not be started
+ */
+function run_command(array $argv)
+{
+    $null = array('file', '/dev/null', 'r+');
+    $proc = proc_open($argv, array(0 => $null, 1 => $null, 2 => $null), $pipes);
+    if (!is_resource($proc)) return -1;
+    return proc_close($proc);
+}
+
+function action_enableFestival()
+{
+    if (!festival_installed()) {
+        error_exit("ERR: festival is not installed (".FESTIVAL_SERVER." not found). ".
+            "There is no festival package for this distribution; install festival ".
+            "to enable text-to-speech.\n");
+    }
+
     // Add function definition to configuration file
     $candidatos = array(
         '/usr/share/festival/lib/festival.scm',
@@ -54,13 +72,13 @@ function action_enableFestival($opt)
     );
     $sArchivo = NULL;
     foreach ($candidatos as $s) {
-        if (file_exists($s)) {
+        if (is_file($s) && !is_link($s)) {
             $sArchivo = $s;
             break;
         }
     }
     if (is_null($sArchivo)) {
-        error_exit("FATAL: $sArchivo not found!\n");
+        error_exit("FATAL: festival.scm not found in ".implode(', ', $candidatos)."\n");
     }
 
     $sDefinicionTTS = <<<TEMP
@@ -75,41 +93,35 @@ This function name may be added to the server safe functions."
       (utt.wave.rescale wholeutt 5)
       (utt.send.wave.client wholeutt)))
 TEMP;
-	$fileString = file_get_contents($sArchivo);
+    $fileString = file_get_contents($sArchivo);
+    if ($fileString === FALSE) {
+        error_exit("FATAL: failed to read $sArchivo !\n");
+    }
     if (strpos($fileString, $sDefinicionTTS) === FALSE) {
-    	if (FALSE === file_put_contents($sArchivo, $sDefinicionTTS, FILE_APPEND)) {
-    		error_exit("FATAL: failed to update $sArchivo !\n");
-    	}
+        if (FALSE === file_put_contents($sArchivo, $sDefinicionTTS, FILE_APPEND)) {
+            error_exit("FATAL: failed to update $sArchivo !\n");
+        }
         print "Modified $sArchivo\n";
     }
-    
-    // Add service to load on startup
-    $retval = NULL;
-    system('/sbin/chkconfig --add festival');
-    system('/sbin/chkconfig --level 345 festival on');
-    
-    // Start current instance of service
-    system('/sbin/service festival start > /dev/null 2>&1', $retval);
+
+    // Start on boot and now
+    $retval = run_command(array(SYSTEMCTL, 'enable', '--now', FESTIVAL_UNIT));
+    if ($retval != 0) {
+        fwrite(STDERR, "ERR: systemctl enable --now ".FESTIVAL_UNIT." failed (exit $retval)\n");
+    }
     return ($retval == 0);
 }
 
-function action_disableFestival($opt)
+function action_disableFestival()
 {
-    // Remove service to load on startup
-	system('/sbin/chkconfig festival off');
-    
-    // Return immediately if service is not running 
-    $retval = NULL; $output = NULL;
-    exec('/sbin/service festival status', $output, $retval);
-    if (FALSE !== strpos($output[0], 'festival.service')) {
-        // $output has a systemd report
-        if (FALSE === strpos(implode("\n", $output), '(running)'))
-            return TRUE;
-    } elseif ($retval == 0 && count($output) > 0 && FALSE === strpos($output[0], 'pid '))
+    if (!festival_installed()) {
+        print "festival is not installed, nothing to disable\n";
         return TRUE;
-
-    // Stop current instance of service
-    system('/sbin/service festival stop > /dev/null 2>&1', $retval);
+    }
+    // Remove from boot and stop the current instance (no-op if already stopped)
+    $retval = run_command(array(SYSTEMCTL, 'disable', '--now', FESTIVAL_UNIT));
+    if ($retval != 0) {
+        fwrite(STDERR, "ERR: systemctl disable --now ".FESTIVAL_UNIT." failed (exit $retval)\n");
+    }
     return ($retval == 0);
 }
-?>
