@@ -30,8 +30,9 @@ junto con los forks `framework`, `firstboot`, `config_helpers` e `issabelPBX`.
 - `festival` y `picotts` no existen para EL10 ni EPEL 10, así que son `Suggests`: el módulo
   festival muestra "no instalado" y los AGI de voz siguen la llamada sin él. Festival se maneja
   con una unidad systemd (`festival.service`, deshabilitada por defecto), no con SysV.
-- `issabel-my_extension` e `issabel-system` todavía no están portados y no figuran como
-  dependencias (sus paquetes el8 tienen una firma SHA1 que EL10 rechaza).
+- `issabel-my_extension` e `issabel-system` ya están portados en sus propios forks, pero no
+  figuran como dependencias hasta que haya un repositorio EL10 firmado que los publique (los
+  paquetes el8 tienen una firma SHA1 que EL10 rechaza).
 - Se eliminaron `/bin/asterisk.reload` (secreto de AMI fijo), las migraciones de 1.6 y la
   configuración de chan_sip.
 
