@@ -208,6 +208,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
         foreach ($arrResult as $value) {
             $arrTmp = formatCallRecordingTuple($value);
             array_unshift($arrTmp, $value['uniqueid']);
+            $arrTmp = escapeMonitoringGridRow($arrTmp);
 
             // checkbox(id_uniqueid) date time src dst hh:mm:ss rectype namefile
             if ($arrTmp[3] == '') $arrTmp[3] = "<font color='gray'>"._tr("unknown")."</font>";
@@ -293,7 +294,10 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $smarty->assign("CDR", json_encode($arrData));
     $smarty->assign("DELMSG", _tr("message_alert"));
     $smarty->assign("puedeBorrar", json_encode($bPuedeBorrar));
+    // DataTables translation: only languages with a lang/datatables.<lang>.json
+    // file; anything else falls back to English instead of a 404.
     $lang = get_language();
+    if (!is_file(__DIR__."/lang/datatables.$lang.json")) $lang = 'en';
     $smarty->assign("LANG",$lang);
     $smarty->assign("module_name","monitoring");
     $content  = $oFilterForm->fetchForm("$local_templates_dir/filter.tpl", "", $paramFilter);
@@ -334,6 +338,17 @@ function checkRecordings($smarty, $module_name, $local_templates_dir, &$pDB, $pA
 
     header('Content-Type: application/json; charset=UTF-8');
     return json_encode($availability);
+}
+
+/* The grid cells are HTML: uniqueid, source and destination come from the CDR
+ * (caller ID is set by the remote party) and must be escaped before they reach
+ * the DataTables grid. */
+function escapeMonitoringGridRow(array $row)
+{
+    foreach (array(0, 3, 4) as $i) {
+        if (isset($row[$i])) $row[$i] = htmlspecialchars((string)$row[$i], ENT_QUOTES, 'UTF-8');
+    }
+    return $row;
 }
 
 function formatCallRecordingTuple($value)

@@ -766,12 +766,14 @@ class paloSantoExtensionsBatch
             return FALSE;
         }
         $sqlleer = "SELECT COUNT(*) AS n FROM iax WHERE id = ? AND keyword = ?";
-        $sqlupdate = "UPDATE iax SET data = ? WHERE id = ? AND keyword = ? AND -1 <> ?";
+        $sqlupdate = "UPDATE iax SET data = ?, flags = ? WHERE id = ? AND keyword = ?";
         $sqlinsert = "INSERT INTO iax (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
 
-        $i=0;
+        // Like core_devices_addiax2(): flags start at 2, issabelPBX skips flags = 1
+        // rows when it generates iax_additional.conf
+        $flag = 1;
         foreach ($prop as $k => $v) {
-            $i++;
+            $flag++;
             $tupla = $this->_DB->getFirstRowQuery($sqlleer, TRUE, array($extension['extension'], $k));
             if (!is_array($tupla)) {
                 $this->errMsg = $this->_DB->errMsg;
@@ -779,7 +781,9 @@ class paloSantoExtensionsBatch
             }
             $r = $this->_DB->genQuery(
                 (($tupla['n'] > 0) ? $sqlupdate : $sqlinsert),
-                array($v, $extension['extension'], $k, $i));
+                ($tupla['n'] > 0)
+                    ? array($v, $flag, $extension['extension'], $k)
+                    : array($v, $extension['extension'], $k, $flag));
             if (!$r) {
                 $this->errMsg = "Ext: {$extension['extension']} - "._tr('Error updating Tech').': '.$this->_DB->errMsg;
                 return FALSE;
@@ -952,17 +956,7 @@ class paloSantoExtensionsBatch
         }
 
         // Quitar referencias anteriores a extensiones nuevas
-        $l2 = array();
-        for ($i = 0; $i < count($lineas); $i++) {
-            $remover = FALSE;
-            $regs = NULL;
-            if (preg_match('/^(\d+)\s+=>/', $lineas[$i], $regs)) {
-                if (isset($this->_batch[$regs[1]])) $remover = TRUE;
-            }
-
-            if (!$remover) $l2[] = $lineas[$i];
-        }
-        $lineas = $l2;
+        $lineas = $this->_removeMailboxLines($lineas, $this->_batch);
 
         // Agregar líneas de voicemail
         foreach ($this->_batch as $extension) if ($extension['voicemail'] == 'enable') {
@@ -985,6 +979,19 @@ class paloSantoExtensionsBatch
         return (file_put_contents(VOICEMAIL_CONFIG, $lineas) !== FALSE);
     }
 
+    /* voicemail.conf lines without the "<ext> => ..." mailbox lines of the
+     * extensions that are keys of $extensions */
+    private function _removeMailboxLines($lineas, $extensions)
+    {
+        $l2 = array();
+        foreach ($lineas as $linea) {
+            $regs = NULL;
+            if (preg_match('/^(\d+)\s+=>/', $linea, $regs) && isset($extensions[$regs[1]])) continue;
+            $l2[] = $linea;
+        }
+        return $l2;
+    }
+
     function deleteExtensions()
     {
         $astman = new AGI_AsteriskManager();
@@ -1004,7 +1011,7 @@ class paloSantoExtensionsBatch
             $exito = FALSE;
         }
         $extlist = array();
-        foreach ($recordset as $tupla) $extlist[] = $tupla[0];
+        if (is_array($recordset)) foreach ($recordset as $tupla) $extlist[] = $tupla[0];
         unset($recordset);
 
         foreach ($extlist as $ext) {
@@ -1037,8 +1044,21 @@ class paloSantoExtensionsBatch
         }
         $this->_DB->commit();
 
+        /* The mailboxes of the deleted extensions go too (issabelPBX deletes the
+         * voicemail.conf entry when an extension is deleted from its GUI) */
+        $exitoVM = TRUE;
+        if (count($extlist) > 0) {
+            $lineas = file(VOICEMAIL_CONFIG);
+            $exitoVM = ($lineas !== FALSE) && (file_put_contents(VOICEMAIL_CONFIG,
+                $this->_removeMailboxLines($lineas, array_flip($extlist))) !== FALSE);
+        }
+
         $exito = $this->_recargarAsterisk($astman);
         $astman->disconnect();
+        if (!$exitoVM) {
+            $this->errMsg = _tr('Failed to open voicemail config');
+            return FALSE;
+        }
         return $exito;
     }
 

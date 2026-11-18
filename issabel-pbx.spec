@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 6
+Release: 7
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,13 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-7
+- monitoring: the grid escapes uniqueid, source and destination (stored XSS
+  through caller ID).
+- extensions_batch: IAX2 rows start at flag 2 (issabelPBX skips flags = 1,
+  so the first keyword was lost) and re-imports repair old rows; Delete All
+  removes the deleted mailboxes from voicemail.conf.
+
 * Sun Nov 15 2026 Issabel modernization <noreply@localhost> - 5.0.0-6
 - EL10 packaging: package requires instead of /bin and /sbin paths; festival
   and picotts as Suggests, issabel-my_extension and issabel-system as
