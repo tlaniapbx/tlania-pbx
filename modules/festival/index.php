@@ -66,7 +66,8 @@ function viewFormFestival($smarty, $module_name, $local_templates_dir, $arrConf)
     if (!$pFestival->isFestivalInstalled()) {
         // Festival is optional (not packaged for EL10): show a notice, not errors
         $smarty->assign("mb_title", _tr("Message").":");
-        $smarty->assign("mb_message", _tr("Festival is not installed"));
+        $smarty->assign("mb_message", _tr("Festival is not installed")." ".
+            _tr("Festival is not available for AlmaLinux 10: for text to speech use the PBX Text to Speech module with the flite engine (package flite, from EPEL)."));
         return '';
     }
     $arrFormFestival = createFieldForm();
@@ -93,7 +94,8 @@ function changeStatusFestival()
     $arrMessage["button_title"] = _tr("Dismiss");
     if (!$pFestival->isFestivalInstalled()) {
         $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
-        $arrMessage["mb_message"] = _tr("Festival is not installed");
+        $arrMessage["mb_message"] = _tr("Festival is not installed")." ".
+            _tr("Festival is not available for AlmaLinux 10: for text to speech use the PBX Text to Speech module with the flite engine (package flite, from EPEL).");
         $jsonObject->set_message($arrMessage);
         return $jsonObject->createJSON();
     }

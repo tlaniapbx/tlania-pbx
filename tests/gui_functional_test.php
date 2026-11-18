@@ -128,5 +128,10 @@ check('qr_batch: DSN user and password are rawurlencode()d',
     preg_match("/rawurlencode\(\\\$arrAMP\['AMPDBPASS'\]\['valor'\]\)/", $src) === 1);
 
 check('no PHP messages', count($php_messages) == 0, implode("\n  ", $php_messages));
+/* festival is not shipped in EL10: the page points to the flite TTS engine */
+$fest = file_get_contents(dirname(__DIR__).'/modules/festival/index.php');
+check('festival: the not-installed notice points to the flite TTS engine',
+	substr_count($fest, 'with the flite engine (package flite, from EPEL)') === 2);
+
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);
