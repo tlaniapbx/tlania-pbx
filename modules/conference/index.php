@@ -182,7 +182,7 @@ function report_conference($smarty, $module_name, $local_templates_dir, $pDB, $a
 
     //Paginacion
     $limit  = 8;
-    $total  = $total_datos[0];
+    $total  = is_array($total_datos) ? (int)$total_datos[0] : 0;
     $oGrid->setLimit($limit);
     $oGrid->setTotal($total);
     $offset = $oGrid->calculateOffset();

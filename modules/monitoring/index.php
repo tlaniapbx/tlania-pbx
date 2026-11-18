@@ -225,7 +225,9 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
                     'rawmode'   =>  'yes',
                 );
                 $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http");
-                $recURL=$protocol.'://'.(isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : '').'/'.'index.php?'.urlencode(http_build_query($urlparams));
+                // Plain query string: an urlencode()d one hides menu/action
+                // from PHP and playaudio() got the whole page instead of the URL
+                $recURL=$protocol.'://'.(isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : '').'/'.'index.php?'.http_build_query($urlparams, '', '&amp;');
                 $actions = "<a title=\"$esc_recfile\" href=\"javascript:playaudio('".$recURL."')\">"._tr("Listen")."</a>&nbsp;";
                 $urlparams['action'] = 'download';
                 $actions .= "<a title=\"$esc_recfile\" href='?".http_build_query($urlparams)."' >"._tr("Download")."</a>";

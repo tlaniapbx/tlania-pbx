@@ -103,7 +103,8 @@ class paloSantoConference {
                 $this->errMsg = _tr('Invalid text field');
                 return NULL;
             }
-            $condicionWhere[] = "AND $field_name LIKE ?";
+            // the conditions are joined with AND below
+            $condicionWhere[] = "$field_name LIKE ?";
             $paramWhere[] = "%$field_pattern%";
         }
 

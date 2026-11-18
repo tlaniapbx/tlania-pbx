@@ -866,10 +866,12 @@ class paloSantoExtensionsBatch
                 'from-did-direct,'.$extension['extension'].',1',
                 '%'.$extension['extension'].'%');
         } else {
+            // mohclass is NOT NULL without a default: strict SQL mode
+            // (MariaDB >= 10.2.4) rejects the row when it is omitted
             $sql = 'INSERT INTO incoming (cidnum, extension, description, destination, '.
-                        'privacyman, alertinfo, ringing, grppre, delay_answer, '.
+                        'privacyman, alertinfo, ringing, mohclass, grppre, delay_answer, '.
                         'pricid, pmmaxretries, pmminlength) '.
-                   'VALUES ("", ?, ?, ?, 0, "", "", "", 0, "", "", "")';
+                   'VALUES ("", ?, ?, ?, 0, "", "", "default", "", 0, "", "", "")';
             $params = array(
                 $extension['directdid'],
                 $extension['directdid'],

@@ -76,10 +76,10 @@ function qr_list($smarty, $local_templates_dir, $request, $arrLangEscaped)
     $pLoadExtension = build_extensionsBatch($smarty);
     $r = $pLoadExtension->queryExtensions();
 
-    $brand  = $request['template'];
+    $brand  = isset($request['template']) ? (string)$request['template'] : '';
     $template = $myQR->getTemplate($brand);
 
-    $server_ip = $request['asteriskip'];
+    $server_ip = isset($request['asteriskip']) ? (string)$request['asteriskip'] : '';
     if (!is_array($r)) {
         print $pLoadExtension->errMsg;
         return;
@@ -112,9 +112,10 @@ function build_extensionsBatch($smarty)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrAMP  = $pConfig->leer_configuracion(false);
 
+    // paloDB::parseDSN() rawurldecode()s user and password
     $dsnAsterisk = $arrAMP['AMPDBENGINE']['valor']."://".
-                   $arrAMP['AMPDBUSER']['valor']. ":".
-                   $arrAMP['AMPDBPASS']['valor']. "@".
+                   rawurlencode($arrAMP['AMPDBUSER']['valor']). ":".
+                   rawurlencode($arrAMP['AMPDBPASS']['valor']). "@".
                    $arrAMP['AMPDBHOST']['valor']. "/asterisk";
 
     $pDB = new paloDB($dsnAsterisk);
