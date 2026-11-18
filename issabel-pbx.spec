@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 8
+Release: 9
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,10 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-9
+- jQuery 3: monitoring DataTables Responsive modal close binds with .on("click")
+  (no jquery-migrate warning).
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-8
 - jQuery 3: festival switch replaces jquery.ibutton; monitoring charts use
   the framework Chart.js 4.6.1 and English DataTables strings; qr_batch
