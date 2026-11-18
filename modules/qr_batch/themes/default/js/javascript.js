@@ -7,7 +7,9 @@ $(document).ready(function(){
     if($('.selectpickeradd option[value="'+window.location.host+'"]').length==0) {
         $('.selectpickeradd').append(hostoption);
     }
-    $('.selectpickeradd').append(divider).append(addoption).selectpicker();
+    // bootstrap-select >= 1.13 sanitizes data-content; the add-hostname row is
+    // static markup of this module (input + inline handlers), so keep it as is.
+    $('.selectpickeradd').append(divider).append(addoption).selectpicker({ sanitize: false });
 });
 
 function addSelectItem(t,ev) {
@@ -16,7 +18,7 @@ function addSelectItem(t,ev) {
 
    var txt=bs.find('.bss-input').val().replace(/[|]/g,"");
    var txt=$(t).prev().val().replace(/[|]/g,"");
-   if ($.trim(txt)=='') return;
+   if (txt.trim()=='') return;
    
    var p = $('#asteriskip');
    var o=$('option', p).eq(-2);

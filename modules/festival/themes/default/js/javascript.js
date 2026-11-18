@@ -1,6 +1,6 @@
 $(document).ready(function () {
 
-	$(":checkbox[name='chkoldstatus']").iButton({
+	$(":checkbox[name='chkoldstatus']").onOffSwitch({
         labelOn: "On",
         labelOff: "Off",
         change: function ($input) {
@@ -30,7 +30,7 @@ $(document).ready(function () {
 						      "</div>" +
 						      "</div>";
 
-			    		$(".neo-module-content:first").prepend(message);
+			    		$(".neo-module-content").first().prepend(message);
 			    	} else if (document.getElementById("elx-blackmin-content")) {
 			    		var message = "<div class='ui-state-highlight ui-corner-all'>" +
 							"<p>" +
@@ -43,7 +43,7 @@ $(document).ready(function () {
 			    		var message= "<div style='background-color: rgb(255, 238, 255);' id='message_error'><table width='100%'><tr><td align='left'><b style='color:red;'>" +
 						  arrData['mb_title'] + "</b>" + arrData['mb_message'] + "</td> <td align='right'><input type='button' onclick='hide_message_error();' value='" +
 						  arrData['button_title']+ "'/></td></tr></table></div>";
-			    		$("body > table > tbody > tr > td:last").prepend(message);
+			    		$("body > table > tbody > tr > td").last().prepend(message);
 			    	}
 			    }
 			});

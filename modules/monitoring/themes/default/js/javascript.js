@@ -114,7 +114,7 @@ $(document).ready( function () {
         document.getElementsByName("filter_value")[0].style.display="none";
         document.getElementById("filter_value_recordingfile").style.display="";
     }
-    $("#filter_field").change(function(){
+    $("#filter_field").on('change', function(){
         if($(this).val() == "recordingfile"){
             document.getElementsByName("filter_value")[0].style.display="none";
             document.getElementById("filter_value_recordingfile").style.display="";
@@ -302,6 +302,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
         borderColor: "#00cc44",
         backgroundColor: "#00cc44",
         fill: false,
+        tension: 0.4,
         type: 'line'
     },
         {
@@ -310,6 +311,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
         borderColor: "#e68a00",
         backgroundColor: "#e68a00",
         fill: false,
+        tension: 0.4,
         type: 'line'
         },
         {
@@ -318,6 +320,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             borderColor: "#03d7fc",
             backgroundColor: "#03d7fc",
             fill: false,
+            tension: 0.4,
             type: 'line'
         },
         {
@@ -326,6 +329,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             borderColor: "#e6e600",
             backgroundColor: "#e6e600",
             fill: false,
+            tension: 0.4,
             type: 'line'
         },
         {
@@ -334,6 +338,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             borderColor: "#e62e00",
             backgroundColor: "#e62e00",
             fill: false,
+            tension: 0.4,
             type: 'line'
         },
         {
@@ -348,12 +353,12 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             responsive: true, // Instruct chart js to respond nicely.
             maintainAspectRatio: false, // Add to prevent default behavior of full-width/height 
             scales: {
-                yAxes: [{
+                y: {
+                    beginAtZero: true,
                     ticks: {
-                        beginAtZero: true,
                         precision: 2,
                     }
-                }],
+                },
             },
         }
     });

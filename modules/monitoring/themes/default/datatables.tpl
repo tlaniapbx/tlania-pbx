@@ -10,6 +10,7 @@ background-image: linear-gradient(#cccccc, #b3b3b3, #8c8c8c, #737373);
 }
 </style>
 
+<script type="text/javascript" src="libs/js/chart.js/chart.umd.min.js"></script>
 <script>
 var cdrs = {$CDR};
 var lang = "{$LANG}";

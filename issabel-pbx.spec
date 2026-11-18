@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 7
+Release: 8
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -16,7 +16,7 @@ BuildArch: noarch
 %global __requires_exclude_from ^/var/lib/asterisk/agi-bin/.*$
 
 # %%post: issabel-menumerge, issabel-dbprocess; installer.php as asterisk
-Requires(post): issabel-framework >= 5.0.0-1
+Requires(post): issabel-framework >= 5.0.0-11
 Requires(post): coreutils
 Requires(post): sed
 Requires(post): util-linux
@@ -25,7 +25,7 @@ Requires(post): php-pdo
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
-Requires: issabel-framework >= 5.0.0-1
+Requires: issabel-framework >= 5.0.0-11
 Requires: issabelPBX >= 2.12.0
 Requires: vsftpd
 Requires: php-cli
@@ -183,6 +183,12 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-8
+- jQuery 3: festival switch replaces jquery.ibutton; monitoring charts use
+  the framework Chart.js 4.6.1 and English DataTables strings; qr_batch
+  bootstrap-select 1.13.18; module JS ported to jQuery 3.
+- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-7
 - monitoring: the grid escapes uniqueid, source and destination (stored XSS
   through caller ID).
