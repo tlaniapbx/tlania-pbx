@@ -41,7 +41,7 @@ var lang={};
     {foreach $ALL_IP as $ip}
       <option value='{$ip}'>{$ip}</option>
     {/foreach}
-    <select>
+    </select>
   </div>
 </div>
 <div class='row p0'>

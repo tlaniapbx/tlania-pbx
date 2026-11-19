@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 11
+Release: 12
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-12
+- qr_batch: close the IP <select> (it opened a nested select).
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-11
 - extensions_batch: the iax UPDATE compares the id as text (MariaDB strict
   mode refused a numeric id once the table held IAX trunk rows).

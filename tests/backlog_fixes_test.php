@@ -269,6 +269,11 @@ $bsrc = file_get_contents($batch_cls);
 check('extensions_batch iax UPDATE compares the id as text',
     strpos($bsrc, 'UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?') !== false);
 
+/* qr_batch: the IP select is closed (a second <select> opened a nested select;
+ * found by the browser crawl on the real server) */
+$qtpl = file_get_contents($repo.'/modules/qr_batch/themes/default/qrbatch.tpl');
+check('qr_batch template: every <select> is closed', substr_count($qtpl, '<select') === substr_count($qtpl, '</select>'));
+
 check('no PHP warnings/notices/deprecations', empty($php_messages), implode("\n  ", array_unique($php_messages)));
 
 if ($failures > 0) {
