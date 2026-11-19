@@ -153,7 +153,7 @@ section('recordings', function () use ($repo, $scratch, $docroot, $specialPass) 
         check('recordings: recording name validator exists', $ok);
         if ($ok) {
             check('recordings: plain recording name accepted', paloSantoRecordings::isValidRecordingName('welcome msg (1)'));
-            foreach (array('../x', 'a/b', '.hidden', '', "a\nb") as $bad) {
+            foreach (array('../x', 'a/b', '.hidden', '', "a\nb", "trailing\n") as $bad) {
                 check('recordings: recording name '.json_encode($bad).' rejected', !paloSantoRecordings::isValidRecordingName($bad));
             }
         }
@@ -280,5 +280,7 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
     }
 });
 
+// wakeup.agi: no debug log by default (it grew on every wake-up call)
+check('wakeup: debug log off by default', preg_match('/^\s*\$parm_debug_on = 0;/m', file_get_contents(dirname(__DIR__).'/setup/asterisk/agi-bin/wakeup.php')) === 1);
 echo ($failures == 0) ? "ALL PASS\n" : "$failures FAILED\n";
 exit($failures == 0 ? 0 : 1);

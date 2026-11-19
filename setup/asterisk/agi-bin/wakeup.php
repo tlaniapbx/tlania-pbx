@@ -9,8 +9,9 @@
 	// If the application is having problems you can log to this file
 	$parm_error_log = '/var/log/asterisk/wakeup.log';
 	
-	// Set to 1 to turn on the log file
-	$parm_debug_on = 1;	
+	// Set to 1 to turn on the log file (off by default: it grows on every
+	// wake-up call and is only needed to diagnose a problem)
+	$parm_debug_on = 0;
 	
 	// This is where the Temporary WakeUp Call Files will be created
 	// (same filesystem as $parm_call_dir so the final rename is atomic)

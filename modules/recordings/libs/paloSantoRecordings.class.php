@@ -62,7 +62,7 @@ class paloSantoRecordings {
      */
     static function isValidRecordingName($name)
     {
-        return is_string($name) && preg_match('/^[\w\-() ][\w\-.() ]*$/', $name) === 1;
+        return is_string($name) && preg_match('/^[\w\-() ][\w\-.() ]*$/D', $name) === 1;
     }
 
     function Obtain_Extension_Current_User($arrConf)
