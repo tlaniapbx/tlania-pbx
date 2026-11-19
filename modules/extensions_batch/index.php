@@ -92,7 +92,7 @@ function download_csv($smarty)
     }
     
     $keyOrder = $pLoadExtension->getFieldTitles();
-    print '"'.implode('","', $keyOrder)."\"\n";
+    print extensionsBatchCsvLine($keyOrder);
     
     
     foreach ($r as $tupla) {
@@ -103,8 +103,19 @@ function download_csv($smarty)
                 ? $tupla[$k] 
                 : (isset($tupla['parameters'][$k]) ? $tupla['parameters'][$k] 
                 : (isset($tupla['parameters'][key_dictionary($k)]) ? $tupla['parameters'][key_dictionary($k)] : ''));
-        print '"'.implode('","', $t)."\"\n";
+        print extensionsBatchCsvLine($t);
     }
+}
+
+/* One row of the download, read back by loadExtensionsCSV() (fgetcsv, no
+ * escape character): every cell quoted with inner quotes doubled (RFC 4180),
+ * so a caller ID or secret with a quote or comma survives the round trip.
+ * No formula prefix: it would change the value on upload. */
+function extensionsBatchCsvLine($cells)
+{
+    $out = array();
+    foreach ($cells as $v) $out[] = '"'.str_replace('"', '""', (string)$v).'"';
+    return implode(',', $out)."\n";
 }
 
 function key_dictionary($key) {

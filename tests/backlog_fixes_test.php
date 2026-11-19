@@ -6,6 +6,8 @@
  *  - N51 extensions_batch: IAX2 rows never use flags = 1 (issabelPBX core skips
  *    `flags <> 1` rows when it generates iax_additional.conf, so the first keyword
  *    was lost), on insert and on update.
+ *  - extensions_batch download: cells with quotes or commas are RFC 4180
+ *    quoted, so the file uploads back unchanged.
  *  - N59 extensions_batch: "Delete All" also removes the deleted extensions'
  *    mailboxes from voicemail.conf, keeping every other line.
  *
@@ -243,6 +245,22 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         && strpos($after, '1002 => 4321') !== false && strpos($after, '3000 => 0000') !== false, $after);
 } catch (Throwable $ex) {
     check('extensions_batch checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
+}
+
+/* extensions_batch download: RFC 4180 quoting, read back by fgetcsv as loadExtensionsCSV() does */
+try {
+    eval(extract_decl($repo.'/modules/extensions_batch/index.php', 'function', 'extensionsBatchCsvLine'));
+    $cells = array('1001', 'Desk "A", 2nd', 's3cr"et,', '=1+1', '');
+    $line = extensionsBatchCsvLine($cells);
+    $h = fopen('php://memory', 'w+');
+    fwrite($h, $line);
+    rewind($h);
+    $back = fgetcsv($h, 4096, ',', '"', '');
+    fclose($h);
+    check('extensions_batch CSV row round-trips quotes and commas', $back === $cells, $line);
+    check('extensions_batch CSV row ends with one newline', substr($line, -1) === "\n" && substr_count($line, "\n") === 1, $line);
+} catch (Throwable $ex) {
+    check('extensions_batch CSV checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
 }
 
 check('no PHP warnings/notices/deprecations', empty($php_messages), implode("\n  ", array_unique($php_messages)));

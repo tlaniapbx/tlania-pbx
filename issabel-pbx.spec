@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 9
+Release: 10
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,10 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-10
+- extensions_batch: the CSV download quotes cells with quotes or commas
+  (RFC 4180), so it uploads back unchanged.
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-9
 - jQuery 3: monitoring DataTables Responsive modal close binds with .on("click")
   (no jquery-migrate warning).

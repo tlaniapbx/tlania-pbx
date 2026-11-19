@@ -53,6 +53,8 @@ código de los módulos queda de root, de solo lectura para el servidor web.
 - La intervención de llamadas (`intervenir.agi`) usa `ChanSpy` en lugar de MeetMe.
 - La carga masiva de extensiones crea dispositivos **PJSIP** (una fila `sip` se traduce) con
   las mismas claves que guarda la interfaz de issabelPBX, y recarga como lo hace issabelPBX.
+  El CSV descargado entrecomilla cada celda (RFC 4180), así que un identificador de llamada
+  o una clave con comillas o comas se vuelve a cargar sin cambios.
 
 **PHP 8.5 y seguridad:**
 
