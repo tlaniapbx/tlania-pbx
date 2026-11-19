@@ -263,6 +263,12 @@ try {
     check('extensions_batch CSV checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
 }
 
+/* extensions_batch: the iax UPDATE compares the id as text (a numeric bind
+ * fails in MariaDB strict mode once the table holds IAX trunk rows) */
+$bsrc = file_get_contents($batch_cls);
+check('extensions_batch iax UPDATE compares the id as text',
+    strpos($bsrc, 'UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?') !== false);
+
 check('no PHP warnings/notices/deprecations', empty($php_messages), implode("\n  ", array_unique($php_messages)));
 
 if ($failures > 0) {

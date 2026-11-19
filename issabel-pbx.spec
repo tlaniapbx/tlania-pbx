@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 10
+Release: 11
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,10 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-11
+- extensions_batch: the iax UPDATE compares the id as text (MariaDB strict
+  mode refused a numeric id once the table held IAX trunk rows).
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-10
 - extensions_batch: the CSV download quotes cells with quotes or commas
   (RFC 4180), so it uploads back unchanged.

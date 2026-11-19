@@ -766,7 +766,7 @@ class paloSantoExtensionsBatch
             return FALSE;
         }
         $sqlleer = "SELECT COUNT(*) AS n FROM iax WHERE id = ? AND keyword = ?";
-        $sqlupdate = "UPDATE iax SET data = ?, flags = ? WHERE id = ? AND keyword = ?";
+        $sqlupdate = "UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?";
         $sqlinsert = "INSERT INTO iax (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
 
         // Like core_devices_addiax2(): flags start at 2, issabelPBX skips flags = 1
