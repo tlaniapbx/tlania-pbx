@@ -219,6 +219,7 @@ class StubDB {
     var $queries = array();
     function genQuery($sql, $params = array()) { $this->queries[] = array($sql, $params); return true; }
     function getFirstRowQuery($sql, $assoc = false, $params = array()) { $this->queries[] = array($sql, $params); return array('n' => 0); }
+    function fetchTable($sql, $assoc = false, $params = array()) { $this->queries[] = array($sql, $params); return array(); }
 }
 class StubAstman {
     var $puts = array();

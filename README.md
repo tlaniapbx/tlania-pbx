@@ -94,3 +94,4 @@ GPLv2 or Later
 Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3, las gráficas de monitoring usan el Chart.js 4 del framework y se modernizó el código jQuery de los módulos. El modal de DataTables Responsive de monitoring enlaza el cierre con `.on("click")`, sin avisos de jquery-migrate.
 - Carga masiva: la actualización de extensiones IAX compara el id como texto (MariaDB estricto).
 - Con el acceso directo a issabelPBX desactivado, `/admin/config.php` sin sesión de Issabel redirige al login de Issabel (antes el login propio de issabelPBX seguía funcionando).
+- Carga masiva: al reimportar un equipo PJSIP existente, cada ajuste que el CSV no trae conserva el valor guardado (antes volvía al valor por defecto y se perdía lo configurado en la interfaz).

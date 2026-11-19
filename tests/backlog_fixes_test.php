@@ -243,6 +243,28 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('import replaces the imported mailbox and keeps the others',
         substr_count($after, '1001 =>') === 1 && strpos($after, '1001 => 9999,New Desk') !== false
         && strpos($after, '1002 => 4321') !== false && strpos($after, '3000 => 0000') !== false, $after);
+
+    /* Re-importing an existing PJSIP device: a setting the CSV does not carry
+     * keeps the stored value (it used to fall back to the default, losing
+     * what was set in the GUI); a CSV value still wins; stale chan_sip
+     * keywords are still dropped. */
+    $db = new StubDB();
+    $db->devices = array(
+        array('keyword' => 'direct_media', 'data' => 'yes'),
+        array('keyword' => 'max_contacts', 'data' => '3'),
+        array('keyword' => 'nat', 'data' => 'force_rport,comedia'),
+        array('keyword' => 'host', 'data' => 'dynamic'),
+    );
+    $b = new paloSantoExtensionsBatch($db, array(), $amp);
+    $b->addExtension(array('name' => 'Desk', 'extension' => '1001', 'secret' => 'ab12cd34', 'tech' => 'pjsip', 'nat' => 'no'));
+    $batch = (new ReflectionProperty($b, '_batch'))->getValue($b);
+    call_private($b, '_updateTechDevices', array($batch['1001']));
+    $rows = array();
+    foreach ($db->queries as $q) if (stripos($q[0], 'INSERT INTO sip') === 0) $rows[$q[1][1]] = $q[1][2];
+    check('re-import keeps stored values the CSV does not set',
+        ($rows['direct_media'] ?? NULL) === 'yes' && ($rows['max_contacts'] ?? NULL) === '3', json_encode($rows));
+    check('re-import: a value in the CSV wins over the stored one', ($rows['nat'] ?? NULL) === 'no', json_encode($rows));
+    check('re-import: stale chan_sip keywords are not written back', !isset($rows['host']));
 } catch (Throwable $ex) {
     check('extensions_batch checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
 }

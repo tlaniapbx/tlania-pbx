@@ -659,11 +659,15 @@ class paloSantoExtensionsBatch
      * core_devices_addsip($account, 'pjsip'), plus its trailing 'account' and
      * 'callerid'), with the same defaults (DEVICE_* settings from amportal.conf).
      */
-    private function _buildTechProperties($extension)
+    /* $existing: keyword => data already stored for this device. A setting the
+     * CSV does not carry keeps that value instead of the default. */
+    private function _buildTechProperties($extension, array $existing = array())
     {
         $ext = $extension['extension'];
-        $v = function ($key, $default) use ($extension) {
-            return isset($extension[$key]) ? $extension[$key] : $default;
+        $v = function ($key, $default, $keyword = NULL) use ($extension, $existing) {
+            if (isset($extension[$key])) return $extension[$key];
+            if (!is_null($keyword) && isset($existing[$keyword])) return $existing[$keyword];
+            return $default;
         };
 
         if ($extension['tech'] == 'iax2') {
@@ -693,41 +697,41 @@ class paloSantoExtensionsBatch
         // PJSIP (issabelPBX core functions.inc.php, devtechs 'pjsip')
         return array(
             'secret'                       =>  $extension['secret'],
-            'dtmfmode'                     =>  $v('dtmfmode', 'rfc2833'),
+            'dtmfmode'                     =>  $v('dtmfmode', 'rfc2833', 'dtmfmode'),
             'context'                      =>  $extension['context'],
             'trustrpid'                    =>  $this->_ampConf('DEVICE_SIP_TRUSTRPID', 'yes'),
             'sendrpid'                     =>  $this->_ampConf('DEVICE_SIP_SENDRPID', 'no'),
             'qualifyfreq'                  =>  $this->_ampConf('DEVICE_SIP_QUALIFYFREQ', '60'),
             'transport'                    =>  $this->_pjsipTransport($v('transport', 'transport-udp')),
-            'rtcp_mux'                     =>  $v('rtcp_mux', 'no'),
-            'callgroup'                    =>  $v('callgroup', $this->_ampConf('DEVICE_CALLGROUP', '')),
-            'pickupgroup'                  =>  $v('pickupgroup', $this->_ampConf('DEVICE_PICKUPGROUP', '')),
-            'disallow'                     =>  $v('disallow', $this->_ampConf('DEVICE_DISALLOW', '')),
-            'allow'                        =>  $v('allow', $this->_ampConf('DEVICE_ALLOW', '')),
+            'rtcp_mux'                     =>  $v('rtcp_mux', 'no', 'rtcp_mux'),
+            'callgroup'                    =>  $v('callgroup', $this->_ampConf('DEVICE_CALLGROUP', ''), 'callgroup'),
+            'pickupgroup'                  =>  $v('pickupgroup', $this->_ampConf('DEVICE_PICKUPGROUP', ''), 'pickupgroup'),
+            'disallow'                     =>  $v('disallow', $this->_ampConf('DEVICE_DISALLOW', ''), 'disallow'),
+            'allow'                        =>  $v('allow', $this->_ampConf('DEVICE_ALLOW', ''), 'allow'),
             'dial'                         =>  'PJSIP/'.$ext,
-            'accountcode'                  =>  $v('accountcode', ''),
+            'accountcode'                  =>  $v('accountcode', '', 'accountcode'),
             'mailbox'                      =>  $ext,
             'deny'                         =>  $extension['deny'],
             'permit'                       =>  $extension['permit'],
-            'ice_support'                  =>  $v('icesupport', 'no'),
-            'use_avpf'                     =>  $v('avpf', 'no'),
-            'dtls_cert_file'               =>  $v('dtlscertfile', ''),
-            'dtls_private_key'             =>  $v('dtlsprivatekey', ''),
-            'dtls_ca_file'                 =>  $v('dtlscafile', ''),
-            'dtls_setup'                   =>  $v('dtlssetup', 'actpass'),
-            'dtls_verify'                  =>  $v('dtlsverify', 'no'),
-            'media_encryption'             =>  $v('encryption', 'no'),
-            'message_context'              =>  $v('message_context', ''),
-            'subscribe_context'            =>  $v('subscribe_context', ''),
-            'allow_subscribe'              =>  $v('allow_subscribe', 'yes'),
-            'stir_shaken'                  =>  $v('stir_shaken', 'off'),
-            'nat'                          =>  $v('nat', $this->_ampConf('DEVICE_SIP_NAT', 'no')),
-            'max_contacts'                 =>  $v('max_contacts', '1'),
+            'ice_support'                  =>  $v('icesupport', 'no', 'ice_support'),
+            'use_avpf'                     =>  $v('avpf', 'no', 'use_avpf'),
+            'dtls_cert_file'               =>  $v('dtlscertfile', '', 'dtls_cert_file'),
+            'dtls_private_key'             =>  $v('dtlsprivatekey', '', 'dtls_private_key'),
+            'dtls_ca_file'                 =>  $v('dtlscafile', '', 'dtls_ca_file'),
+            'dtls_setup'                   =>  $v('dtlssetup', 'actpass', 'dtls_setup'),
+            'dtls_verify'                  =>  $v('dtlsverify', 'no', 'dtls_verify'),
+            'media_encryption'             =>  $v('encryption', 'no', 'media_encryption'),
+            'message_context'              =>  $v('message_context', '', 'message_context'),
+            'subscribe_context'            =>  $v('subscribe_context', '', 'subscribe_context'),
+            'allow_subscribe'              =>  $v('allow_subscribe', 'yes', 'allow_subscribe'),
+            'stir_shaken'                  =>  $v('stir_shaken', 'off', 'stir_shaken'),
+            'nat'                          =>  $v('nat', $this->_ampConf('DEVICE_SIP_NAT', 'no'), 'nat'),
+            'max_contacts'                 =>  $v('max_contacts', '1', 'max_contacts'),
             'remove_existing'              =>  'no',
-            'qualify_timeout'              =>  $v('qualify_timeout', '3.0'),
-            'authenticate_qualify'         =>  $v('authenticate_qualify', 'no'),
-            'direct_media'                 =>  $v('direct_media', $this->_ampConf('DEVICE_SIP_CANREINVITE', 'no')),
-            'media_use_received_transport' =>  $v('media_use_received_transport', 'no'),
+            'qualify_timeout'              =>  $v('qualify_timeout', '3.0', 'qualify_timeout'),
+            'authenticate_qualify'         =>  $v('authenticate_qualify', 'no', 'authenticate_qualify'),
+            'direct_media'                 =>  $v('direct_media', $this->_ampConf('DEVICE_SIP_CANREINVITE', 'no'), 'direct_media'),
+            'media_use_received_transport' =>  $v('media_use_received_transport', 'no', 'media_use_received_transport'),
             'outbound_proxy'               =>  '',
             'account'                      =>  $ext,
             'callerid'                     =>  $extension['name'].' <'.$ext.'>',
@@ -739,6 +743,13 @@ class paloSantoExtensionsBatch
         $prop = $this->_buildTechProperties($extension);
 
         if ($extension['tech'] == 'pjsip') {
+            // settings the CSV does not carry keep their stored value
+            $existing = array();
+            $rows = $this->_DB->fetchTable('SELECT keyword, data FROM sip WHERE id = ?', TRUE, array($extension['extension']));
+            if (is_array($rows)) foreach ($rows as $r) {
+                if (isset($r['keyword'])) $existing[$r['keyword']] = $r['data'];
+            }
+            $prop = $this->_buildTechProperties($extension, $existing);
             /* Like an issabelPBX device save (core_devices_delsip + core_devices_addsip):
              * every previous row of this id is replaced, so stale chan_sip keywords
              * (host, port, type, username...) do not end up in pjsip.conf. */

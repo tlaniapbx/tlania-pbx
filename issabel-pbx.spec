@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 13
+Release: 14
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,11 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-14
+- Extensions batch: re-importing an existing PJSIP device keeps the stored
+  value of every setting the CSV does not carry (they fell back to the
+  defaults, losing what was set in the GUI).
+
 * Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-13
 - issabelPBX direct access disabled: without an Issabel session,
   /admin/config.php redirects to the Issabel login (the standalone
