@@ -383,4 +383,13 @@ if ($failures > 0) {
     exit(1);
 }
 echo "ALL PASSED\n";
+// Direct issabelPBX access disabled (Security -> Advanced settings) and no
+// Issabel session: config.php used to re-read display from the request, so the
+// standalone issabelPBX login still worked (verified on a real server). The
+// SSO file now redirects to the Issabel login and stops.
+$sso = file_get_contents($sso_file);
+check('SSO: without session and without direct access, redirect to the Issabel login and exit',
+    preg_match("/allow_direct_access !== '1'\)\s*\{[^}]*header\('Location: \/index\.php'\);\s*exit;/s", $sso) === 1);
+check('SSO: the ineffective $display=noaccess assignment is gone', strpos($sso, "\$display='noaccess'") === FALSE);
+
 exit(0);

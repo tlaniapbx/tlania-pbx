@@ -289,9 +289,12 @@ if($issabel_framework_present && $user!='') {
         writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user applied changes from $ipaddr.", 2048));
     }
 } else {
-    // NOTE: config.php re-reads $display from the request right after this file, so this
-    // assignment does not currently block direct access (pre-existing behaviour).
-    if((string)$allow_direct_access !== '1') {
-        $display='noaccess';
+    // No Issabel session: with direct access disabled (Security -> Advanced
+    // settings) only the Issabel login leads to issabelPBX. Setting $display
+    // was not enough: config.php re-reads it from the request, so the
+    // standalone issabelPBX login kept working.
+    if ($issabel_framework_present && (string)$allow_direct_access !== '1') {
+        header('Location: /index.php');
+        exit;
     }
 }

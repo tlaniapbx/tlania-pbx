@@ -2,7 +2,7 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 12
+Release: 13
 License: GPL
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
@@ -183,6 +183,11 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-13
+- issabelPBX direct access disabled: without an Issabel session,
+  /admin/config.php redirects to the Issabel login (the standalone
+  issabelPBX login still worked).
+
 * Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-12
 - qr_batch: close the IP <select> (it opened a nested select).
 
