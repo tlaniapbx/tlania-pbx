@@ -183,49 +183,49 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-15
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-15
 - Recordings: a name ending in a newline is refused (anchored /D).
 - wakeup.agi: debug log off by default (it grew on every call).
 
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-14
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-14
 - Extensions batch: re-importing an existing PJSIP device keeps the stored
   value of every setting the CSV does not carry (they fell back to the
   defaults, losing what was set in the GUI).
 
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 5.0.0-13
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-13
 - issabelPBX direct access disabled: without an Issabel session,
   /admin/config.php redirects to the Issabel login (the standalone
   issabelPBX login still worked).
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-12
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-12
 - qr_batch: close the IP <select> (it opened a nested select).
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-11
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-11
 - extensions_batch: the iax UPDATE compares the id as text (MariaDB strict
   mode refused a numeric id once the table held IAX trunk rows).
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-10
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-10
 - extensions_batch: the CSV download quotes cells with quotes or commas
   (RFC 4180), so it uploads back unchanged.
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-9
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-9
 - jQuery 3: monitoring DataTables Responsive modal close binds with .on("click")
   (no jquery-migrate warning).
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-8
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-8
 - jQuery 3: festival switch replaces jquery.ibutton; monitoring charts use
   the framework Chart.js 4.6.1 and English DataTables strings; qr_batch
   bootstrap-select 1.13.18; module JS ported to jQuery 3.
 - Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
 
-* Wed Nov 18 2026 Issabel modernization <noreply@localhost> - 5.0.0-7
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-7
 - monitoring: the grid escapes uniqueid, source and destination (stored XSS
   through caller ID).
 - extensions_batch: IAX2 rows start at flag 2 (issabelPBX skips flags = 1,
   so the first keyword was lost) and re-imports repair old rows; Delete All
   removes the deleted mailboxes from voicemail.conf.
 
-* Sun Nov 15 2026 Issabel modernization <noreply@localhost> - 5.0.0-6
+* Sun Nov 15 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-6
 - EL10 packaging: package requires instead of /bin and /sbin paths; festival
   and picotts as Suggests, issabel-my_extension and issabel-system as
   Recommends; Perl AGI modules as weak dependencies.
