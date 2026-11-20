@@ -1,15 +1,15 @@
 <?php
 /*
- * Regression test for the voicemail, recordings, monitoring, festival,
- * file_editor and asterisk_cli modules (PHP 8 port).
+ * Prueba de regresión de los módulos voicemail, recordings, monitoring, festival,
+ * file_editor y asterisk_cli (port a PHP 8).
  *
- * Run: php tests/modules_test.php
- * Prints PASS/FAIL per check and exits 1 when any check fails.
- * PBX_REPO overrides the repository root (to run the checks against another
- * tree) and PBX_FRAMEWORK the Issabel framework html directory (default:
- * ../framework/framework/html next to the repository).
- * Scratch files live in a mktemp-style directory under the system temp dir
- * and are removed at exit.
+ * Ejecutar: php tests/modules_test.php
+ * Imprime PASS/FAIL por cada comprobación y termina con 1 cuando alguna falla.
+ * PBX_REPO sustituye la raíz del repositorio (para ejecutar las comprobaciones contra otro
+ * árbol) y PBX_FRAMEWORK el directorio html del framework Issabel (por defecto:
+ * ../framework/framework/html junto al repositorio).
+ * Los archivos temporales viven en un directorio tipo mktemp bajo el directorio temporal del sistema
+ * y se eliminan al salir.
  */
 
 error_reporting(E_ALL);
@@ -34,7 +34,7 @@ function check($label, $ok, $detail = '')
     }
 }
 
-/* Run one group of checks; an uncaught error fails the group, not the run. */
+/* Ejecuta un grupo de comprobaciones; un error no capturado hace fallar el grupo, no la ejecución. */
 function section($name, callable $fn)
 {
     try {
@@ -45,7 +45,7 @@ function section($name, callable $fn)
     }
 }
 
-/* Load a PHP file; a missing file or a load error is a failed check. */
+/* Carga un archivo PHP; un archivo ausente o un error de carga es una comprobación fallida. */
 function load($label, $file)
 {
     if (!is_file($file)) {
@@ -61,7 +61,7 @@ function load($label, $file)
     }
 }
 
-// Framework helpers (_tr, paloConfig, paloDB) used by the modules
+// Ayudantes del framework (_tr, paloConfig, paloDB) usados por los módulos
 require_once "$framework/libs/misc.lib.php";
 
 $scratch = sys_get_temp_dir().'/pbx-modules-test-'.bin2hex(random_bytes(6));
@@ -76,11 +76,11 @@ register_shutdown_function(function () use ($scratch) {
     rmdir($scratch);
 });
 
-/* Document root the voicemail class expects: framework libs + pbx modules */
+/* Raíz de documentos que espera la clase voicemail: libs del framework + módulos de pbx */
 $docroot = "$scratch/html";
 mkdir($docroot);
 symlink("$framework/libs", "$docroot/libs");
-// Stub configuration: the real framework default.conf.php touches /var/www/db
+// Configuración simulada: el default.conf.php real del framework toca /var/www/db
 mkdir("$docroot/configs");
 file_put_contents("$docroot/configs/default.conf.php",
     "<?php\nglobal \$arrConf;\n\$arrConf['issabel_dsn']['acl'] = 'sqlite3:///nonexistent/acl.db';\n");
@@ -280,7 +280,7 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
     }
 });
 
-// wakeup.agi: no debug log by default (it grew on every wake-up call)
+// wakeup.agi: sin log de depuración por defecto (crecía con cada llamada de despertador)
 check('wakeup: debug log off by default', preg_match('/^\s*\$parm_debug_on = 0;/m', file_get_contents(dirname(__DIR__).'/setup/asterisk/agi-bin/wakeup.php')) === 1);
 echo ($failures == 0) ? "ALL PASS\n" : "$failures FAILED\n";
 exit($failures == 0 ? 0 : 1);

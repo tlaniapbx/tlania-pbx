@@ -33,7 +33,7 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
@@ -107,10 +107,10 @@ function download_csv($smarty)
     }
 }
 
-/* One row of the download, read back by loadExtensionsCSV() (fgetcsv, no
- * escape character): every cell quoted with inner quotes doubled (RFC 4180),
- * so a caller ID or secret with a quote or comma survives the round trip.
- * No formula prefix: it would change the value on upload. */
+/* Una fila de la descarga, leída de vuelta por loadExtensionsCSV() (fgetcsv, sin
+ * carácter de escape): cada celda entre comillas con las comillas internas duplicadas (RFC 4180),
+ * de modo que un caller ID o un secreto con comilla o coma sobrevive al viaje de ida y vuelta.
+ * Sin prefijo de fórmula: cambiaría el valor al subirlo. */
 function extensionsBatchCsvLine($cells)
 {
     $out = array();
@@ -182,8 +182,8 @@ function upload_csv($smarty, $module_name)
 }
 
 /**
- * paloDB DSN from the amportal.conf settings read by paloConfig. paloDB::parseDSN()
- * rawurldecode()s user and password, so both are rawurlencode()d here.
+ * DSN de paloDB a partir de los ajustes de amportal.conf leídos por paloConfig. paloDB::parseDSN()
+ * decodifica con rawurldecode() usuario y contraseña, por lo que aquí ambos se codifican con rawurlencode().
  */
 function extensionsBatch_dsn($arrAMP, $dbname)
 {

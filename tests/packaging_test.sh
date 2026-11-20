@@ -1,6 +1,6 @@
 #!/bin/bash
-# Static packaging checks for issabel-pbx on EL10 (AlmaLinux 10, dnf, systemd).
-# Usage: bash tests/packaging_test.sh   (from anywhere; exits 1 on any FAIL)
+# Comprobaciones estáticas de empaquetado de issabel-pbx en EL10 (AlmaLinux 10, dnf, systemd).
+# Uso: bash tests/packaging_test.sh   (desde cualquier lugar; termina con 1 ante cualquier FAIL)
 set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -14,16 +14,16 @@ CRON=$REPO/setup/etc/cron.daily/asterisk_cleanup
 fails=0
 pass() { echo "PASS: $*"; }
 fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
-# check "description" command...: PASS when the command succeeds
+# check "descripción" comando...: PASS cuando el comando tiene éxito
 check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
-# refute "description" command...: PASS when the command fails (pattern absent)
+# refute "descripción" comando...: PASS cuando el comando falla (patrón ausente)
 refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
 
-# Spec without %changelog (history may mention removed things).
+# Spec sin %changelog (el historial puede mencionar cosas eliminadas).
 BODY=$(mktemp)
 trap 'rm -f "$BODY"' EXIT
 sed '/^%changelog/,$d' "$SPEC" > "$BODY"
-# %files section only.
+# Solo la sección %files.
 FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
 
 # --- spec: dependencies ---
@@ -33,14 +33,14 @@ for pkg in festival picotts issabel-my_extension issabel-system; do
     refute "spec: $pkg is not a hard Requires" \
         grep -Eq "^Requires(\([a-z,]+\))?:[[:space:]]*$pkg([[:space:]]|$)" "$BODY"
 done
-# not even weak deps: dnf pulls their el8 builds, whose SHA1 key EL10 rejects
+# ni siquiera dependencias débiles: dnf trae sus builds de el8, cuya clave SHA1 EL10 rechaza
 refute "spec: no dependency on the unported issabel-my_extension" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-my_extension' "$BODY"
 refute "spec: no dependency on the unported issabel-system" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-system' "$BODY"
 refute "spec: no hard Requires on perl modules" grep -Eq '^Requires:[[:space:]]*perl\(' "$BODY"
 check "spec: perl deps of the AGIs are not auto-required" grep -q '__requires_exclude_from' "$BODY"
 check "spec: requires util-linux (runuser, setsid)" grep -Eq '^Requires(\([a-z,]+\))?:[[:space:]]*util-linux' "$BODY"
 
-# --- spec: SysV, service, chown, /tmp ---
+# --- spec: SysV, servicio, chown, /tmp ---
 refute "spec: no /etc/init.d" grep -q 'init\.d' "$BODY"
 refute "spec: no chkconfig" grep -q 'chkconfig' "$BODY"
 refute "spec: no 'service' command" grep -Eq '(^|[;&|`[:space:]])service[[:space:]]+[a-z]' "$BODY"
@@ -52,7 +52,7 @@ check "spec: installer.php runs as asterisk without a shell" \
     grep -Eq 'setsid -w runuser -u asterisk -- /usr/bin/php [^ ]*/setup/installer\.php' "$BODY"
 check "spec: uses systemctl" grep -q 'systemctl' "$BODY"
 
-# --- spec: dead files ---
+# --- spec: archivos muertos ---
 refute "spec: no asterisk.reload" grep -q 'asterisk\.reload' "$BODY"
 refute "spec: no migrationFilesMonitor" grep -q 'migrationFilesMonitor' "$BODY"
 refute "spec: no sip_notify_custom" grep -q 'sip_notify_custom' "$BODY"
@@ -76,14 +76,14 @@ refute "installer: no chan_sip config files" grep -Eq 'sip_custom|sip_registrati
 refute "installer: no /tmp paths" grep -q '/tmp' "$INSTALLER"
 check "installer: php -l" php -l "$INSTALLER"
 
-# --- privileged festival helper ---
+# --- helper privilegiado de festival ---
 check "festival helper: uses systemctl" grep -q '/usr/bin/systemctl' "$FESTIVAL"
 refute "festival helper: no chkconfig/service" grep -Eq 'chkconfig|/sbin/service' "$FESTIVAL"
 refute "festival helper: no shell-string execution" \
     grep -Eq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(|`' "$FESTIVAL"
 check "festival helper: php -l" php -l "$FESTIVAL"
 
-# --- systemd unit / cron ---
+# --- unidad systemd / cron ---
 check "festival.service exists" test -f "$UNIT"
 check "festival.service runs as asterisk" grep -q '^User=asterisk' "$UNIT"
 check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
@@ -94,7 +94,7 @@ for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/
     refute "removed: $f" test -e "$REPO/$f"
 done
 
-# --- docker test layer (the workspace's docker/ tree, next to the repo) ---
+# --- capa de pruebas docker (el árbol docker/ del workspace, junto al repositorio) ---
 if [[ -d $DOCKER_DIR ]]; then
     check "docker: pbxmodule Dockerfile builds FROM issabelpbx" \
         grep -Eq '^ARG BASE_IMAGE=issabel/issabelpbx:alma10' "$DOCKER_DIR/pbxmodule/Dockerfile"
@@ -103,7 +103,7 @@ else
     echo "SKIP: docker test layer ($DOCKER_DIR not present)"
 fi
 
-# --- optional RPM tooling ---
+# --- herramientas RPM opcionales ---
 if command -v rpmspec >/dev/null 2>&1; then
     check "rpmspec -P parses the spec" rpmspec -P "$SPEC"
 else

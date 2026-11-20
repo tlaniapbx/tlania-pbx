@@ -42,7 +42,7 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
@@ -150,7 +150,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $date_ini = getParameter("date_start");
     $date_end = getParameter("date_end");
     $limit    = getParameter("limit");
-    // Only the limits offered by the filter form are accepted
+    // Solo se aceptan los límites que ofrece el formulario de filtro
     if (!in_array((string)$limit, array('100000', '50000', '20000', '10000', '1000'), TRUE)) {
         $limit = 100000;
     }
@@ -226,15 +226,15 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
                     'rawmode'   =>  'yes',
                 );
                 $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http");
-                // Plain query string: an urlencode()d one hides menu/action
-                // from PHP and playaudio() got the whole page instead of the URL
+                // Cadena de consulta simple: una codificada con urlencode() oculta menu/action
+                // a PHP y playaudio() recibía la página completa en lugar de la URL
                 $recURL=$protocol.'://'.(isset($_SERVER["HTTP_HOST"]) ? $_SERVER["HTTP_HOST"] : '').'/'.'index.php?'.http_build_query($urlparams, '', '&amp;');
                 $actions = "<a title=\"$esc_recfile\" href=\"javascript:playaudio('".$recURL."')\">"._tr("Listen")."</a>&nbsp;";
                 $urlparams['action'] = 'download';
                 $actions .= "<a title=\"$esc_recfile\" href='?".http_build_query($urlparams)."' >"._tr("Download")."</a>";
 
-                // DataTables paginates in the browser. Defer filesystem checks
-                // so S3FS is touched only for rows on the visible page.
+                // DataTables pagina en el navegador. Se aplazan las comprobaciones del sistema de archivos
+                // para que S3FS se toque solo en las filas de la página visible.
                 $recordingLink = '<span class="recording-check" data-recording-id="'.$esc_uniqueid.'">'.
                     '<span class="recording-pending">...</span>'.
                     '<span class="recording-actions" style="display:none">'.$actions.'</span>'.
@@ -294,8 +294,8 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $smarty->assign("CDR", json_encode($arrData));
     $smarty->assign("DELMSG", _tr("message_alert"));
     $smarty->assign("puedeBorrar", json_encode($bPuedeBorrar));
-    // DataTables translation: only languages with a lang/datatables.<lang>.json
-    // file; anything else falls back to English instead of a 404.
+    // Traducción de DataTables: solo los idiomas con un archivo lang/datatables.<lang>.json;
+    // cualquier otro recae en inglés en lugar de dar un 404.
     $lang = get_language();
     if (!is_file(__DIR__."/lang/datatables.$lang.json")) $lang = 'en';
     $smarty->assign("LANG",$lang);
@@ -306,7 +306,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
 }
 
 /**
- * Resolve recording paths only for rows on the currently displayed page.
+ * Resuelve las rutas de grabaciones solo para las filas de la página mostrada actualmente.
  */
 function checkRecordings($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
     $arrConf, $user, $extension)
@@ -340,9 +340,9 @@ function checkRecordings($smarty, $module_name, $local_templates_dir, &$pDB, $pA
     return json_encode($availability);
 }
 
-/* The grid cells are HTML: uniqueid, source and destination come from the CDR
- * (caller ID is set by the remote party) and must be escaped before they reach
- * the DataTables grid. */
+/* Las celdas de la tabla son HTML: uniqueid, origen y destino provienen del CDR
+ * (el caller ID lo establece la parte remota) y deben escaparse antes de llegar a
+ * la tabla de DataTables. */
 function escapeMonitoringGridRow(array $row)
 {
     foreach (array(0, 3, 4) as $i) {
@@ -373,7 +373,7 @@ function formatCallRecordingTuple($value)
             break;
     }
 
-    // Prefer cnum to src if they differ, to show original extension instead of external cidnum
+    // Preferir cnum sobre src si difieren, para mostrar la extensión original en lugar del cidnum externo
     $src       = isset($value['src']) ? $value['src'] : '';
     $cnum      = isset($value['cnum']) ? $value['cnum'] : '';
     $final_src = $src;
@@ -398,7 +398,7 @@ function downloadFile($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
     $record = getParameter("id");
     $namefile = getParameter('namefile');
     if (is_null($record) || !preg_match('/^[[:digit:]]+\.[[:digit:]]+$/', $record)) {
-        // Missing or invalid uniqueid
+        // uniqueid ausente o inválido
         Header('HTTP/1.1 404 Not Found');
         die("<b>404 "._tr("no_file")." </b>");
     }
@@ -412,15 +412,15 @@ function downloadFile($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
         }
     }
 
-    // Check record is valid and points to an actual file
+    // Comprobar que el registro es válido y apunta a un archivo real
     $filebyUid = $pMonitoring->getAudioByUniqueId($record, $namefile);
     if (is_null($filebyUid) || count($filebyUid) <= 0) {
-        // Uniqueid does not point to a record with specified file
+        // El uniqueid no apunta a un registro con el archivo especificado
         Header('HTTP/1.1 404 Not Found');
         die("<b>404 "._tr("no_file")." </b>");
     }
     if ($filebyUid['deleted']) {
-        // Specified file has been deleted
+        // El archivo especificado ha sido eliminado
         Header('HTTP/1.1 410 Gone');
         die("<b>410 "._tr("no_file")." </b>");
     }
@@ -429,7 +429,7 @@ function downloadFile($smarty, $module_name, $local_templates_dir, &$pDB, $pACL,
         die("<b>404 "._tr("no_file")." </b>");
     }
 
-    // Actually open and transmit the file
+    // Abrir y transmitir realmente el archivo
     $fp = fopen($filebyUid['fullpath'], 'rb');
     if (!$fp) {
         Header('HTTP/1.1 404 Not Found');

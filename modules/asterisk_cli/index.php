@@ -15,13 +15,13 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
     $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL takes it by reference
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL lo recibe por referencia
     $pACL = new paloACL($pDBACL);
     if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
         $smarty->assign("mb_title", _tr("ERROR"));
@@ -45,9 +45,9 @@ function _moduleContent(&$smarty, $module_name)
     if (!empty($txtCommand)) {
     	$output = $retval = NULL;
         $ipaddr = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-        // Only read-only commands from the allowlist are executed
+        // Solo se ejecutan comandos de solo lectura de la lista permitida
         if (!paloSantoAsteriskCli::isAllowed($txtCommand)) {
-            // Control characters are stripped so the audit line cannot be forged
+            // Se eliminan los caracteres de control para que no se pueda falsificar la línea de auditoría
             $logCommand = preg_replace('/[^\x20-\x7E]/', '?', $cleanedCommand);
             writeLOG("audit.log", sprintf('ASTCLI %s Command denied: %s from %s.',$user,escapeshellarg($logCommand),$ipaddr));
             $result = htmlspecialchars(_tr('Command denied: only read-only commands starting with one of these prefixes are allowed').': '.

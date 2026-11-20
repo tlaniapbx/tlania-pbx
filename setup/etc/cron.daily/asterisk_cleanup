@@ -1,10 +1,10 @@
 #!/bin/sh
-# Remove text-to-speech files older than one day from the Asterisk TTS cache.
-# -P: never follow symlinks; -xdev: stay on the TTS filesystem; only regular
-# files are deleted, and the TTS directory itself must not be a symlink.
+# Elimina de la caché TTS de Asterisk los archivos de texto a voz con más de un día de antigüedad.
+# -P: no seguir nunca enlaces simbólicos; -xdev: permanecer en el sistema de archivos TTS; solo se
+# eliminan archivos regulares, y el directorio TTS en sí no debe ser un enlace simbólico.
 TTSDIR="/var/lib/asterisk/sounds/tts"
 
 if [ -d "$TTSDIR" ] && [ ! -L "$TTSDIR" ]; then
-    # the cache belongs to asterisk: delete as asterisk, not as root
+    # la caché pertenece a asterisk: eliminar como asterisk, no como root
     /usr/sbin/runuser -u asterisk -- /usr/bin/find -P "$TTSDIR" -xdev -mindepth 1 -type f -mtime +1 -delete
 fi

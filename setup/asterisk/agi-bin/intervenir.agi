@@ -1,26 +1,26 @@
 #!/usr/bin/php -q
 <?php
 /*
- * intervenir.agi - supervisor barge-in.
+ * intervenir.agi - intervención (barge-in) del supervisor.
  *
- * The supervisor dials the feature that runs this AGI, types the extension
- * to intervene followed by #, and joins that extension's call talking to
- * and hearing both parties.
+ * El supervisor marca la función que ejecuta este AGI, escribe la extensión
+ * a intervenir seguida de # y se une a la llamada de esa extensión hablando con
+ * ambas partes y escuchándolas.
  *
- * Before Asterisk 21 this moved both legs of the call and the supervisor
- * into a fixed MeetMe room through the AMI (with fixed credentials).
- * MeetMe was removed in Asterisk 21 (ASTERISK-29548), so the barge is now
- * done with ChanSpy option B ("barge in on both channels"): the call is not
- * moved, no AMI login is needed, and when the supervisor hangs up the
- * original call goes on untouched.
+ * Antes de Asterisk 21 esto movía ambos tramos de la llamada y al supervisor
+ * a una sala MeetMe fija mediante el AMI (con credenciales fijas).
+ * MeetMe se eliminó en Asterisk 21 (ASTERISK-29548), por lo que ahora el barge se hace
+ * con la opción B de ChanSpy ("barge in on both channels"): la llamada no se
+ * mueve, no se necesita login AMI y, cuando el supervisor cuelga, la
+ * llamada original continúa sin cambios.
  * https://docs.asterisk.org/Latest_API/API_Documentation/Dialplan_Applications/ChanSpy/
  */
 
 require_once "phpagi.php";
 
-// q: no beep/channel name, B: barge in on both channels of the call,
-// E: leave when the spied-on channel hangs up, S: leave when there is no
-// channel to spy on (the extension is not in a call).
+// q: sin pitido/nombre de canal, B: intervenir en ambos canales de la llamada,
+// E: salir cuando el canal espiado cuelga, S: salir cuando no hay
+// canal que espiar (la extensión no está en una llamada).
 define('BARGE_OPTIONS', 'qBES');
 
 $agi = new AGI();
@@ -44,9 +44,9 @@ $agi->hangup();
 exit(0);
 
 /*
- * Channel name prefix of the extension's device: the dial string issabelPBX
- * keeps in AstDB DEVICE/<ext>/dial (e.g. PJSIP/1001) plus "-", so 1001 does
- * not also match 10010. Falls back to PJSIP, the only SIP driver on 21+.
+ * Prefijo del nombre de canal del dispositivo de la extensión: la cadena de marcado que issabelPBX
+ * guarda en AstDB DEVICE/<ext>/dial (p. ej. PJSIP/1001) más "-", de modo que 1001 no
+ * coincida también con 10010. Recae en PJSIP, el único driver SIP en 21+.
  */
 function spyPrefix($agi, $extension)
 {
@@ -55,7 +55,7 @@ function spyPrefix($agi, $extension)
     if (is_array($r) && isset($r['result']) && $r['result'] == 1 && isset($r['data'])) {
         $dial = trim($r['data']);
     }
-    // Only a plain TECH/resource string is usable as a ChanSpy prefix.
+    // Solo una cadena simple TECH/recurso es utilizable como prefijo de ChanSpy.
     if (!preg_match('!^[A-Za-z0-9]+/[A-Za-z0-9_.@]+$!', $dial)) {
         $dial = 'PJSIP/' . $extension;
     }

@@ -1,19 +1,19 @@
 <?php
 /*
- * Regression tests for the defects found by the functional GUI run on
+ * Pruebas de regresión de los defectos encontrados por la ejecución funcional de la GUI en
  * AlmaLinux 10 / PHP 8.5 / MariaDB 11.8 (docker/tests/gui_functional_a.sh):
- *  - extensions_batch: a CSV row with "Direct DID" failed with SQLSTATE 1364
- *    "Field 'mohclass' doesn't have a default value" (strict SQL mode);
- *  - conference: the name filter built "... AND AND confDesc LIKE ?" (SQL
- *    error, empty list and an "array offset on null" warning);
- *  - monitoring: the "Listen" URL was urlencode()d as a whole, so PHP saw no
- *    menu/action and playaudio() received the whole page instead of the URL;
- *  - qr_batch: missing template/asteriskip raised warnings and the database
- *    DSN did not rawurlencode() user and password (paloDB decodes them).
+ *  - extensions_batch: una fila de CSV con "Direct DID" fallaba con SQLSTATE 1364
+ *    "Field 'mohclass' doesn't have a default value" (modo SQL estricto);
+ *  - conference: el filtro por nombre construía "... AND AND confDesc LIKE ?" (error
+ *    SQL, lista vacía y una advertencia "array offset on null");
+ *  - monitoring: la URL de "Listen" se codificaba entera con urlencode(), de modo que PHP no veía
+ *    menu/action y playaudio() recibía la página completa en lugar de la URL;
+ *  - qr_batch: la falta de template/asteriskip lanzaba advertencias y el DSN de la base
+ *    de datos no aplicaba rawurlencode() a usuario y contraseña (paloDB los decodifica).
  *
- * Run: php tests/gui_functional_test.php
- * Prints PASS/FAIL per check and exits 1 when any check fails. PBX_ROOT
- * overrides the repository root. No scratch files are written.
+ * Ejecutar: php tests/gui_functional_test.php
+ * Imprime PASS/FAIL por cada comprobación y termina con 1 cuando alguna falla. PBX_ROOT
+ * sustituye la raíz del repositorio. No se escriben archivos temporales.
  */
 
 error_reporting(E_ALL);
@@ -33,8 +33,8 @@ function check($name, $ok, $detail = '')
     if (!$ok) $failures++;
 }
 
-/* Source of "class NAME { ... }" in $file (the file itself requires AMI
- * libraries that only exist on a PBX). */
+/* Código fuente de "class NAME { ... }" en $file (el propio archivo requiere bibliotecas
+ * AMI que solo existen en una PBX). */
 function extract_class($file, $name)
 {
     $tokens = token_get_all(file_get_contents($file));
@@ -55,7 +55,7 @@ function extract_class($file, $name)
     return NULL;
 }
 
-/* Records statements; answers COUNT(*) queries with $count */
+/* Registra sentencias; responde las consultas COUNT(*) con $count */
 class RecDB
 {
     public $errMsg = '';
@@ -64,14 +64,14 @@ class RecDB
     function getFirstRowQuery($sql, $assoc = FALSE, $params = array())
     {
         $this->sql[] = array($sql, $params);
-        // MariaDB rejects "AND AND"; emulate the syntax error
+        // MariaDB rechaza "AND AND"; emular el error de sintaxis
         if (preg_match('/\bAND\s+AND\b/i', $sql)) { $this->errMsg = 'SQL syntax error'; return FALSE; }
         return $assoc ? array('n' => $this->count) : array($this->count);
     }
     function genQuery($sql, $params = array()) { $this->sql[] = array($sql, $params); return TRUE; }
 }
 
-/* 1. extensions_batch: Direct DID insert gives every NOT NULL column */
+/* 1. extensions_batch: la inserción de Direct DID da un valor a cada columna NOT NULL */
 $cls = extract_class("$repo/modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php", 'paloSantoExtensionsBatch');
 if (!function_exists('_tr')) { function _tr($s) { return $s; } }
 check('extensions_batch: class source found', !is_null($cls));
@@ -97,7 +97,7 @@ if (!is_null($cls)) {
     }
 }
 
-/* 2. conference: name filter */
+/* 2. conference: filtro por nombre */
 require_once "$repo/modules/conference/libs/paloSantoConference.php";
 $db = new RecDB();
 $db->count = 3;
@@ -114,12 +114,12 @@ $src = file_get_contents("$repo/modules/conference/index.php");
 check('conference: a failed count does not index NULL',
     strpos($src, '$total  = $total_datos[0];') === FALSE);
 
-/* 3. monitoring: "Listen" URL keeps a plain query string */
+/* 3. monitoring: la URL de "Listen" conserva una cadena de consulta simple */
 $src = file_get_contents("$repo/modules/monitoring/index.php");
 check('monitoring: recURL is not urlencode()d as a whole',
     strpos($src, 'urlencode(http_build_query(') === FALSE && preg_match('/\$recURL=.*http_build_query\(\$urlparams/', $src) === 1);
 
-/* 4. qr_batch: request defaults and DSN encoding */
+/* 4. qr_batch: valores por defecto de la petición y codificación del DSN */
 $src = file_get_contents("$repo/modules/qr_batch/index.php");
 check('qr_batch: template/asteriskip read with a default',
     strpos($src, "= \$request['template'];") === FALSE && strpos($src, "= \$request['asteriskip'];") === FALSE);
@@ -128,7 +128,7 @@ check('qr_batch: DSN user and password are rawurlencode()d',
     preg_match("/rawurlencode\(\\\$arrAMP\['AMPDBPASS'\]\['valor'\]\)/", $src) === 1);
 
 check('no PHP messages', count($php_messages) == 0, implode("\n  ", $php_messages));
-/* festival is not shipped in EL10: the page points to the flite TTS engine */
+/* festival no se distribuye en EL10: la página apunta al motor TTS flite */
 $fest = file_get_contents(dirname(__DIR__).'/modules/festival/index.php');
 check('festival: the not-installed notice points to the flite TTS engine',
 	substr_count($fest, 'with the flite engine (package flite, from EPEL)') === 2);

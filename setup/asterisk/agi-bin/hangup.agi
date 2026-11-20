@@ -48,7 +48,7 @@
 
 	require_once 'Console/Getopt.php';
 
-	// Parse command-line options
+	// Analizar las opciones de la línea de comandos
 	$opt = Console_Getopt::getopt($argv, '', array(
 	    'uniqueid=',
 	    'answer=',
@@ -73,7 +73,7 @@
         	        $billsec = $options[1];
 	}
 
-	//Do something with variables needed... in this case $uniqueid and $billsec
+	//Hacer algo con las variables necesarias... en este caso $uniqueid y $billsec
 
 	exit(0);
 
@@ -94,7 +94,7 @@ require_once "phpagi.php";
 
 $AGI = new AGI();
 
-//The array $arrVariable contains all the necessary asterisk variables for addons scripts
+//El arreglo $arrVariable contiene todas las variables de asterisk necesarias para los scripts de addons
 /******************************************************************/
 $arrVariables = array();
 $arrVariables["uniqueid"] 	= get_var($AGI,"CDR(uniqueid)");

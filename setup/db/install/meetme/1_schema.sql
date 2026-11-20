@@ -8,7 +8,7 @@ USE meetme;
 -- --------------------------------------------------------
 
 -- 
--- Table structure for table `booking`
+-- Estructura de tabla para la tabla `booking`
 -- 
 
 CREATE TABLE `booking` (
@@ -35,7 +35,7 @@ CREATE TABLE `booking` (
 -- --------------------------------------------------------
 
 -- 
--- Table structure for table `cdr`
+-- Estructura de tabla para la tabla `cdr`
 -- 
 
 CREATE TABLE `cdr` (
@@ -50,7 +50,7 @@ CREATE TABLE `cdr` (
 -- --------------------------------------------------------
 
 -- 
--- Table structure for table `notifications`
+-- Estructura de tabla para la tabla `notifications`
 -- 
 
 CREATE TABLE `notifications` (
@@ -65,7 +65,7 @@ CREATE TABLE `notifications` (
 -- --------------------------------------------------------
 
 -- 
--- Table structure for table `participants`
+-- Estructura de tabla para la tabla `participants`
 -- 
 
 CREATE TABLE `participants` (
@@ -78,7 +78,7 @@ CREATE TABLE `participants` (
 -- --------------------------------------------------------
 
 -- 
--- Table structure for table `user`
+-- Estructura de tabla para la tabla `user`
 -- 
 
 CREATE TABLE `user` (

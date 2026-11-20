@@ -1,9 +1,9 @@
 #!/usr/bin/perl
-# YAWA - Yet another wakeup agi
+# YAWA - Yet another wakeup agi (otro agi más de despertador)
 #
 
-# Missing Perl modules (not guaranteed on EL10) must not break the call:
-# drain the AGI environment, log, and return to the dialplan.
+# Los módulos de Perl que falten (no garantizados en EL10) no deben interrumpir la llamada:
+# vaciar el entorno AGI, registrar en el log y volver al dialplan.
 BEGIN {
     my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI Date::Manip);
     if (@missing) {
@@ -29,7 +29,7 @@ my $retrytime = 60;
 my $waittime = 24;
 my $input = "0";
 
-# Start agi and get the needed variables
+# Iniciar agi y obtener las variables necesarias
 my $agi = new Asterisk::AGI;
 my %stuff = $agi->ReadParse;
 my ($channel) = $stuff{channel};
@@ -37,7 +37,7 @@ $channel =~ s/-.*//;
 my($chan, $caller) = split(/\//, $channel);
 my $uniqueid = $stuff{uniqueid};
 
-	# Play menu till we get some input.
+	# Reproducir el menú hasta recibir alguna entrada.
 	while (!$input)
 	{
 		if(!$input) { $input = $agi->stream_file('this-is-yr-wakeup-call', '1234'); }
@@ -57,9 +57,9 @@ my $uniqueid = $stuff{uniqueid};
 		if(!$input) { $input = $agi->stream_file('press-4', '1234'); }
 	}
 
-	$input = $input - 48;	# stream file returns ascii val
+	$input = $input - 48;	# stream file devuelve el valor ascii
 
-	# ask the user a math question to verify they're awake
+	# preguntar al usuario una operación matemática para verificar que está despierto
 	if ($input == 1)
 	{
 		$agi->exec('background', 'answer-math');
@@ -72,11 +72,11 @@ my $uniqueid = $stuff{uniqueid};
 		$agi->say_number($num2);
 		my $answer = $agi->get_data('equals', 15000, length($num3));
 
-		if ($answer == $num3)	# correct
+		if ($answer == $num3)	# correcto
 		{
 			$agi->exec('background', 'wakeup-call-cancelled');
 		}
-		else	# oops, schedule another call
+		else	# vaya, programar otra llamada
 		{
 			&createwake(1);
 			$agi->exec('background', 'vm-sorry');
@@ -87,7 +87,7 @@ my $uniqueid = $stuff{uniqueid};
 			$agi->exec('background', 'now');
 		}
 	}
-	elsif ($input == 2)	# snooze for 5
+	elsif ($input == 2)	# posponer 5
 	{
 		&createwake(5);
 		$agi->exec('background', 'rqsted-wakeup-for');
@@ -96,7 +96,7 @@ my $uniqueid = $stuff{uniqueid};
 		$agi->exec('background', 'vm-from');
 		$agi->exec('background', 'now');
 	}
-	elsif ($input == 3)	# snooze for 10
+	elsif ($input == 3)	# posponer 10
 	{
 		&createwake(10);
 		$agi->exec('background', 'rqsted-wakeup-for');
@@ -105,7 +105,7 @@ my $uniqueid = $stuff{uniqueid};
 		$agi->exec('background', 'vm-from');
 		$agi->exec('background', 'now');
 	}
-	elsif ($input == 4)	# snooze for 15
+	elsif ($input == 4)	# posponer 15
 	{
 		&createwake(15);
 		$agi->exec('background', 'rqsted-wakeup-for');
@@ -114,7 +114,7 @@ my $uniqueid = $stuff{uniqueid};
 		$agi->exec('background', 'vm-from');
 		$agi->exec('background', 'now');
 	}
-	else	# pressed the wrong key, schedule another call.
+	else	# pulsó una tecla equivocada, programar otra llamada.
 	{
 		&createwake(1);
 		$agi->exec('background', 'you-dialed-wrong-number');
@@ -122,11 +122,11 @@ my $uniqueid = $stuff{uniqueid};
 	}
 
 
-# creates wake file using argument for the number of minutes into the future
+# crea el archivo de wake usando el argumento de minutos a futuro
 sub createwake
 {
 	my $date = &UnixDate(DateCalc("today","+ ".$_[0]."minutes"), "%H%M");
-	# $caller comes from the channel name: keep it to safe characters
+	# $caller viene del nombre del canal: limitarlo a caracteres seguros
 	(my $safecaller = (defined $caller ? $caller : '')) =~ s/[^A-Za-z0-9_.\-]//g;
 	my $filename = sprintf("%s%04s.%s.call", $pending_dir, $date, $safecaller);
 	unless (-d $pending_dir && open(FILE, '>', $filename)) {

@@ -6,67 +6,67 @@
 	// CONFIG Parms
 	// ------------
 	
-	// If the application is having problems you can log to this file
+	// Si la aplicación tiene problemas, puede registrar en este archivo
 	$parm_error_log = '/var/log/asterisk/wakeup.log';
 	
-	// Set to 1 to turn on the log file (off by default: it grows on every
-	// wake-up call and is only needed to diagnose a problem)
+	// Poner en 1 para activar el archivo de log (desactivado por defecto: crece con cada
+	// llamada de despertador y solo hace falta para diagnosticar un problema)
 	$parm_debug_on = 0;
 	
-	// This is where the Temporary WakeUp Call Files will be created
-	// (same filesystem as $parm_call_dir so the final rename is atomic)
+	// Aquí se crearán los archivos temporales de las llamadas de despertador
+	// (mismo sistema de archivos que $parm_call_dir para que el rename final sea atómico)
 	$parm_temp_dir = '/var/spool/asterisk/tmp';
 	
-	// This is where the WakeUp Call Files will be moved to when finished
+	// Aquí se moverán los archivos de las llamadas de despertador al terminar
 	$parm_call_dir = '/var/spool/asterisk/outgoing';
 	
-	// How many times to try the call
+	// Cuántas veces se intenta la llamada
 	$parm_maxretries = 3;
 	
-	// How long to keep the phone ringing
-	$parm_waittime = 60;		// How long to keep the phone ringing
+	// Cuánto tiempo se mantiene sonando el teléfono
+	$parm_waittime = 60;		// Cuánto tiempo se mantiene sonando el teléfono
 	
-	// Number of seconds between retries
+	// Número de segundos entre reintentos
 	$parm_retrytime = 60;
 	
-	// Caller ID of who the wakeup call is from Change this to the extension you want to display on the phone
+	// Caller ID de quien hace la llamada de despertador; cámbielo por la extensión que quiera mostrar en el teléfono
 	$parm_wakeupcallerid = '"WakeUp" <77>';
 	
 	
-	// Set to 1 to use the Channel
-	// Set to 0 for Caller ID,  Caller IS is assumed just a number ### or "Name Name" <##>
-	// The big difference is when using caller ID, wakeup will call ANY phone with that extension number
-	// Where using Channel will only wake up the one specific channel
+	// Poner en 1 para usar el Canal
+	// Poner en 0 para usar el Caller ID; se asume que el Caller ID es solo un número ### o "Nombre Apellido" <##>
+	// La gran diferencia es que, al usar el Caller ID, el despertador llamará a CUALQUIER teléfono con ese número de extensión
+	// mientras que al usar el Canal solo despertará al canal específico
 	$parm_chan_ext = 0;
 	
-	// Set to 1 to allow 700# or 0700 to be entered for time, less than 4 digits you can press # key
-	// Set to 0 if you require 4 digit entry for time 0500 or 1200 or 0000
+	// Poner en 1 para permitir introducir 700# o 0700 como hora; con menos de 4 dígitos se puede pulsar la tecla #
+	// Poner en 0 si se exige introducir 4 dígitos para la hora: 0500 o 1200 o 0000
 	$parm_short_entry = 1;
 	
 	// ----------------------------------------------------
-	// Which application to run when the call is connected.  
+	// Qué aplicación ejecutar cuando se conecta la llamada.  
 	$parm_application = 'MusicOnHold';
 	$parm_data = '';
 	
-	// -- Use this for the ANNOY application
+	// -- Usar esto para la aplicación ANNOY
 	//$parm_application = 'AGI';
 	//$parm_data = 'wakeconfirm.agi';
 	// ----------------------------------------------------
 	
-	// Which method to use for time entry
-	// 0 current method, if after 13:00 won't prompt for am/pm
-	// 1 military time never prompt for am/pm
-	// 2 always prompt for am/pm and only accept to 1259 for time
+	// Qué método usar para introducir la hora
+	// 0 método actual, si es después de las 13:00 no pregunta am/pm
+	// 1 hora militar, nunca pregunta am/pm
+	// 2 pregunta siempre am/pm y solo acepta hasta 1259 como hora
 	$parm_prompt_ampm = 2;
 	
-	// Operator Mode, Allow an extension to key in wakeup calls for other extensions
+	// Modo operador: permite a una extensión programar despertadores de otras extensiones
 	$parm_operator_mode = 1;
 
 	// Operator Extension
-	// Enter any extension that is allowed to enter in operator mode - Caller ID is used to validate
+	// Introduzca cualquier extensión a la que se permita usar el modo operador - se usa el Caller ID para validar
 	$parm_operator_extensions= array(  0, 15  );
 
-	// The max length of an extension when entering by operator
+	// La longitud máxima de una extensión al introducirla por el operador
 	$parm_operator_ext_len = 4;
 
 	//-------------------
@@ -75,7 +75,7 @@
 	
 	GLOBAL	$stdin, $stdout, $stdlog, $result, $parm_debug_on, $parm_test_mode;
 	
-	// These setting are on the WIKI pages http://www.voip-info.org
+	// Estos ajustes están en las páginas de la WIKI http://www.voip-info.org
 	ob_implicit_flush(false);
 	set_time_limit(30);
 	error_reporting(0);
@@ -83,8 +83,8 @@
 	$stdin = fopen( 'php://stdin', 'r' );
 	$stdout = fopen( 'php://stdout', 'w' );
 	
-	// You will see a whole bunch of this its for development or if you change anything and
-	// want to write to a log file in the TMP directory
+	// Verá un montón de esto: es para desarrollo, o por si cambia algo y
+	// quiere escribir en un archivo de log en el directorio TMP
 	if ($parm_debug_on)
 	{
 		$stdlog = @fopen( $parm_error_log, 'a' );
@@ -95,7 +95,7 @@
 	}
 	
 	
-	// ASTERISK * Sends in a bunch of variables, This accepts them and puts them in an array
+	// ASTERISK * envía un montón de variables; esto las acepta y las guarda en un arreglo
 	// http://www.voip-info.org/tiki-index.php?page=Asterisk%20AGI%20php
 	while ( !feof($stdin) ) 
 	{
@@ -106,7 +106,7 @@
 		if ($parm_debug_on)
 			fputs( $stdlog, $temp );
 		
-		// Strip off any new-line characters
+		// Quitar los caracteres de nueva línea
 		$temp = str_replace( "\n", "", $temp );
 		
 		if ( $temp == "" )
@@ -118,10 +118,10 @@
 	} 
 	
 	
-	// There are two ways to contact a phone, by its channel or by its local 
-	// extension number.  This next session will extract both sides
+	// Hay dos maneras de contactar un teléfono: por su canal o por su 
+	// número de extensión local.  Esta siguiente sección extraerá ambos lados
 	
-	// split the Channel  SIP/11-Company-3ef4  or Zap/4-1 into is components
+	// dividir el Canal  SIP/11-Company-3ef4  o Zap/4-1 en sus componentes
 	$channel = isset($agivar['agi_channel']) ? $agivar['agi_channel'] : '';
 	$sta = '';
 	$chan = '';
@@ -141,41 +141,41 @@
 	}
 	
 	
-	// Go Split the Caller ID into its components
+	// Ir a dividir el Caller ID en sus componentes
 	$callerid = isset($agivar['agi_callerid']) ? $agivar['agi_callerid'] : '';
 	
-	// First look for the Extension in <####> 
+	// Primero buscar la Extensión en <####> 
 	if (preg_match('/<([ 0-9]+)>/', $callerid, $match) )
 	{
 		$cidn = trim($match[1]);
 	}
-	else	// Did not find the <##...> look for the first number in the string to use as CID
+	else	// No se encontró el <##...>: buscar el primer número de la cadena para usarlo como CID
 	{
 		if (preg_match('/([0-9]+)/', $callerid, $match) )
 		{
 			$cidn = trim($match[1]);
 		}
 		else
-			$cidn = -1;		// I'm saying an error no caller id # found
+			$cidn = -1;		// indico un error: no se encontró número de caller id
 	}
 		
 	
 	//=========================================================================
-	// This is where we interact with the caller.  Answer the phone and so on
+	// Aquí interactuamos con quien llama.  Contestar el teléfono, etc.
 	//=========================================================================
 	
 	
 	$rc = execute_agi( "ANSWER ");
 	
-	sleep(1);	// Wait for the channel to get created and RTP packets to be sent
-				// On my system the welcome you would only hear 'elcome'  So I paused for 1 second
+	sleep(1);	// Esperar a que se cree el canal y se envíen los paquetes RTP
+				// En mi sistema, en la bienvenida solo se oía 'elcome'  Por eso hice una pausa de 1 segundo
 
 
 	if ( !$rc['result'] )
 		$rc = execute_agi( "STREAM FILE welcome \"\" ");
 
 
-	// Check if we have an outstanding Wakeup Call file
+	// Comprobar si tenemos un archivo de Llamada de Despertador pendiente
 	if ( $parm_chan_ext )
 		$dir_check = "$chan.$sta.call";
 	else
@@ -223,7 +223,7 @@
 
 					if ( !$rc['result'] )
 						$rc = execute_agi( "STREAM FILE your \"0123456789\" ");
-					// If we get here, they haven't pressed anything yet.
+					// Si llegamos aquí, todavía no han pulsado nada.
 					if ( !$rc['result'] )
 					{
 						$rc = execute_agi( "GET DATA wakeup-call 15000 $parm_operator_ext_len");
@@ -247,7 +247,7 @@
 							fputs( $stdlog, "We have digits: len=" . strlen( $rc['result']) . " val=$rc[result] \r\n\r\n" );
 
 
-						// This check how many digits, if 2 then they pre-pressed a digit, 
+						// Esto comprueba cuántos dígitos hay; si son 2, pulsaron un dígito por adelantado, 
 						if ( strlen( $rc['result'] ) == 2 && !$pound )
 						{
 							$num= $rc['result']-48;
@@ -260,7 +260,7 @@
 
 								if ( $rc['result'] >= 48 && $rc['result'] <= 57 )
 									$num .= $rc['result'] - 48;
-								else if ( $rc['result'] == '35' )		// User pressed the # key
+								else if ( $rc['result'] == '35' )		// El usuario pulsó la tecla #
 									$pound = 1;
 								else	
 									$rc['result'] = 0;
@@ -309,10 +309,10 @@
 	if ($parm_debug_on)
 		fputs( $stdlog, "Checking Directory [$parm_call_dir] Check=[$dir_check]\n" );
 	
-	// I started to think we could have many outstanding wakup calls, but then
-	// it got very confusing on how to delete just one of them.  I wasn't about
-	// to prompt each and every one.  So I went back to JUST ONE wakeup call
-	// But this will get a list of all of them incase of problems
+	// Empecé a pensar que podríamos tener muchas llamadas de despertador pendientes, pero entonces
+	// se volvió muy confuso cómo eliminar solo una de ellas.  No iba a
+	// preguntar por todas y cada una.  Así que volví a UNA SOLA llamada de despertador
+	// Pero esto obtendrá una lista de todas por si hay problemas
 	$outc=0;
 	$out = array();
 	$dir_handle = @opendir( $parm_call_dir );
@@ -321,7 +321,7 @@
 		if ($parm_debug_on)
 			fputs( $stdlog, "File=$file\n" );
 		
-		// Check if we have an outstanding wakup call
+		// Comprobar si tenemos una llamada de despertador pendiente
 		if (strstr( $file, $dir_check ) )
 			$out[$outc++] = $file;
 		
@@ -331,7 +331,7 @@
 
 
 	
-	// They have an outstanding wakup call
+	// Tienen una llamada de despertador pendiente
 	if ( $outc )
 	{
 		$i = 0;
@@ -352,10 +352,10 @@
 	}
 	
 	
-	// Check if any outstanding wakeup calls 
+	// Comprobar si hay llamadas de despertador pendientes 
 	if ( $outc )
 	{
-		// Start prompting them if they want to create or delete a wakeup call
+		// Empezar a preguntarles si quieren crear o eliminar una llamada de despertador
 		while ( !$rc['result'] )
 		{
 			if ( !$rc['result'] )
@@ -378,7 +378,7 @@
 				}
 				else
 				{
-					// This was just for fun, if they press something other than 1 or 2
+					// Esto era solo por diversión, si pulsan algo distinto de 1 o 2
 					$rc['result'] = 0;
 					$rc = execute_agi( "STREAM FILE you-dialed-wrong-number \"\" ");
 					$rc = execute_agi( "STREAM FILE wrong-try-again-smarty \"\" ");
@@ -387,17 +387,17 @@
 			}
 		}
 	}
-	else	// Default to Creating a wakeup call
+	else	// Por defecto, crear una llamada de despertador
 		$rc['result'] = '49';
-	// Process which key they pressed
-	//  I check most of my Return Codes incase the call is hung up
+	// Procesar qué tecla pulsaron
+	//  Compruebo la mayoría de mis Códigos de Retorno por si se cuelga la llamada
 	//
-	//  Being a phone person, I want to be able to skip the prompts, so I allow for entry over
-	//  The prompts.  Makes for more code, but make for quicker entry after you know what to key
+	//  Siendo una persona de telefonía, quiero poder saltarme los avisos, así que permito introducir los datos sobre
+	//  los avisos.  Hace más código, pero permite una entrada más rápida cuando ya se sabe qué teclear
 	//
 	switch( $rc['result'] )
 	{
-		case '49':	// Pressed 1  - This is to schedule a NEW wakeup call
+		case '49':	// Pulsó 1  - Esto es para programar una llamada de despertador NUEVA
 		{
 			$rc['result'] = 0;
 			while ( !$rc['result'] )
@@ -411,7 +411,7 @@
 				if ( !$rc['result'] )
 					$rc = execute_agi( "STREAM FILE your \"0123456789\" ");
 				
-				// If we get here, they haven't pressed anything yet.
+				// Si llegamos aquí, todavía no han pulsado nada.
 				if ( !$rc['result'] )
 				{
 					$rc = execute_agi( "GET DATA wakeup-call 15000 4");
@@ -432,8 +432,8 @@
 						fputs( $stdlog, "We have digits: len=" . strlen( $rc['result']) . " val=$rc[result] \r\n\r\n" );
 					
 					
-					// This check how many digits, if 2 then they pre-pressed a digit, 
-					// Otherwise it will be 4
+					// Esto comprueba cuántos dígitos hay; si son 2, pulsaron un dígito por adelantado, 
+					// En caso contrario serán 4
 					if ( strlen( $rc['result'] ) == 2 )
 					{
 						$num= $rc['result']-48;
@@ -446,7 +446,7 @@
 							
 							if ( $rc['result'] >= 48 && $rc['result'] <= 57 )
 								$num .= $rc['result'] - 48;
-							else if ( $rc['result'] == '35' && $parm_short_entry )		// User pressed the # key, maybe 700# for 7:00
+							else if ( $rc['result'] == '35' && $parm_short_entry )		// El usuario pulsó la tecla #, quizá 700# para las 7:00
 								$num = str_pad($num, 4, '0', STR_PAD_LEFT);
 							else	
 								$rc['result'] = 0;
@@ -459,7 +459,7 @@
 					if ($parm_debug_on)
 						fputs( $stdlog, "Checking Results [$rc[result]] \r\n\r\n" );
 					
-					// They entered 4 digits,  check if its a valid time or they hung up
+					// Introdujeron 4 dígitos: comprobar si es una hora válida o si colgaron
 					
 					$overTime =  ( $parm_prompt_ampm == 2 ) ? 1259 : 2359;
 					
@@ -480,16 +480,16 @@
 			if ( $rc['result'] == -2 )
 				$rc['result'] = '0000';	
 			else if ( $rc['result'] == -1 )
-				exit;			// The user hung up
+				exit;			// El usuario colgó
 			
 			
 			
-			// Save the time entered
+			// Guardar la hora introducida
 			$wtime = $rc['result'];
 			
 			
-			// We don't know who the user is, so if its less than 1300 it could be AM or PM, so prompt
-			// them for am pm
+			// No sabemos quién es el usuario, así que si es menos de 1300 podría ser AM o PM; por tanto, preguntarles
+			// si es am o pm
 			if ( $wtime != -1 && $wtime < 1300 && $parm_prompt_ampm != 1)
 			{
 				$rc['result'] = 0;
@@ -503,13 +503,13 @@
 				
 				switch( $rc['result'] )
 				{
-					case '1':			// Set to AM should be under 1159 or less
+					case '1':			// Establecer AM: debe ser 1159 o menos
 						if ( $wtime > 1159 )
 							$wtime -= 1200;
 						$rc['result'] = 0;
 						break;
 						
-					case '2':			// Set to PM should be equal or over 1200
+					case '2':			// Establecer PM: debe ser igual o superior a 1200
 						if ( $wtime < 1159 )
 							$wtime += 1200;
 						$rc['result'] = 0;
@@ -518,7 +518,7 @@
 			}
 			
 			
-			// At this point we have a millitary time in the $wtime variable
+			// En este punto tenemos una hora militar en la variable $wtime
 			if ( $parm_chan_ext )
 			{
 				$wakefile = "$parm_temp_dir/$wtime.$chan.$sta.call";
@@ -533,12 +533,12 @@
 			if ($parm_debug_on)
 				fputs( $stdlog, "Wakeup File [$wakefile]\n" );
 			
-			// Open up a wakeup file to write it out.
+			// Abrir un archivo de despertador para escribirlo.
 			$wuc = fopen( $wakefile, 'w');
 			
 			if ( $wuc )
 			{
-				// Delete any old Wakeup call files this one will override 
+				// Eliminar cualquier archivo antiguo de llamada de despertador que este sustituirá 
 				for ($i=0; $i < $outc; $i++ )
 				{
 					if( file_exists( "$parm_call_dir/$out[$i]" ) )
@@ -550,10 +550,10 @@
 					}
 				}
 				
-				// I've noticed that the other WAKEUP example has a different format.  This worked for me
-				// Here is where we either make the call to the Extension or the Channel.  Extension
-				// is the better way to go, but required the caller ID information.  Where Channel
-				// should always get you back to where you were called from, provided its on your system
+				// He notado que el otro ejemplo de WAKEUP tiene un formato distinto.  Este me funcionó
+				// Aquí es donde hacemos la llamada a la Extensión o al Canal.  La Extensión
+				// es la mejor opción, pero requiere la información del caller ID.  El Canal
+				// siempre debería llevarle de vuelta a donde se le llamó, siempre que esté en su sistema
 				if ( $parm_chan_ext )
 					fputs( $wuc, "channel: $chan/$sta\n" );
 				else
@@ -582,7 +582,7 @@
 					fputs( $stdlog, 'time_wakeup=' . date('l dS \of F Y h:i:s A', $time_wakeup) . " ($time_wakeup) | time_now=" . date('l dS \of F Y h:i:s A',$time_now) . " ($time_now)\n" );
 				
 				if ( $time_wakeup <= $time_now )
-					$time_wakeup += 86400; // Add One Day on
+					$time_wakeup += 86400; // Añadir Un Día
 				
 				if ($parm_debug_on)
 					fputs( $stdlog, 'Setting WAKEUP file to =' . date('l dS \of F Y h:i:s A', $time_wakeup) . " - $time_wakeup\n" );
@@ -595,7 +595,7 @@
 			}
 			else
 			{
-				// Couldn't open the file.  Make sure you created the /var/lib/asterisk/wakeups directory
+				// No se pudo abrir el archivo.  Asegúrese de haber creado el directorio /var/lib/asterisk/wakeups
 				if ($parm_debug_on)
 					fputs( $stdlog, "Error opening file [$wakefile]\n" );
 				
@@ -607,7 +607,7 @@
 				exit;
 			}
 			
-			//  If we have a caller ID  and waking up by extension say the extension number
+			//  Si tenemos un caller ID y se despierta por extensión, decir el número de extensión
 			if ( $cidn && $parm_chan_ext == 0 )
 			{
 				$rc = execute_agi( "STREAM FILE for \"\" ");
@@ -627,12 +627,12 @@
 		}
 			break;
 			
-			// This is the END Of a new wakeup call
+			// Este es el FIN de una nueva llamada de despertador
 			
 			
 		case '50':	// Pressed 2 - Delete old wakeup calls
 		{
-			// Go through the list of old files and unlink/delete them
+			// Recorrer la lista de archivos antiguos y desvincularlos/eliminarlos
 			for ($i=0; $i < $outc; $i++ )
 			{
 				if( file_exists( "$parm_call_dir/$out[$i]" ) )
@@ -644,7 +644,7 @@
 				}
 			}
 			
-			// If Caller ID and recording by Extension then say the extension
+			// Si hay Caller ID y se graba por Extensión, decir la extensión
 			if ( $cidn && $parm_chan_ext == 0 )
 			{
 				$rc = execute_agi( "STREAM FILE for \"\" ");
@@ -683,7 +683,7 @@
 
 
 // ----------------------------------------------
-// This will say military time in AM/PM format
+// Esto dirá la hora militar en formato AM/PM
 // ----------------------------------------------
 function say_wakeup( $wtime )
 {
@@ -751,8 +751,8 @@ function say_wakeup( $wtime )
 
 
 //--------------------------------------------------
-// This function will send out the command and get 
-//	the response back
+// Esta función enviará el comando y obtendrá 
+//	la respuesta de vuelta
 //--------------------------------------------------
 function execute_agi( $command )
 {

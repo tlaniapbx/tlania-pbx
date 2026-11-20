@@ -32,7 +32,7 @@ function _moduleContent(&$smarty, $module_name)
     include_once "modules/$module_name/configs/default.conf.php";
     include_once "modules/$module_name/libs/paloSantoRecordings.class.php";
     //include file language agree to elastix configuration
-    //if file language not exists, then include language by default (en)
+    //si el archivo de idioma no existe, se incluye el idioma por defecto (en)
     $base_dir=dirname($_SERVER['SCRIPT_FILENAME']);
 
     load_language_module($module_name);
@@ -42,14 +42,14 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrConfig = $pConfig->leer_configuracion(false);
 
-    // AMI credentials are read from amportal.conf as data (never through a shell)
+    // Las credenciales de AMI se leen de amportal.conf como datos (nunca mediante una shell)
     $dsn_agi_manager = paloSantoRecordings::managerCredentials(is_array($arrConfig) ? $arrConfig : array());
 
     $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);

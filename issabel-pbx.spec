@@ -10,12 +10,12 @@ BuildArch: noarch
 
 %{!?_unitdir: %global _unitdir /usr/lib/systemd/system}
 
-# The AGIs use optional Perl modules (Asterisk::AGI, Mail::IMAPClient,
-# MIME::Parser, Date::Manip, Data::UUID) that EL10 does not ship: do not turn
-# them into hard requirements. They are listed below as weak dependencies.
+# Los AGI usan módulos Perl opcionales (Asterisk::AGI, Mail::IMAPClient,
+# MIME::Parser, Date::Manip, Data::UUID) que EL10 no distribuye: no convertirlos
+# en requisitos obligatorios. Se listan abajo como dependencias débiles.
 %global __requires_exclude_from ^/var/lib/asterisk/agi-bin/.*$
 
-# %%post: issabel-menumerge, issabel-dbprocess; installer.php as asterisk
+# %%post: issabel-menumerge, issabel-dbprocess; installer.php como asterisk
 Requires(post): issabel-framework >= 5.0.0-11
 Requires(post): coreutils
 Requires(post): sed
@@ -46,16 +46,16 @@ Requires: procps-ng
 # commands: runuser, setsid
 Requires: util-linux
 
-# Not ported to EL10 yet.
-# issabel-my_extension and issabel-system are not ported to EL10 yet: as weak
-# dependencies dnf pulled their el8 builds, whose SHA1-signed key EL10 rejects
+# Aún no portado a EL10.
+# issabel-my_extension e issabel-system aún no están portados a EL10: como dependencias
+# débiles dnf traía sus builds el8, cuya clave firmada con SHA1 EL10 rechaza
 
-# Text to speech: no festival/picotts package for EL10 nor EPEL 10. The
-# Festival page and the TTS AGIs degrade gracefully without them.
+# Text to speech: no hay paquete festival/picotts para EL10 ni EPEL 10. La
+# página de Festival y los AGI de TTS se degradan sin problema sin ellos.
 Suggests: festival >= 1.95
 Suggests: picotts
 
-# Perl AGIs (wakeup, weather, imap, festival scripts)
+# AGI en Perl (wakeup, weather, imap, scripts de festival)
 Recommends: perl-interpreter
 Recommends: perl(Net::FTP)
 Recommends: perl(Digest::MD5)
@@ -76,18 +76,18 @@ Issabel PBX Module
 %install
 rm -rf %{buildroot}
 
-# Files provided by all Issabel modules
+# Archivos provistos por todos los módulos de Issabel
 mkdir -p %{buildroot}/var/www/html/
 mv modules/ %{buildroot}/var/www/html/
 
-# Asterisk AGIs and music on hold
+# AGI de Asterisk y música en espera
 install -d %{buildroot}/var/lib/asterisk/agi-bin %{buildroot}/var/lib/asterisk/moh
 install -m 0755 setup/asterisk/agi-bin/* %{buildroot}/var/lib/asterisk/agi-bin/
 install -m 0644 setup/asterisk/moh/*     %{buildroot}/var/lib/asterisk/moh/
 rm -rf setup/asterisk
 
-# cron, httpd and the festival systemd unit (disabled by default; the
-# Festival page enables it through the privileged helper)
+# cron, httpd y la unidad systemd de festival (deshabilitada por defecto; la
+# página de Festival la habilita mediante el helper privilegiado)
 install -D -m 0755 setup/etc/cron.daily/asterisk_cleanup %{buildroot}/etc/cron.daily/asterisk_cleanup
 mkdir -p %{buildroot}/etc
 mv setup/etc/httpd %{buildroot}/etc/
@@ -95,19 +95,19 @@ install -D -m 0644 setup/etc/systemd/system/festival.service %{buildroot}%{_unit
 install -d -m 0755 %{buildroot}/var/log/festival
 rm -rf setup/etc/cron.daily setup/etc/systemd
 
-# Single sign-on from the Issabel login into issabelPBX (/admin belongs to issabelPBX)
-# the SSO file for /var/www/html/admin is not in the payload: rpm would create
-# /admin root:root before issabelPBX's install_amp (running as asterisk)
-# fills it; installer.php copies it from module_installer as asterisk, so
-# setup/var/www/html/admin stays in setup/ (moved to module_installer below)
+# Single sign-on desde el login de Issabel hacia issabelPBX (/admin pertenece a issabelPBX)
+# el archivo SSO de /var/www/html/admin no va en el payload: rpm crearía
+# /admin root:root antes de install_amp de issabelPBX (que corre como asterisk)
+# lo llene; installer.php lo copia desde module_installer como asterisk, por lo que
+# setup/var/www/html/admin se queda en setup/ (movido a module_installer más abajo)
 
-# Privileged helpers (run as root through issabel-helper)
+# Helpers privilegiados (se ejecutan como root mediante issabel-helper)
 install -d %{buildroot}/usr/share/issabel/privileged/
 install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
 rm -rf setup/usr
 
-# The following folder should contain all the data that is required by the installer,
-# that cannot be handled by RPM.
+# La siguiente carpeta debe contener todos los datos que requiere el instalador,
+# que no pueden ser manejados por RPM.
 install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
 
@@ -123,7 +123,7 @@ pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
 preversion=$(cat "$pathModule/preversion_%{modname}.info" 2>/dev/null)
 rm -f "$pathModule/preversion_%{modname}.info"
 
-# Add module to Issabel menus.
+# Agregar el módulo a los menús de Issabel.
 issabel-menumerge "$pathModule/menu.xml"
 
 if [ $1 -eq 1 ]; then #install
@@ -132,25 +132,25 @@ elif [ $1 -eq 2 ]; then #update
     issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
 fi
 
-# trunk.db schema, Operator permission on the Operator Panel and the
-# extensions_override include. Every file it touches belongs to asterisk, so
-# it runs as asterisk, without a shell, in its own session.
+# esquema de trunk.db, permiso de Operator en el Operator Panel y el
+# include de extensions_override. Todo archivo que toca pertenece a asterisk, por lo
+# que se ejecuta como asterisk, sin shell, en su propia sesión.
 if ! setsid -w runuser -u asterisk -- /usr/bin/php "$pathModule/setup/installer.php" ; then
     echo "WARNING: $pathModule/setup/installer.php reported errors" >&2
 fi
 
-# Load the new extensions_override_issabel.conf.
+# Cargar el nuevo extensions_override_issabel.conf.
 if systemctl is-active --quiet asterisk.service ; then
     setsid -w runuser -u asterisk -- /usr/sbin/asterisk -rx 'dialplan reload' >/dev/null 2>&1 || :
 fi
 
-# Fix up the vsftpd configuration left behind by old Elastix packages.
+# Corregir la configuración de vsftpd dejada por paquetes antiguos de Elastix.
 if [ -e /etc/vsftpd.user_list ] && [ -f /etc/vsftpd/vsftpd.conf ] ; then
     echo "   NOTICE: fixing up vsftpd configuration..."
     sed --in-place "s,^userlist_deny=NO,#userlist_deny=NO," /etc/vsftpd/vsftpd.conf
 fi
 
-# Remove old endpoints_batch menu item
+# Eliminar el antiguo elemento de menú endpoints_batch
 issabel-menuremove endpoints_batch
 
 systemctl daemon-reload >/dev/null 2>&1 || :

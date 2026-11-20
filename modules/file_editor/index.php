@@ -40,9 +40,9 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    // Editing Asterisk configuration is restricted to administrators,
-    // independently of the menu ACL.
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL takes it by reference
+    // Editar la configuración de Asterisk está restringido a los administradores,
+    // independientemente del ACL del menú.
+    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL lo recibe por referencia
     $pACL = new paloACL($pDBACL);
     $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
     if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
@@ -51,7 +51,7 @@ function _moduleContent(&$smarty, $module_name)
         return '';
     }
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];

@@ -35,7 +35,7 @@ class paloSantoRecordings {
     }
 
     /**
-     * AMI connection data taken from parsed amportal.conf (paloConfig format).
+     * Datos de conexión AMI tomados de amportal.conf ya analizado (formato paloConfig).
      *
      * @param   array   $ampConf
      * @return  array   ('host', 'user', 'password')
@@ -57,8 +57,8 @@ class paloSantoRecordings {
     }
 
     /**
-     * Recording names may only hold word characters, dash, dot, parenthesis
-     * and spaces, and never start with a dot.
+     * Los nombres de grabación solo pueden contener caracteres de palabra, guion, punto, paréntesis
+     * y espacios, y nunca empezar por punto.
      */
     static function isValidRecordingName($name)
     {

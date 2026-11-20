@@ -13,17 +13,17 @@
 */
 
 /**
- * Path policy for the Asterisk file editor.
+ * Política de rutas del editor de archivos de Asterisk.
  *
- * Only plain "*.conf" names directly inside the Asterisk configuration
- * directory can be read or written: no path separators, no hidden files,
- * and symlinks are accepted only when their target stays inside that
- * directory.
+ * Solo se pueden leer o escribir nombres "*.conf" simples directamente dentro del
+ * directorio de configuración de Asterisk: sin separadores de ruta, sin archivos ocultos,
+ * y los enlaces simbólicos se aceptan solo cuando su destino permanece dentro de ese
+ * directorio.
  */
 class paloSantoFileEditor
 {
     /**
-     * Whether $name is an acceptable configuration file name.
+     * Indica si $name es un nombre de archivo de configuración aceptable.
      *
      * @param   mixed   $name
      * @return  bool
@@ -37,11 +37,11 @@ class paloSantoFileEditor
     /**
      * Resolve $name inside $directory.
      *
-     * @param   string  $directory  Configuration directory (e.g. /etc/asterisk/)
-     * @param   string  $name       Bare file name
-     * @param   bool    $mustExist  TRUE to require an existing regular file,
-     *                              FALSE to require that the name is unused
-     * @return  string|null  Absolute path inside $directory, or NULL if rejected
+     * @param   string  $directory  Directorio de configuración (p. ej. /etc/asterisk/)
+     * @param   string  $name       Nombre de archivo simple
+     * @param   bool    $mustExist  TRUE para exigir un archivo regular existente,
+     *                              FALSE para exigir que el nombre no esté en uso
+     * @return  string|null  Ruta absoluta dentro de $directory, o NULL si se rechaza
      */
     static function resolvePath($directory, $name, $mustExist = TRUE)
     {
@@ -56,7 +56,7 @@ class paloSantoFileEditor
         }
         if (!$exists) return NULL;
 
-        // Follow symlinks, but the final target must stay inside $realDir
+        // Seguir los enlaces simbólicos, pero el destino final debe permanecer dentro de $realDir
         $target = realpath($path);
         if ($target === FALSE || !is_file($target)) return NULL;
         if (strpos($target, $realDir.'/') !== 0) return NULL;
@@ -64,8 +64,8 @@ class paloSantoFileEditor
     }
 
     /**
-     * Whether the file carries the banner of a file that IssabelPBX
-     * regenerates on every "Apply Config", so manual edits will be lost.
+     * Indica si el archivo lleva el banner de un archivo que IssabelPBX
+     * regenera en cada "Apply Config", por lo que las ediciones manuales se perderán.
      *
      * @param   string  $path
      * @return  bool

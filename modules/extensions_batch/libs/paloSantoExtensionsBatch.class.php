@@ -480,7 +480,7 @@ class paloSantoExtensionsBatch
         }
         if ($extension['tech'] == 'iax') $extension['tech'] = 'iax2';
         if ($extension['tech'] == 'sip') {
-            // chan_sip does not exist on Asterisk 21+: legacy SIP rows are imported as PJSIP
+            // chan_sip no existe en Asterisk 21+: las filas SIP heredadas se importan como PJSIP
             $extension = $this->_translateLegacySip($extension);
         }
 
@@ -533,15 +533,15 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Number of accepted extensions whose CSV tech was the legacy 'sip' and that will be
-     * written as PJSIP devices.
+     * Número de extensiones aceptadas cuya tecnología en el CSV era la heredada 'sip' y que se
+     * escribirán como dispositivos PJSIP.
      */
     function getNumSipTranslated() { return $this->_numSipTranslated; }
 
     /**
-     * Convert a CSV row with the legacy chan_sip tech into a PJSIP row: tech becomes
-     * 'pjsip', the chan_sip transport list ("udp", "ws,wss,udp", "no") becomes the
-     * issabelPBX PJSIP transport name, and chan_sip encryption=yes becomes SDES.
+     * Convierte una fila de CSV con la tecnología heredada chan_sip en una fila PJSIP: la tecnología pasa a
+     * 'pjsip', la lista de transportes de chan_sip ("udp", "ws,wss,udp", "no") pasa a ser el
+     * nombre de transporte PJSIP de issabelPBX, y encryption=yes de chan_sip pasa a SDES.
      */
     private function _translateLegacySip($extension)
     {
@@ -559,9 +559,9 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Map a transport value to one of the PJSIP transports issabelPBX defines
-     * (transport-udp|tcp|tls|ws|wss). Unknown values fall back to transport-udp,
-     * the issabelPBX default for new PJSIP devices.
+     * Asigna un valor de transporte a uno de los transportes PJSIP que define issabelPBX
+     * (transport-udp|tcp|tls|ws|wss). Los valores desconocidos recaen en transport-udp,
+     * el valor por defecto de issabelPBX para dispositivos PJSIP nuevos.
      */
     private function _pjsipTransport($transport)
     {
@@ -635,7 +635,7 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Value of an amportal.conf setting as read by paloConfig, or $default when unset.
+     * Valor de un ajuste de amportal.conf tal como lo lee paloConfig, o $default si no está definido.
      */
     private function _ampConf($key, $default)
     {
@@ -644,7 +644,7 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Dial string of the device: PJSIP/<ext> or IAX2/<ext>.
+     * Cadena de marcado del dispositivo: PJSIP/<ext> o IAX2/<ext>.
      */
     private function _dialString($extension)
     {
@@ -652,15 +652,15 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Rows (keyword => data) of the sip/iax table for one extension.
+     * Filas (keyword => data) de la tabla sip/iax de una extensión.
      *
-     * For PJSIP this is exactly the keyword set the issabelPBX GUI stores for a new
-     * pjsip device (core devtechs 'pjsip' devinfo_* fields as saved by
-     * core_devices_addsip($account, 'pjsip'), plus its trailing 'account' and
-     * 'callerid'), with the same defaults (DEVICE_* settings from amportal.conf).
+     * Para PJSIP es exactamente el conjunto de palabras clave que la GUI de issabelPBX guarda para un nuevo
+     * dispositivo pjsip (campos devinfo_* de la tecnología 'pjsip' de core, tal como los guarda
+     * core_devices_addsip($account, 'pjsip'), más sus 'account' y
+     * 'callerid' finales), con los mismos valores por defecto (ajustes DEVICE_* de amportal.conf).
      */
-    /* $existing: keyword => data already stored for this device. A setting the
-     * CSV does not carry keeps that value instead of the default. */
+    /* $existing: keyword => data ya almacenados para este dispositivo. Un ajuste que el
+     * CSV no incluye conserva ese valor en lugar del valor por defecto. */
     private function _buildTechProperties($extension, array $existing = array())
     {
         $ext = $extension['extension'];
@@ -743,16 +743,16 @@ class paloSantoExtensionsBatch
         $prop = $this->_buildTechProperties($extension);
 
         if ($extension['tech'] == 'pjsip') {
-            // settings the CSV does not carry keep their stored value
+            // los ajustes que el CSV no incluye conservan su valor almacenado
             $existing = array();
             $rows = $this->_DB->fetchTable('SELECT keyword, data FROM sip WHERE id = ?', TRUE, array($extension['extension']));
             if (is_array($rows)) foreach ($rows as $r) {
                 if (isset($r['keyword'])) $existing[$r['keyword']] = $r['data'];
             }
             $prop = $this->_buildTechProperties($extension, $existing);
-            /* Like an issabelPBX device save (core_devices_delsip + core_devices_addsip):
-             * every previous row of this id is replaced, so stale chan_sip keywords
-             * (host, port, type, username...) do not end up in pjsip.conf. */
+            /* Como el guardado de un dispositivo en issabelPBX (core_devices_delsip + core_devices_addsip):
+             * se reemplaza toda fila anterior de este id, de modo que las palabras clave obsoletas de chan_sip
+             * (host, port, type, username...) no acaben en pjsip.conf. */
             foreach (array('DELETE FROM iax WHERE id = ?', 'DELETE FROM sip WHERE id = ?') as $sqlborrar) {
                 if (!$this->_DB->genQuery($sqlborrar, array($extension['extension']))) {
                     $this->errMsg = $this->_DB->errMsg;
@@ -760,7 +760,7 @@ class paloSantoExtensionsBatch
                 }
             }
             $sqlinsert = 'INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)';
-            $flag = 2;  // issabelPBX skips flags = 1 rows when generating pjsip.conf
+            $flag = 2;  // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
             foreach ($prop as $k => $v) {
                 if (!$this->_DB->genQuery($sqlinsert, array($extension['extension'], $k, $v, $flag++))) {
                     $this->errMsg = "Ext: {$extension['extension']} - "._tr('Error updating Tech').': '.$this->_DB->errMsg;
@@ -770,8 +770,8 @@ class paloSantoExtensionsBatch
             return TRUE;
         }
 
-        /* IAX2: the same extension present in the sip table is removed, then each
-         * property is updated or inserted */
+        /* IAX2: se elimina la misma extensión presente en la tabla sip y luego cada
+         * propiedad se actualiza o se inserta */
         if (!$this->_DB->genQuery('DELETE FROM sip WHERE id = ?', array($extension['extension']))) {
             $this->errMsg = $this->_DB->errMsg;
             return FALSE;
@@ -780,8 +780,8 @@ class paloSantoExtensionsBatch
         $sqlupdate = "UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?";
         $sqlinsert = "INSERT INTO iax (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
 
-        // Like core_devices_addiax2(): flags start at 2, issabelPBX skips flags = 1
-        // rows when it generates iax_additional.conf
+        // Como core_devices_addiax2(): los flags empiezan en 2, issabelPBX omite las filas con flags = 1
+        // cuando genera iax_additional.conf
         $flag = 1;
         foreach ($prop as $k => $v) {
             $flag++;
@@ -881,8 +881,8 @@ class paloSantoExtensionsBatch
                 'from-did-direct,'.$extension['extension'].',1',
                 '%'.$extension['extension'].'%');
         } else {
-            // mohclass is NOT NULL without a default: strict SQL mode
-            // (MariaDB >= 10.2.4) rejects the row when it is omitted
+            // mohclass es NOT NULL sin valor por defecto: el modo SQL estricto
+            // (MariaDB >= 10.2.4) rechaza la fila cuando se omite
             $sql = 'INSERT INTO incoming (cidnum, extension, description, destination, '.
                         'privacyman, alertinfo, ringing, mohclass, grppre, delay_answer, '.
                         'pricid, pmmaxretries, pmminlength) '.
@@ -990,8 +990,8 @@ class paloSantoExtensionsBatch
         return (file_put_contents(VOICEMAIL_CONFIG, $lineas) !== FALSE);
     }
 
-    /* voicemail.conf lines without the "<ext> => ..." mailbox lines of the
-     * extensions that are keys of $extensions */
+    /* Líneas de voicemail.conf sin las líneas de buzón "<ext> => ..." de las
+     * extensiones que son claves de $extensions */
     private function _removeMailboxLines($lineas, $extensions)
     {
         $l2 = array();
@@ -1055,8 +1055,8 @@ class paloSantoExtensionsBatch
         }
         $this->_DB->commit();
 
-        /* The mailboxes of the deleted extensions go too (issabelPBX deletes the
-         * voicemail.conf entry when an extension is deleted from its GUI) */
+        /* Los buzones de las extensiones eliminadas también se quitan (issabelPBX elimina la
+         * entrada de voicemail.conf cuando se elimina una extensión desde su GUI) */
         $exitoVM = TRUE;
         if (count($extlist) > 0) {
             $lineas = file(VOICEMAIL_CONFIG);
@@ -1074,12 +1074,12 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Apply the new configuration the way issabelPBX "Apply Config" does (do_reload()):
-     * regenerate /etc/asterisk with retrieve_conf, reload Asterisk through AMI and clear
-     * the need_reload flag. The web server already runs as the asterisk user, so
-     * retrieve_conf runs directly. When retrieve_conf fails, need_reload is set (as
-     * issabelPBX needreload() does) so the GUI keeps offering "Apply Config".
-     * PRE_RELOAD/POST_RELOAD hooks and the retired bounce_op.sh are not run from here.
+     * Aplica la nueva configuración como lo hace "Apply Config" de issabelPBX (do_reload()):
+     * regenera /etc/asterisk con retrieve_conf, recarga Asterisk mediante AMI y limpia
+     * la bandera need_reload. El servidor web ya se ejecuta como el usuario asterisk, por lo que
+     * retrieve_conf se ejecuta directamente. Cuando retrieve_conf falla, se activa need_reload (como lo hace
+     * needreload() de issabelPBX) para que la GUI siga ofreciendo "Apply Config".
+     * Los hooks PRE_RELOAD/POST_RELOAD y el retirado bounce_op.sh no se ejecutan desde aquí.
      */
     private function _recargarAsterisk($astman)
     {
@@ -1097,7 +1097,7 @@ class paloSantoExtensionsBatch
             return FALSE;
         }
 
-        //reload asterisk (Reload also reloads MOH)
+        //recargar asterisk (Reload también recarga MOH)
         $r = $astman->Reload();
         if (!is_array($r) || !isset($r['Response']) || $r['Response'] != 'Success') {
             $this->_DB->genQuery("UPDATE admin SET value = 'true' WHERE variable = 'need_reload'");

@@ -37,7 +37,7 @@ function _moduleContent(&$smarty, $module_name)
 
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $base_dir = dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
@@ -112,7 +112,7 @@ function build_extensionsBatch($smarty)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrAMP  = $pConfig->leer_configuracion(false);
 
-    // paloDB::parseDSN() rawurldecode()s user and password
+    // paloDB::parseDSN() decodifica con rawurldecode() usuario y contraseña
     $dsnAsterisk = $arrAMP['AMPDBENGINE']['valor']."://".
                    rawurlencode($arrAMP['AMPDBUSER']['valor']). ":".
                    rawurlencode($arrAMP['AMPDBPASS']['valor']). "@".

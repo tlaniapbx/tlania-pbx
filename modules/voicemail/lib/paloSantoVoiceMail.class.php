@@ -250,7 +250,7 @@ class paloSantoVoiceMail
             foreach ($vmparam['user_options'] as $k => $v) $o[] = "$k=$v";
         }
         $param[] = implode('|', $o);
-        // A line break in any value would inject extra lines into voicemail.conf
+        // Un salto de línea en cualquier valor inyectaría líneas adicionales en voicemail.conf
         return "$vmext => ".str_replace(array("\r", "\n"), '', implode(',', $param))."\n";
     }
 }

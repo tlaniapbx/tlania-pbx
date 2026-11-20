@@ -2,10 +2,10 @@
 /*
  * Conference module (MeetMe -> ConfBridge) regression test.
  *
- * Run: php tests/conference_test.php
- * Prints PASS/FAIL per check and exits 1 when any check fails.
- * A fake AMI object captures the actions the module sends, and a fake paloDB
- * answers the booking queries, so no Asterisk or MariaDB is needed.
+ * Ejecutar: php tests/conference_test.php
+ * Imprime PASS/FAIL por cada comprobación y termina con 1 cuando alguna falla.
+ * Un objeto AMI falso captura las acciones que envía el módulo, y un paloDB falso
+ * responde las consultas de reservas, por lo que no hacen falta Asterisk ni MariaDB.
  */
 
 error_reporting(E_ALL);
@@ -79,7 +79,7 @@ class FakeAMI
     }
 }
 
-/* Fake paloDB: answers getFirstRowQuery() from an in-memory booking table. */
+/* paloDB falso: responde getFirstRowQuery() desde una tabla de reservas en memoria. */
 class FakeDB
 {
     public $errMsg = '';
@@ -183,7 +183,7 @@ check('KickAllCallers sends ConfbridgeKick Channel=all',
     json_encode($ami->lastAction()));
 check('KickAllCallers rejects a non-numeric room', $conf->KickAllCallers($dc, 'x') === FALSE);
 
-/* ---- invite: Originate to ConfBridge ---- */
+/* ---- invite: Originate hacia ConfBridge ---- */
 $ami->actions = array();
 $r = $conf->InviteCaller($dc, '4242', '1001', 'Conference<4242>');
 $orig = $ami->actionsNamed('Originate');
@@ -198,7 +198,7 @@ check('InviteCaller reports success', $r !== FALSE);
 check('InviteCaller does not query CoreSettings', count($ami->actionsNamed('CoreSettings')) == 0);
 check('InviteCaller rejects a non-numeric device', $conf->InviteCaller($dc, '4242', '10;01', 'x') === FALSE);
 
-/* ---- booking validation (dial-in) ---- */
+/* ---- validación de la reserva (entrada telefónica) ---- */
 $db->rows = array(
     array('bookId' => 1, 'roomNo' => '4242', 'roomPass' => '1111', 'silPass' => '9999',
         'startTime' => '2026-11-15 10:00:00', 'endTime' => '2026-11-15 11:00:00',
@@ -250,14 +250,14 @@ $cfg = array('AMPDBENGINE' => array('valor' => 'mysql'), 'AMPDBUSER' => array('v
 $dsn = paloSantoConference::buildDSN($cfg, 'meetme');
 check('buildDSN rawurlencodes the password', $dsn === 'mysql://asteriskuser:' . rawurlencode('p@ss:w/rd#1%') . '@localhost/meetme', $dsn);
 
-/* ---- no MeetMe / res_monitor leftovers ---- */
+/* ---- sin restos de MeetMe / res_monitor ---- */
 $scan = array(
     "$repo/modules/conference/index.php",
     "$repo/modules/conference/libs/paloSantoConference.php",
     "$repo/setup/extensions_override_issabel.conf",
     "$repo/setup/asterisk/agi-bin/intervenir.agi",
 );
-// Application/CLI usage only: the "meetme" booking database name may remain.
+// Solo uso en la aplicación/CLI: el nombre de base de datos de reservas "meetme" puede permanecer.
 $pattern = '/MeetMe\s*\(|[\'"]MeetMe[\'"]|[Mm]eet[Mm]e\s+(list|mute|unmute|kick)|MEETME_|TOUCH_MONITOR_/';
 foreach ($scan as $f) {
     $txt = file_get_contents($f);

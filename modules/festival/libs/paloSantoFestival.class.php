@@ -25,19 +25,19 @@
 
 class paloSantoFestival{
     /**
-     * Description error message
+     * Mensaje de descripción del error
      *
      * @var string
      */
     var $errMsg;
 
     /**
-     * Constructor. It sets the attribute errMsg to an empty string
+     * Constructor. Establece el atributo errMsg como una cadena vacía
      *
      */
     /**
-     * Locations where the festival binary is looked up. Festival is not
-     * packaged for EL10 nor EPEL 10, so it may be missing entirely.
+     * Ubicaciones donde se busca el binario de festival. Festival no está
+     * empaquetado para EL10 ni para EPEL 10, por lo que puede faltar por completo.
      *
      * @var array
      */
@@ -52,9 +52,9 @@ class paloSantoFestival{
     }
 
     /**
-     * Function that verifies if the festival binary is installed
+     * Función que verifica si el binario de festival está instalado
      *
-     * @return  boolean   true if an executable festival binary exists
+     * @return  boolean   true si existe un binario de festival ejecutable
      */
     function isFestivalInstalled()
     {
@@ -65,10 +65,10 @@ class paloSantoFestival{
     }
 
     /**
-     * Function that activates the festival service
+     * Función que activa el servicio festival
      *
-     * @return  int   0 if festival was activated, 1 if festival.scm was modified
-     *                before activation, -1 on error.
+     * @return  int   0 si festival se activó, 1 si festival.scm se modificó
+     *                antes de la activación, -1 si hubo error.
      */
     function activateFestival()
     {
@@ -87,9 +87,9 @@ class paloSantoFestival{
     }
 
     /**
-     * Function that deactives the festival service
+     * Función que desactiva el servicio festival
      *
-     * @return  boolean   true if the festival service is correctly deactivated, false if not
+     * @return  boolean   true si el servicio festival se desactivó correctamente, false si no
      */
     function deactivateFestival()
     {
@@ -103,16 +103,16 @@ class paloSantoFestival{
     }
 
     /**
-     * Function that verifies if the festival service is running
+     * Función que verifica si el servicio festival se está ejecutando
      *
-     * @return  boolean   true if the festival service is running, false if not
+     * @return  boolean   true si el servicio festival se está ejecutando, false si no
      */
     function isFestivalActivated()
     {
         if (!$this->isFestivalInstalled()) return FALSE;
 
-        // Look for a running festival process in /proc instead of spawning
-        // pidof (its path differs between EL releases).
+        // Buscar un proceso festival en ejecución en /proc en lugar de lanzar
+        // pidof (su ruta difiere entre versiones de EL).
         $procs = @scandir('/proc');
         if (!is_array($procs)) return FALSE;
         foreach ($procs as $pid) {
@@ -124,9 +124,9 @@ class paloSantoFestival{
     }
 
     /**
-     * Function that returns the error attribute variable of this class
+     * Función que devuelve la variable del atributo de error de esta clase
      *
-     * @return  string   string with the error message
+     * @return  string   cadena con el mensaje de error
      */
     function getError()
     {

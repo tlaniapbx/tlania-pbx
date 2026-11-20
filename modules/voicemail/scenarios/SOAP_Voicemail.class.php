@@ -27,7 +27,7 @@ require_once("$root/modules/voicemail/lib/core.class.php");
 class SOAP_Voicemail extends core_Voicemail
 {
     /**
-     * SOAP Server Object
+     * Objeto del servidor SOAP
      *
      * @var object
      */
@@ -36,7 +36,7 @@ class SOAP_Voicemail extends core_Voicemail
     /**
      * Constructor
      *
-     * @param  object   $objSOAPServer     SOAP Server Object
+     * @param  object   $objSOAPServer     Objeto del servidor SOAP
      */
     public function __construct($objSOAPServer)
     {
@@ -45,9 +45,9 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Static function that calls to the function getFP of its parent
+     * Función estática que llama a la función getFP de su clase padre
      *
-     * @return  array     Array with the definition of the function points.
+     * @return  array     Arreglo con la definición de los puntos de función.
      */
     public static function getFP()
     {
@@ -55,13 +55,13 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Function that implements the SOAP call to list the voicemails associated to the extension of the authenticated user.
-     * If an error exists a SOAP fault is thrown
+     * Función que implementa la llamada SOAP para listar los voicemails asociados a la extensión del usuario autenticado.
+     * Si ocurre un error se lanza un SOAP fault
      * 
      * @param mixed request:
-     *                  startdate: (date) lowest date which could be created the voicemail
-     *                  enddate:   (date) highest date which could be created the voicemail
-     * @return  mixed   Array with the information of the voicemails.
+     *                  startdate: (date) fecha más baja en que pudo crearse el voicemail
+     *                  enddate:   (date) fecha más alta en que pudo crearse el voicemail
+     * @return  mixed   Arreglo con la información de los voicemails.
      */
     public function listVoicemail($request)
     {
@@ -74,12 +74,12 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Function that implements the SOAP call to delete a voicemail associated to the extension of the authenticated user.
-     * If an error exists a SOAP fault is thrown
+     * Función que implementa la llamada SOAP para eliminar un voicemail asociado a la extensión del usuario autenticado.
+     * Si ocurre un error se lanza un SOAP fault
      * 
      * @param mixed request:
-     *                  file:  (string) name of the voicemail file to be deleted
-     * @return  mixed   Array with boolean data, true if was successful or false if an error exists
+     *                  file:  (string) nombre del archivo de voicemail a eliminar
+     * @return  mixed   Arreglo con datos booleanos, true si tuvo éxito o false si ocurre un error
      */
     public function delVoicemail($request)
     {
@@ -92,20 +92,20 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Function that implements the SOAP call to set the voicemail configuration associated to the extension of the authenticated user.
-     * If an error exists a SOAP fault is thrown
+     * Función que implementa la llamada SOAP para establecer la configuración del voicemail asociada a la extensión del usuario autenticado.
+     * Si ocurre un error se lanza un SOAP fault
      * 
      * @param mixed request:
-     *                  enable:              (boolean) TRUE if the configuration will be enabled or FALSE if it will be disabled
-     *                  email:               (string) email for the voicemail
-     *                  pagerEmail:          (string,Optional) pager email for the voicemail 
-     *                  password:            (string) password for the voicemail
-     *                  confirmPassword:     (string) must be equal to password
-     *                  emailAttachment:     (boolean) TRUE if the email Attachment is 'on' or FALSE if it is 'off'
-     *                  playCID:             (boolean) TRUE if the play CID is 'on' or FALSE if it is 'off'
-     *                  playEnvelope:        (boolean) TRUE if the play Envelope is 'on' or FALSE if it is 'off'
-     *                  deleteVmail:         (boolean) TRUE if the delete Vmail is 'on' or FALSE if it is 'off'
-     * @return  mixed   Array with boolean data, true if was successful or false if an error exists
+     *                  enable:              (boolean) TRUE si la configuración se habilitará o FALSE si se deshabilitará
+     *                  email:               (string) correo electrónico del voicemail
+     *                  pagerEmail:          (string,Optional) correo electrónico de buscapersonas del voicemail 
+     *                  password:            (string) contraseña del voicemail
+     *                  confirmPassword:     (string) debe ser igual a password
+     *                  emailAttachment:     (boolean) TRUE si el adjunto por correo está 'on' o FALSE si está 'off'
+     *                  playCID:             (boolean) TRUE si la reproducción del CID está 'on' o FALSE si está 'off'
+     *                  playEnvelope:        (boolean) TRUE si la reproducción del sobre está 'on' o FALSE si está 'off'
+     *                  deleteVmail:         (boolean) TRUE si la eliminación del Vmail está 'on' o FALSE si está 'off'
+     * @return  mixed   Arreglo con datos booleanos, true si tuvo éxito o false si ocurre un error
      */
     public function setConfiguration($request)
     {
@@ -118,12 +118,12 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Function that implements the SOAP call to download a Voicemail associated to the extension of the authenticated user.
-     * If an error exists a SOAP fault is thrown
+     * Función que implementa la llamada SOAP para descargar un Voicemail asociado a la extensión del usuario autenticado.
+     * Si ocurre un error se lanza un SOAP fault
      * 
      * @param mixed request:
-     *                  file:   (string)  name of the voicemail file to be downloaded
-     * @return  mixed   Array with boolean data, true if was successful or false if an error exists
+     *                  file:   (string)  nombre del archivo de voicemail a descargar
+     * @return  mixed   Arreglo con datos booleanos, true si tuvo éxito o false si ocurre un error
      */
     public function downloadVoicemail($request)
     {
@@ -136,11 +136,11 @@ class SOAP_Voicemail extends core_Voicemail
     }
 
     /**
-     * Function that implements the SOAP call to listen a Voicemail associated to the extension of the authenticated user.
-     * If an error exists a SOAP fault is thrown
+     * Función que implementa la llamada SOAP para escuchar un Voicemail asociado a la extensión del usuario autenticado.
+     * Si ocurre un error se lanza un SOAP fault
      * 
      * @param mixed request:
-     *                  file:   (string)  name of the voicemail file to be listened
+     *                  file:   (string)  nombre del archivo de voicemail a escuchar
      * @return  TODO:FALTA LA IMPLEMENTACIÓN DE LA FUNCIÓN LISTENVOICEMAIL DEL PADRE
      */
     public function listenVoicemail($request)

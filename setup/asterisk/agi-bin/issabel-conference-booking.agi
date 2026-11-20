@@ -1,14 +1,14 @@
 #!/usr/bin/php -q
 <?php
 /*
- * issabel-conference-booking.agi - dial-in to a scheduled conference.
+ * issabel-conference-booking.agi - entrada telefónica a una conferencia programada.
  *
- * Called from [issabel-conference-booking] (extensions_override_issabel.conf).
- * Replaces MeetMe's realtime "schedule" (removed with MeetMe in Asterisk 21):
- * asks for the room number and PIN, checks them and the booking time window
- * against the Conference module's booking table (MariaDB "meetme" database)
- * and, on success, sets ISSABEL_CONF_BRIDGE and the CONFBRIDGE()/TIMEOUT()
- * settings of the booking. The dialplan then runs ConfBridge(${ISSABEL_CONF_BRIDGE}).
+ * Llamado desde [issabel-conference-booking] (extensions_override_issabel.conf).
+ * Reemplaza el "schedule" en tiempo real de MeetMe (eliminado junto con MeetMe en Asterisk 21):
+ * pide el número de sala y el PIN, los comprueba junto con la ventana horaria de la reserva
+ * contra la tabla de reservas del módulo Conference (base de datos MariaDB "meetme")
+ * y, si todo es correcto, establece ISSABEL_CONF_BRIDGE y los ajustes CONFBRIDGE()/TIMEOUT()
+ * de la reserva. Luego el dialplan ejecuta ConfBridge(${ISSABEL_CONF_BRIDGE}).
  */
 
 require_once "phpagi.php";
@@ -16,8 +16,8 @@ require_once "/var/www/html/libs/paloSantoDB.class.php";
 require_once "/var/www/html/libs/paloSantoConfig.class.php";
 require_once "/var/www/html/modules/conference/libs/paloSantoConference.php";
 require_once "/var/www/html/libs/misc.lib.php";
-// the GUI stores booking times in the server's local zone (the framework
-// sets it from /etc/localtime); php-cli would otherwise compare in UTC
+// la GUI guarda las horas de las reservas en la zona local del servidor (el framework
+// la establece desde /etc/localtime); php-cli compararía de otro modo en UTC
 load_default_timezone();
 
 if (!function_exists('_tr')) {

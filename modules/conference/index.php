@@ -45,7 +45,7 @@ function _moduleContent(&$smarty, $module_name)
     $arrConf = array_merge($arrConf,$arrConfModule);
 
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $base_dir=dirname($_SERVER['SCRIPT_FILENAME']);
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
@@ -53,7 +53,7 @@ function _moduleContent(&$smarty, $module_name)
     $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
     $arrConfig = $pConfig->leer_configuracion(false);
 
-    // Booking table of the scheduled conferences (database name kept as "meetme")
+    // Tabla de reservas de las conferencias programadas (el nombre de la base de datos se mantiene como "meetme")
     $dsnMeetme = paloSantoConference::buildDSN($arrConfig, 'meetme');
 
     $dsn_agi_manager['password'] = isset($arrConfig['AMPMGRPASS']['valor']) ? $arrConfig['AMPMGRPASS']['valor'] : '';
@@ -356,7 +356,7 @@ function createFieldForm()
                                                      "REQUIRED"               => "yes",
                                                      "INPUT_TYPE"             => "TEXT",
                                                      "INPUT_EXTRA_PARAM"      => "",
-                                                     "VALIDATION_TYPE"        => "numeric", // dialed by the booking AGI
+                                                     "VALIDATION_TYPE"        => "numeric", // marcado por el AGI de reservas
                                                      "VALIDATION_EXTRA_PARAM" => ""),
                             "moderator_pin"     => array("LABEL"              => _tr('Moderator PIN'),
                                                      "REQUIRED"               => "no",
@@ -560,8 +560,8 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
 
     if(is_array($arrCallers) && count($arrCallers)>0){
         foreach($arrCallers as $key => $caller){
-            // ConfBridge identifies participants by channel name; hex keeps it
-            // a valid form field / JS identifier (see callerKey()).
+            // ConfBridge identifica a los participantes por el nombre del canal; el hexadecimal lo mantiene
+            // como un campo de formulario / identificador JS válido (véase callerKey()).
             $callerKey = bin2hex($caller['channel']);
             $arrTmp[0] = $key + 1;
             $arrTmp[1] = htmlspecialchars(isset($arrDevices[$caller['callerId']])?$arrDevices[$caller['callerId']]:$caller['callerId'], ENT_QUOTES, 'UTF-8');
@@ -646,7 +646,7 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     return $contenidoModulo;
 }
 
-/* Channel name encoded by show_callers() in a "mute_"/"kick_" field name. */
+/* Nombre de canal codificado por show_callers() en un nombre de campo "mute_"/"kick_". */
 function callerKey($key, $prefix)
 {
     if (strncmp($key, $prefix, strlen($prefix)) != 0) return NULL;
@@ -821,7 +821,7 @@ function embedded_viewFormCreateConference($smarty, $module_name, $local_templat
 
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_plugin/".$templates_dir.'/'.$arrConf['theme'];
 
@@ -872,7 +872,7 @@ function embedded_webConf_mostrarListaInvitados($smarty, $module_name, $local_te
 
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_plugin/".$templates_dir.'/'.$arrConf['theme'];
 
@@ -904,7 +904,7 @@ function embedded_webConf_mostrarChatLog($smarty, $module_name, $local_templates
 
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_plugin/".$templates_dir.'/'.$arrConf['theme'];
 
@@ -957,7 +957,7 @@ function ejecutarCreacionWebConf($smarty)
 
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_plugin/".$templates_dir.'/'.$arrConf['theme'];
 

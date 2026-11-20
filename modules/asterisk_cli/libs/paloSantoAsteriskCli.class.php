@@ -13,22 +13,22 @@
 */
 
 /**
- * Command policy for the Asterisk CLI web page.
+ * Política de comandos de la página web de la CLI de Asterisk.
  *
- * Only read-only commands are allowed. A command is accepted when, after
- * collapsing whitespace and lowercasing, it equals one of the prefixes
- * below or starts with the prefix followed by a space. Asterisk matches
- * CLI words in full, so "core show" cannot be abused to reach another
- * command. Everything else (originate, system, module load/unload/reload,
- * core stop/restart, channel request hangup, database put/del, ...) is
- * rejected.
+ * Solo se permiten comandos de solo lectura. Un comando se acepta cuando, tras
+ * colapsar los espacios en blanco y pasar a minúsculas, es igual a uno de los prefijos
+ * siguientes o empieza por el prefijo seguido de un espacio. Asterisk compara las
+ * palabras de la CLI completas, por lo que "core show" no puede usarse para llegar a otro
+ * comando. Todo lo demás (originate, system, module load/unload/reload,
+ * core stop/restart, channel request hangup, database put/del, ...) se
+ * rechaza.
  */
 class paloSantoAsteriskCli
 {
     const MAX_LENGTH = 256;
 
     /**
-     * Allowed read-only command prefixes.
+     * Prefijos de comandos de solo lectura permitidos.
      *
      * @var array
      */
@@ -44,8 +44,8 @@ class paloSantoAsteriskCli
         'confbridge list',
         'confbridge show',      // profile/menu definitions
         'module show',
-        // 'database show' removed: it dumps the whole AstDB
-        // 'database showkey' removed: it prints AMPUSER/<ext>/password values
+        // 'database show' eliminado: vuelca toda la AstDB
+        // 'database showkey' eliminado: imprime los valores AMPUSER/<ext>/password
         'manager show',
         'voicemail show',
         'agent show',
@@ -62,7 +62,7 @@ class paloSantoAsteriskCli
     );
 
     /**
-     * @return  array   The list of allowed command prefixes
+     * @return  array   La lista de prefijos de comandos permitidos
      */
     static function allowedPrefixes()
     {
@@ -70,7 +70,7 @@ class paloSantoAsteriskCli
     }
 
     /**
-     * Normalize a command: trim and collapse runs of whitespace.
+     * Normaliza un comando: recorta y colapsa secuencias de espacios en blanco.
      *
      * @param   string  $command
      * @return  string
@@ -81,7 +81,7 @@ class paloSantoAsteriskCli
     }
 
     /**
-     * Whether $command is an allowed read-only CLI command.
+     * Indica si $command es un comando de CLI de solo lectura permitido.
      *
      * @param   mixed   $command
      * @return  bool
@@ -89,11 +89,11 @@ class paloSantoAsteriskCli
     static function isAllowed($command)
     {
         if (!is_string($command)) return FALSE;
-        // Printable ASCII only: no control characters or line breaks
+        // Solo ASCII imprimible: sin caracteres de control ni saltos de línea
         if (!preg_match('/^[\x20-\x7E]+$/', $command)) return FALSE;
         $cmd = strtolower(self::normalize($command));
         if ($cmd === '' || strlen($cmd) > self::MAX_LENGTH) return FALSE;
-        // allowed prefixes that would print stored secrets
+        // prefijos permitidos que imprimirían secretos almacenados
         foreach (array('pjsip show auth', 'pjsip list auth') as $secret) {
             if ($cmd === $secret || strpos($cmd, $secret) === 0) return FALSE;
         }

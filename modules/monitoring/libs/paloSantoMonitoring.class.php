@@ -43,8 +43,8 @@ class paloSantoMonitoring
         $primaryBasedir = rtrim(DEFAULT_ASTERISK_RECORDING_BASEDIR, '/').'/';
         $this->_recordingBasedirs = array($primaryBasedir);
 
-        // records_dir is optional and is used only when it identifies a
-        // different absolute directory from Asterisk's standard location.
+        // records_dir es opcional y se usa solo cuando identifica un
+        // directorio absoluto distinto de la ubicación estándar de Asterisk.
         if (is_string($recordsDir)) {
             $configuredBasedir = rtrim(trim($recordsDir), '/');
             if ($configuredBasedir !== '' && $configuredBasedir[0] === '/') {
@@ -270,16 +270,16 @@ private function _rutaAbsolutaGrabacion($file)
 {
     $filesToTry = array($file);
 
-        // Some CDRs preserve the leading "+" in a telephone number while the
-        // recording written to disk omits it. Retry with plus signs removed from
-        // the filename only, without altering any directory component.
+        // Algunos CDR conservan el "+" inicial de un número de teléfono mientras que la
+        // grabación escrita en disco lo omite. Reintentar sin los signos más solo en
+        // el nombre de archivo, sin alterar ningún componente del directorio.
         $lastSlash = strrpos($file, '/');
         $filenameOffset = ($lastSlash === FALSE) ? 0 : $lastSlash + 1;
         $fileWithoutPlus = substr($file, 0, $filenameOffset).
             str_replace('+', '', substr($file, $filenameOffset));
         if ($fileWithoutPlus !== $file) $filesToTry[] = $fileWithoutPlus;
 
-    // Prefer Asterisk's standard directory, then the configured records_dir.
+    // Preferir el directorio estándar de Asterisk y luego el records_dir configurado.
     foreach ($this->_recordingBasedirs as $recordingBasedir) {
             foreach ($filesToTry as $fileToTry) {
                 $ruta = $this->_buscarRutaGrabacion($fileToTry, $recordingBasedir);
@@ -304,7 +304,7 @@ private function _rutaAbsolutaGrabacion($file)
          * si luego de canonicalizar inicia en el basedir indicado */
         $file = (string)$file;
         if ($file === '') return NULL;
-        // A relative path may never climb out of the base directory
+        // Una ruta relativa nunca puede salir del directorio base
         if (in_array('..', explode('/', $file), TRUE)) return NULL;
         $archivoBuscar = $file;
         if ($file[0] == '/') {

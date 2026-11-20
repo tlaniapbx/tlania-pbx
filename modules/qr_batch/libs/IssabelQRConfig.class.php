@@ -31,8 +31,8 @@ class IssabelQRConfig {
     var $errMsg = '';
 
     /**
-     * paloDB DSN from the amportal.conf settings read by paloConfig. paloDB::parseDSN()
-     * rawurldecode()s user and password, so both are rawurlencode()d here.
+     * DSN de paloDB a partir de los ajustes de amportal.conf leídos por paloConfig. paloDB::parseDSN()
+     * decodifica con rawurldecode() usuario y contraseña, por lo que aquí ambos se codifican con rawurlencode().
      */
     static function buildDSN($arrConfig, $dbname)
     {
@@ -182,8 +182,8 @@ class IssabelQRConfig {
     }
 
     public function generateQr($extension,$name,$secret,$server_ip,$template) {
-        // Literal replacement (a secret with $1 or \\ is not a backreference). In XML
-        // templates the values are escaped so & < > ' " keep the document well formed.
+        // Reemplazo literal (un secreto con $1 o \\ no es una retrorreferencia). En las plantillas
+        // XML los valores se escapan para que & < > ' " mantengan el documento bien formado.
         $xml = trim(preg_replace('/\s+/', ' ', (string)$template));
         $values = array((string)$server_ip, (string)$extension, (string)$secret, (string)$name);
         if (substr($xml, 0, 1) == '<') {

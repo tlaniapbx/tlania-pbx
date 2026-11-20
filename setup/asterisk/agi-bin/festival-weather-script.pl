@@ -1,10 +1,10 @@
 #!/usr/bin/perl  
  
-#make a tts dir inside your sounds dir (as specified below)  
-#adjust the t2wp variable to point to your festival bin directory  
+#crear un directorio tts dentro del directorio de sonidos (como se indica abajo)  
+#ajustar la variable t2wp para que apunte al directorio del binario de festival  
  
-# Missing Perl modules (not guaranteed on EL10) must not break the call:
-# drain the AGI environment, log, and return to the dialplan.
+# Los módulos de Perl que falten (no garantizados en EL10) no deben interrumpir la llamada:
+# vaciar el entorno AGI, registrar en el log y volver al dialplan.
 BEGIN {
     my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI);
     if (@missing) {
@@ -29,8 +29,8 @@ my $sounddir = "/var/lib/asterisk/sounds/tts";
 my $wavefile = "$sounddir/"."tts-$hash.wav";  
 my $t2wp= "/usr/bin/";  
  
-# The TTS engine (flite) may not be installed (festival/flite are not
-# packaged for EL10): log and continue the call without audio.
+# El motor TTS (flite) puede no estar instalado (festival/flite no están
+# empaquetados para EL10): registrar en el log y continuar la llamada sin audio.
 unless (-x $t2wp."flite" && -d $sounddir) {
         $AGI->verbose("$0: ".$t2wp."flite or $sounddir not available, skipping TTS", 1);
         exit 0;

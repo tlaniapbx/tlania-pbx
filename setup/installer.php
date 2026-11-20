@@ -22,12 +22,12 @@
 */
 
 /*
- * issabel-pbx module installer. The RPM %post runs it as the asterisk user
- * (setsid -w runuser -u asterisk -- /usr/bin/php installer.php), never as
- * root: every file it touches (/var/www/db/*.db, /etc/asterisk/*) belongs to
- * asterisk. It runs no shell commands; SQLite is accessed through PDO.
+ * Instalador del módulo issabel-pbx. El %post del RPM lo ejecuta como el usuario asterisk
+ * (setsid -w runuser -u asterisk -- /usr/bin/php installer.php), nunca como
+ * root: todos los archivos que toca (/var/www/db/*.db, /etc/asterisk/*) pertenecen a
+ * asterisk. No ejecuta comandos de shell; SQLite se accede mediante PDO.
  *
- * Exit status: 0 when every step succeeded, 1 otherwise (each step still runs).
+ * Estado de salida: 0 cuando todos los pasos tuvieron éxito, 1 en caso contrario (cada paso se ejecuta igualmente).
  */
 
 if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
@@ -79,7 +79,7 @@ function tableExists(PDO $db, $table)
     return (bool)$st->fetchColumn();
 }
 
-// $table is always a literal from this file (PRAGMA does not take parameters).
+// $table es siempre un literal de este archivo (PRAGMA no admite parámetros).
 function columnExists(PDO $db, $table, $column)
 {
     foreach ($db->query("PRAGMA table_info($table)") as $row) {
@@ -89,14 +89,14 @@ function columnExists(PDO $db, $table, $column)
 }
 
 /**
- * Make sure /var/www/db/trunk.db has the current schema (provider,
- * attribute, provider_account, trunk_bill), keeping the trunk_bill rows.
+ * Asegura que /var/www/db/trunk.db tenga el esquema actual (provider,
+ * attribute, provider_account, trunk_bill), conservando las filas de trunk_bill.
  *
- * issabel-dbprocess creates trunk.db with trunk_bill only, so a fresh install
+ * issabel-dbprocess crea trunk.db solo con trunk_bill, por lo que una instalación nueva
  * replaces it with the full schema. A database from Elastix 1.x/2.0 (provider
- * trunks without provider_account) is kept as trunk-old.db: those trunks were
- * chan_sip/IAX peers and are not migrated, since chan_sip does not exist in
- * Asterisk 21+; they must be recreated as PJSIP trunks in issabelPBX.
+ * troncales sin provider_account) se conserva como trunk-old.db: esas troncales eran
+ * peers chan_sip/IAX y no se migran, ya que chan_sip no existe en
+ * Asterisk 21+; deben recrearse como troncales PJSIP en issabelPBX.
  */
 function setupTrunkDB($DataBaseRoot)
 {
@@ -127,7 +127,7 @@ function setupTrunkDB($DataBaseRoot)
         $db = NULL;
     }
 
-    // Build the new database next to the old one, then rename it into place.
+    // Construir la nueva base de datos junto a la antigua y luego renombrarla en su lugar.
     if (file_exists($newDB) || is_link($newDB)) unlink($newDB);
     $db = openSqlite($newDB);
     $db->exec(trunkSchema());
@@ -164,8 +164,8 @@ function updateTrunkDB(PDO $db)
 }
 
 /**
- * Grant the Operator group access to the Operator Panel (control_panel)
- * when both exist and the permission is missing.
+ * Otorga al grupo Operator acceso al Panel de Operador (control_panel)
+ * cuando ambos existen y falta el permiso.
  */
 function grantOperatorControlPanel($aclDB)
 {
@@ -184,8 +184,8 @@ function grantOperatorControlPanel($aclDB)
 }
 
 /**
- * Install extensions_override_issabel.conf in /etc/asterisk and include it
- * from extensions_override_issabelpbx.conf (once).
+ * Instala extensions_override_issabel.conf en /etc/asterisk y lo incluye
+ * desde extensions_override_issabelpbx.conf (una sola vez).
  */
 function installExtensionsOverride($SetupDir, $AsteriskEtc)
 {
@@ -207,11 +207,11 @@ function installExtensionsOverride($SetupDir, $AsteriskEtc)
     }
 }
 
-// Write through an exclusively created temporary file and rename it into place.
+// Escribir mediante un archivo temporal creado de forma exclusiva y renombrarlo en su lugar.
 /**
- * Copy the SSO file into issabelPBX's web directory. The directory belongs
- * to issabelPBX (install_amp creates it as asterisk): when it is not there
- * yet, the file is skipped with a notice and installed by the next run.
+ * Copia el archivo SSO en el directorio web de issabelPBX. El directorio pertenece
+ * a issabelPBX (install_amp lo crea como asterisk): cuando todavía no existe,
+ * el archivo se omite con un aviso y se instala en la siguiente ejecución.
  */
 function installSSO($SetupDir, $adminDir)
 {

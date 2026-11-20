@@ -1,25 +1,25 @@
 <?php
 /*
- * Deterministic tests for the issabelPBX SSO wrapper and the PBX batch modules:
- *  - setup/var/www/html/admin/issabel_issabelpbx_auth.php: session cookie flags,
- *    audit-log sanitizer, unserialize without objects, bootstrap request inputs, DSN.
- *  - modules/extensions_batch: legacy 'sip' rows become PJSIP devices with the
- *    keyword set issabelPBX's GUI writes, PJSIP/ dial strings, fgetcsv escaping,
- *    reload through retrieve_conf + AMI (no PRE/POST_RELOAD, no bounce_op.sh), DSN.
+ * Pruebas deterministas del wrapper SSO de issabelPBX y de los módulos por lote de PBX:
+ *  - setup/var/www/html/admin/issabel_issabelpbx_auth.php: banderas de la cookie de sesión,
+ *    sanitizador del audit-log, unserialize sin objetos, entradas de la petición de bootstrap, DSN.
+ *  - modules/extensions_batch: las filas 'sip' heredadas pasan a ser dispositivos PJSIP con el
+ *    conjunto de palabras clave que escribe la GUI de issabelPBX, cadenas de marcado PJSIP/, escape de fgetcsv,
+ *    recarga mediante retrieve_conf + AMI (sin PRE/POST_RELOAD, sin bounce_op.sh), DSN.
  *  - modules/qr_batch/libs/IssabelQRConfig.class.php: DSN.
  *
- * Functions and classes are extracted with token_get_all() and evaluated with stubs,
- * so no Issabel/issabelPBX installation, database or Asterisk is needed.
+ * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
+ * por lo que no hace falta una instalación de Issabel/issabelPBX, ni base de datos ni Asterisk.
  *
  * Usage: php -d error_reporting=-1 tests/sso_batch_test.php
- *        PBX_ROOT=<other checkout> php tests/sso_batch_test.php   (test another tree)
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ *        PBX_ROOT=<otro checkout> php tests/sso_batch_test.php   (probar otro árbol)
+ * Imprime una línea PASS/FAIL por aserción; termina con 1 cuando alguna aserción falla.
  */
 
 error_reporting(E_ALL);
 $php_messages = array();
 set_error_handler(function ($errno, $errstr, $errfile, $errline) {
-    // Like issabelpbx_error_handler(): @-silenced messages are skipped
+    // Como issabelpbx_error_handler(): los mensajes silenciados con @ se omiten
     if (!(error_reporting() & $errno)) return true;
     $GLOBALS['php_messages'][] = "$errstr at ".basename($errfile).":$errline";
     return true;
@@ -41,8 +41,8 @@ function check($name, $ok, $detail = '') {
     }
 }
 
-/* Source of the declaration "<keyword> NAME ... { ... }" (function or class) in $file,
- * from the keyword to its matching closing brace, or NULL when absent. */
+/* Código fuente de la declaración "<keyword> NAME ... { ... }" (función o clase) en $file,
+ * desde la palabra clave hasta su llave de cierre correspondiente, o NULL si no existe. */
 function extract_decl($file, $keyword, $name) {
     if (!is_file($file)) return NULL;
     $tokens = token_get_all(file_get_contents($file));
@@ -69,7 +69,7 @@ function extract_decl($file, $keyword, $name) {
     return NULL;
 }
 
-/* Define function $name from $file (a class method is defined as a plain function). */
+/* Define la función $name desde $file (un método de clase se define como una función simple). */
 function load_function($file, $name, $as = NULL) {
     if (function_exists($as ? $as : $name)) return true;
     $src = extract_decl($file, 'function', $name);
@@ -80,13 +80,13 @@ function load_function($file, $name, $as = NULL) {
 }
 
 // ---------------------------------------------------------------------------
-// DSN round trip (D6): user/password with @ : / % survive paloDB::parseDSN()
+// Ida y vuelta del DSN (D6): usuario/contraseña con @ : / % sobreviven a paloDB::parseDSN()
 // ---------------------------------------------------------------------------
 
 $palodb_file = getenv('PALODB_FILE') ? getenv('PALODB_FILE')
     : dirname(dirname(__DIR__)).'/framework/framework/html/libs/paloSantoDB.class.php';
 if (!load_function($palodb_file, 'parseDSN', 'palodb_parse_dsn')) {
-    // Replica of the user/password/host/database split of paloDB::parseDSN()
+    // Réplica de la división usuario/contraseña/host/base de datos de paloDB::parseDSN()
     function palodb_parse_dsn($dsn) {
         $parsed = array();
         list($parsed['phptype'], $dsn) = explode('://', $dsn, 2);
@@ -235,8 +235,8 @@ if (!is_null($cls)) {
     eval($cls);
 }
 
-/* Keyword set the issabelPBX GUI stores for a new pjsip device: core devtechs 'pjsip'
- * devinfo_* fields (issabelPBX core/functions.inc.php) + 'account' + 'callerid' added by
+/* Conjunto de palabras clave que la GUI de issabelPBX guarda para un nuevo dispositivo pjsip: campos devinfo_* de la tecnología 'pjsip' de core
+ * (issabelPBX core/functions.inc.php) + 'account' + 'callerid' añadidos por
  * core_devices_addsip($account, 'pjsip'). */
 $gui_pjsip_keys = array('secret', 'dtmfmode', 'context', 'trustrpid', 'sendrpid', 'qualifyfreq',
     'transport', 'rtcp_mux', 'callgroup', 'pickupgroup', 'disallow', 'allow', 'dial', 'accountcode',
@@ -318,7 +318,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         $b2->addExtension(array('name' => 'C', 'extension' => '1004', 'secret' => 'ab12cd34', 'tech' => 'zap')) === false
         && strpos($b2->errMsg, 'pjsip') !== false, (string)$b2->errMsg);
 
-    // CSV with a backslash at the end of a quoted secret: RFC 4180 parsing (escape '')
+    // CSV con una barra invertida al final de un secreto entre comillas: análisis RFC 4180 (escape '')
     $scratch = sys_get_temp_dir().'/pbx_sso_batch_test_'.getmypid();
     @mkdir($scratch, 0700);
     $csv = "$scratch/ext.csv";
@@ -329,7 +329,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('CSV secret keeps its backslash', isset($batch3['1010']['secret']) && $batch3['1010']['secret'] === 'ab12cd\\',
         var_export($batch3, true));
 
-    // Reload: retrieve_conf from AMPBIN, then AMI Reload, then need_reload=false
+    // Recarga: retrieve_conf desde AMPBIN, luego AMI Reload, luego need_reload=false
     file_put_contents("$scratch/retrieve_conf", "#!/bin/sh\nexit 0\n");
     chmod("$scratch/retrieve_conf", 0700);
     $db4 = new StubDB();
@@ -384,10 +384,10 @@ if ($failures > 0) {
     exit(1);
 }
 echo "ALL PASSED\n";
-// Direct issabelPBX access disabled (Security -> Advanced settings) and no
-// Issabel session: config.php used to re-read display from the request, so the
-// standalone issabelPBX login still worked (verified on a real server). The
-// SSO file now redirects to the Issabel login and stops.
+// Acceso directo a issabelPBX deshabilitado (Security -> Advanced settings) y sin
+// sesión de Issabel: config.php solía volver a leer display de la petición, por lo que el
+// login independiente de issabelPBX seguía funcionando (verificado en un servidor real). El
+// archivo SSO ahora redirige al login de Issabel y se detiene.
 $sso = file_get_contents($sso_file);
 check('SSO: without session and without direct access, redirect to the Issabel login and exit',
     preg_match("/allow_direct_access !== '1'\)\s*\{[^}]*header\('Location: \/index\.php'\);\s*exit;/s", $sso) === 1);

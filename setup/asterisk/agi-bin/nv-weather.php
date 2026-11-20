@@ -6,14 +6,14 @@
 
 //   Nerd Vittles Weather, (c) Copyright Ward Mundy, 2006. All rights reserved.
 
-//-------- DON'T CHANGE ANYTHING ABOVE THIS LINE ----------------
+//-------- NO CAMBIE NADA POR ENCIMA DE ESTA LÍNEA ----------------
 
  $debug = 0; 
  $newlogeachdebug = 1;
  $emaildebuglog = 0;
  $email = "yourname@yourdomain" ;
 
-//-------- DON'T CHANGE ANYTHING BELOW THIS LINE ----------------
+//-------- NO CAMBIE NADA POR DEBAJO DE ESTA LÍNEA ----------------
 
 $log = "/var/log/asterisk/nv-weather.txt" ;
 if ($debug and $newlogeachdebug) :
@@ -90,8 +90,8 @@ return $arr;
 } 
 }  
 
-// ------ Code execution begins here
-// parse agi headers into array  
+// ------ Aquí comienza la ejecución del código
+// analizar las cabeceras AGI en un arreglo  
 //while ($env=read()) {  
 // $s = split(": ",$env);  
 // $agi[str_replace("agi_","",$s0)] = trim($s1); 
@@ -108,7 +108,7 @@ if ($temp === FALSE) break;
 if ($debug)
 fputs( $stdlog, $temp );
 
-// Strip off any new-line characters
+// Quitar los caracteres de nueva línea
 $temp = str_replace( "\n", "", $temp );
 
 if ( $temp == "" )
@@ -125,8 +125,8 @@ if ($debug) :
 fputs($stdlog, "Airport Code: " . $airportcode . "\n" );
 endif ;
 
-// Failures must not write anything but AGI commands to stdout: log them and
-// return an empty TMPWAVE so the dialplan can continue the call.
+// Los fallos no deben escribir nada en stdout salvo comandos AGI: registrarlos en el log y
+// devolver un TMPWAVE vacío para que el dialplan pueda continuar la llamada.
 function nv_weather_fail($msg)
 {
     global $stdin, $stdout, $stdlog;
@@ -180,7 +180,7 @@ if ($emaildebuglog) :
 endif ;
 
 
-// clean up file handlers etc.  
+// limpiar los manejadores de archivo, etc.  
 fclose($stdin);  
 fclose($stdout);
 if ($stdlog) fclose($stdlog);  

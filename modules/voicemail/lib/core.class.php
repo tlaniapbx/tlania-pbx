@@ -32,21 +32,21 @@ require_once("$root/modules/voicemail/lib/paloSantoVoiceMail.class.php");
 class core_Voicemail
 {
     /**
-     * Description error message
+     * Mensaje de descripción del error
      *
      * @var array
      */
     private $errMsg;
 
     /**
-     * ACL User ID for authenticated user
+     * ID de usuario ACL del usuario autenticado
      *
      * @var integer
      */
     private $_id_user;
 
     /**
-     * Array that contains a paloDB Object, the key is the DSN of a specific database
+     * Arreglo que contiene un objeto paloDB; la clave es el DSN de una base de datos específica
      *
      * @var array
      */
@@ -60,7 +60,7 @@ class core_Voicemail
     private $_pACL;
 
     /**
-     * DSN for connection to asterisk database
+     * DSN para la conexión a la base de datos asterisk
      *
      * @var string
      */
@@ -69,8 +69,8 @@ class core_Voicemail
     /**
      * Constructor
      *
-     * @param   array|null  $ampConf    Parsed amportal.conf (paloConfig format),
-     *                                  read from /etc/amportal.conf when NULL
+     * @param   array|null  $ampConf    amportal.conf ya analizado (formato paloConfig),
+     *                                  leído de /etc/amportal.conf cuando es NULL
      */
     public function __construct(?array $ampConf = NULL)
     {
@@ -86,11 +86,11 @@ class core_Voicemail
     }
 
     /**
-     * Build the DSN for the asterisk database from amportal.conf values.
-     * User and password are rawurlencode()d because paloDB::parseDSN()
-     * rawurldecode()s them, so passwords with special characters survive.
+     * Construye el DSN de la base de datos asterisk a partir de los valores de amportal.conf.
+     * Usuario y contraseña se codifican con rawurlencode() porque paloDB::parseDSN()
+     * los decodifica con rawurldecode(), de modo que las contraseñas con caracteres especiales se conservan.
      *
-     * @param   array   $ampConf    Parsed amportal.conf (paloConfig format)
+     * @param   array   $ampConf    amportal.conf ya analizado (formato paloConfig)
      * @return  string  DSN
      */
     public static function buildAsteriskDSN(array $ampConf)
@@ -105,7 +105,7 @@ class core_Voicemail
     }
 
     /**
-     * DSN for the asterisk database
+     * DSN de la base de datos asterisk
      *
      * @return  string
      */
@@ -115,9 +115,9 @@ class core_Voicemail
     }
 
     /**
-     * Static function that creates an array with all the functional points with the parameters IN and OUT
+     * Función estática que crea un arreglo con todos los puntos funcionales con los parámetros IN y OUT
      *
-     * @return  array     Array with the definition of the function points.
+     * @return  array     Arreglo con la definición de los puntos de función.
      */
     public static function getFP()
     {
@@ -185,10 +185,10 @@ class core_Voicemail
     }
 
     /**
-     * Function that creates, if do not exist in the attribute dbCache, a new paloDB object for the given DSN
+     * Función que crea, si no existe en el atributo dbCache, un nuevo objeto paloDB para el DSN dado
      *
-     * @param   string   $sDSN   DSN of a specific database
-     * @return  object   paloDB object for the entered database
+     * @param   string   $sDSN   DSN de una base de datos específica
+     * @return  object   objeto paloDB de la base de datos indicada
      */
     private function & _getDB($sDSN)
     {
@@ -199,9 +199,9 @@ class core_Voicemail
     }
 
     /**
-     * Function that creates, if do not exist in the attribute _pACL, a new paloACL object
+     * Función que crea, si no existe en el atributo _pACL, un nuevo objeto paloACL
      *
-     * @return  object   paloACL object
+     * @return  object   objeto paloACL
      */
     private function & _getACL()
     {
@@ -215,9 +215,9 @@ class core_Voicemail
     }
 
     /**
-     * Function that reads the login user ID, that assumed is on $_SERVER['PHP_AUTH_USER']
+     * Función que lee el ID del usuario de login, que se supone está en $_SERVER['PHP_AUTH_USER']
      *
-     * @return  integer   ACL User ID for authenticated user, or NULL if the user in $_SERVER['PHP_AUTH_USER'] does not exist
+     * @return  integer   ID de usuario ACL del usuario autenticado, o NULL si el usuario en $_SERVER['PHP_AUTH_USER'] no existe
      */
     private function _leerIdUser()
     {
@@ -237,9 +237,9 @@ class core_Voicemail
     }
 
     /**
-     * Function that gets the extension of the login user, that assumed is on $_SERVER['PHP_AUTH_USER']
+     * Función que obtiene la extensión del usuario de login, que se supone está en $_SERVER['PHP_AUTH_USER']
      *
-     * @return  string   extension of the login user, or NULL if the user in $_SERVER['PHP_AUTH_USER'] does not have an extension     *                   assigned
+     * @return  string   extensión del usuario de login, o NULL si el usuario en $_SERVER['PHP_AUTH_USER'] no tiene una extensión     *                   asignada
      */
     private function _leerExtension()
     {
@@ -270,11 +270,11 @@ class core_Voicemail
     }
 
     /**
-     * Function that verifies if the parameter can be parsed as a date, and returns the canonic value of the date
-     * like yyyy-mm-dd in local time.
+     * Función que verifica si el parámetro puede interpretarse como una fecha, y devuelve el valor canónico de la fecha
+     * con el formato yyyy-mm-dd en hora local.
      *
-     * @param   string   $sDateString   string date to be parsed as a date
-     * @return  date     parsed date, or NULL if the $sDateString can not be parsed
+     * @param   string   $sDateString   cadena de fecha a interpretar como fecha
+     * @return  date     fecha interpretada, o NULL si $sDateString no puede interpretarse
      */
     private function _checkDateFormat($sDateString)
     {
@@ -290,11 +290,11 @@ class core_Voicemail
     }
 
     /**
-     * Functional point that returns an array with the voicemail list for the extension of the authenticated user
+     * Punto funcional que devuelve un arreglo con la lista de voicemails de la extensión del usuario autenticado
      *
-     * @param   date      $startdate   lowest date which could be created the voicemail
-     * @param   date      $enddate     highest date which could be created the voicemail
-     * @return  array     Array with the list of all voicemails in the specified range, or false if an error exists
+     * @param   date      $startdate   fecha más baja en que pudo crearse el voicemail
+     * @param   date      $enddate     fecha más alta en que pudo crearse el voicemail
+     * @return  array     Arreglo con la lista de todos los voicemails en el rango especificado, o false si ocurre un error
      */
     public function listVoicemail($startdate, $enddate)
     {
@@ -341,10 +341,10 @@ class core_Voicemail
     }
 
     /**
-     * Functional point that deletes a voicemail
+     * Punto funcional que elimina un voicemail
      *
-     * @param   string      $file   name of the voicemail file to be deleted
-     * @return  boolean   True if the voicemail was deleted, or false if an error exists
+     * @param   string      $file   nombre del archivo de voicemail a eliminar
+     * @return  boolean   True si el voicemail se eliminó, o false si ocurre un error
      */
     public function delVoicemail($file)
     {
@@ -371,18 +371,18 @@ class core_Voicemail
     }
 
     /**
-     * Functional point that sets the configuration for the voicemail of the extension of the authenticated user
+     * Punto funcional que establece la configuración del voicemail de la extensión del usuario autenticado
      *
-     * @param   boolean     $enable               true if the configuration will be enabled or false if it will be disabled
-     * @param   string      $email                email for the voicemail
-     * @param   string      $pagerEmail           (optional) pager email for the voicemail
-     * @param   string      $password             password for the voicemail
-     * @param   string      $confirmPassword      must be equal to $password
-     * @param   boolean     $emailAttachment      true if the email Attachment is on or false if it is off
-     * @param   boolean     $playCID              true if the play CID is on or false if it is off
-     * @param   boolean     $playEnvelope         true if the play Envelope is on or false if it is off
-     * @param   boolean     $deleteVmail          true if the delete Vmail is on or false if it is off
-     * @return  boolean    True if the voicemail was configurated, or false if an error exists
+     * @param   boolean     $enable               true si la configuración se habilitará o false si se deshabilitará
+     * @param   string      $email                correo electrónico del voicemail
+     * @param   string      $pagerEmail           (opcional) correo electrónico de buscapersonas del voicemail
+     * @param   string      $password             contraseña del voicemail
+     * @param   string      $confirmPassword      debe ser igual a $password
+     * @param   boolean     $emailAttachment      true si el adjunto por correo está activado o false si está desactivado
+     * @param   boolean     $playCID              true si la reproducción del CID está activada o false si está desactivada
+     * @param   boolean     $playEnvelope         true si la reproducción del sobre está activada o false si está desactivada
+     * @param   boolean     $deleteVmail          true si la eliminación del Vmail está activada o false si está desactivada
+     * @return  boolean    True si el voicemail se configuró, o false si ocurre un error
      */
     public function setConfiguration($enable, $email, $pagerEmail, $password, $confirmPassword, $emailAttachment, $playCID, $playEnvelope, $deleteVmail)
     {
@@ -451,10 +451,10 @@ class core_Voicemail
 
 
     /**
-     * Functional point that gets the size and content Type of a voicemail to be downloaded and returns it with the content as a       * string, but codified in base64, of the voicemail file
+     * Punto funcional que obtiene el tamaño y el tipo de contenido de un voicemail a descargar y lo devuelve con el contenido como       * cadena, pero codificada en base64, del archivo de voicemail
      *
-     * @param   string      $file   name of the voicemail file to be downloaded
-     * @return  array   Array with the size, content Type and audio as a string in base64 code, or false if an error exists
+     * @param   string      $file   nombre del archivo de voicemail a descargar
+     * @return  array   Arreglo con el tamaño, el tipo de contenido y el audio como cadena en código base64, o false si ocurre un error
      */
     public function downloadVoicemail($file)
     {
@@ -520,9 +520,9 @@ class core_Voicemail
 
     /**
      *
-     * Function that returns the error message
+     * Función que devuelve el mensaje de error
      *
-     * @return  string   Message error if had an error.
+     * @return  string   Mensaje de error si hubo un error.
      */
     public function getError()
     {

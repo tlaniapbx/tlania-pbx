@@ -1,17 +1,17 @@
 <?php
-// This file should be part of issabel-pbx module verison 5, only file needed to wrap issabelPBX
-// It will override standalone issabelPBX authentication/authorization using issabel one instead
+// Este archivo debería ser parte del módulo issabel-pbx versión 5, el único archivo necesario para envolver issabelPBX
+// Sobrescribirá la autenticación/autorización independiente de issabelPBX usando la de issabel en su lugar
 //
-// It is loaded by issabelPBX admin/config.php before anything else (config.php:6-7), so it
-// runs before config.php has parsed the request and before bootstrap.php. When an Issabel
-// web session exists, it bootstraps issabelPBX itself (with issabelPBX's own login bypassed,
-// the Issabel session being the authenticator) and builds $_SESSION['AMP_user'] from the
-// Issabel ACL.
+// Es cargado por admin/config.php de issabelPBX antes que nada (config.php:6-7), por lo que
+// se ejecuta antes de que config.php haya analizado la petición y antes de bootstrap.php. Cuando existe una
+// sesión web de Issabel, arranca issabelPBX por sí mismo (con el login propio de issabelPBX omitido,
+// siendo la sesión de Issabel el autenticador) y construye $_SESSION['AMP_user'] a partir del
+// ACL de Issabel.
 
-require_once(dirname(__FILE__) . '/libraries/ampuser.class.php'); // must come first if we are loading the object from existing session
+require_once(dirname(__FILE__) . '/libraries/ampuser.class.php'); // debe ir primero si cargamos el objeto desde una sesión existente
 
 /**
- * TRUE when the current request arrived over HTTPS.
+ * TRUE cuando la petición actual llegó por HTTPS.
  */
 function issabel_sso_is_https(array $server)
 {
@@ -22,8 +22,8 @@ function issabel_sso_is_https(array $server)
 }
 
 /**
- * Cookie parameters for the shared "issabelSession" session. Lifetime 0 (browser session)
- * matches the Issabel framework login, which keeps the php.ini defaults.
+ * Parámetros de la cookie de la sesión compartida "issabelSession". Lifetime 0 (sesión del navegador)
+ * coincide con el login del framework Issabel, que mantiene los valores por defecto de php.ini.
  */
 function issabel_sso_session_cookie_params($https)
 {
@@ -38,9 +38,9 @@ function issabel_sso_session_cookie_params($https)
 }
 
 /**
- * Make an untrusted value safe for a single audit.log line: non-scalars are dropped,
- * control characters (CR, LF, TAB, ESC, ...) and Unicode line separators become a space,
- * and the result is capped to $maxlen bytes.
+ * Hace que un valor no confiable sea seguro para una sola línea de audit.log: se descartan los no escalares,
+ * los caracteres de control (CR, LF, TAB, ESC, ...) y los separadores de línea Unicode pasan a ser un espacio,
+ * y el resultado se limita a $maxlen bytes.
  */
 function issabel_sso_log_sanitize($value, $maxlen = 256)
 {
@@ -53,7 +53,7 @@ function issabel_sso_log_sanitize($value, $maxlen = 256)
     $value = (string)$value;
     $clean = preg_replace('/[\p{Cc}\x{2028}\x{2029}]+/u', ' ', $value);
     if ($clean === null) {
-        // Not valid UTF-8: fall back to a byte-wise strip
+        // No es UTF-8 válido: recurrir a un recorte byte a byte
         $clean = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $value);
     }
     if (strlen($clean) > $maxlen) {
@@ -63,8 +63,8 @@ function issabel_sso_log_sanitize($value, $maxlen = 256)
 }
 
 /**
- * Decode the issabelPBX module_xml 'mod_serialized' blob. No objects are ever instantiated;
- * anything that is not a serialized array yields an empty array.
+ * Decodifica el blob 'mod_serialized' de module_xml de issabelPBX. Nunca se instancia ningún objeto;
+ * cualquier cosa que no sea un arreglo serializado produce un arreglo vacío.
  */
 function issabel_sso_unserialize_modules($data)
 {
@@ -76,8 +76,8 @@ function issabel_sso_unserialize_modules($data)
 }
 
 /**
- * paloDB DSN for the issabelPBX database. paloDB::parseDSN() rawurldecode()s user and
- * password, so both are rawurlencode()d here (passwords may contain @ : / %).
+ * DSN de paloDB para la base de datos de issabelPBX. paloDB::parseDSN() decodifica con rawurldecode() usuario y
+ * contraseña, por lo que aquí ambos se codifican con rawurlencode() (las contraseñas pueden contener @ : / %).
  */
 function issabel_sso_dsn($engine, $user, $pass, $host, $dbname)
 {
@@ -85,15 +85,15 @@ function issabel_sso_dsn($engine, $user, $pass, $host, $dbname)
 }
 
 /**
- * The bootstrap inputs that issabelPBX config.php derives from the request before it
- * includes bootstrap.php ($restrict_mods and $bootstrap_settings['skip_astman']). This file
- * includes bootstrap.php earlier than config.php does, so it must hand bootstrap the same
- * values config.php would.
+ * Las entradas de bootstrap que config.php de issabelPBX deriva de la petición antes de
+ * incluir bootstrap.php ($restrict_mods y $bootstrap_settings['skip_astman']). Este archivo
+ * incluye bootstrap.php antes de lo que lo hace config.php, por lo que debe entregarle a bootstrap los mismos
+ * valores que entregaría config.php.
  */
 function issabel_sso_bootstrap_request(array $request)
 {
     $restrictmods = (isset($request['restrictmods']) && is_string($request['restrictmods'])) ? $request['restrictmods'] : '';
-    // same truthiness as issabelPBX config.php ("0" means no restriction)
+    // misma veracidad que config.php de issabelPBX ("0" significa sin restricción)
     $restrict_mods = $restrictmods ? array_flip(explode('/', $restrictmods)) : false;
     $skip_astman = isset($request['skip_astman']) ? $request['skip_astman'] : false;
     if (isset($request['handler'])) {
@@ -112,7 +112,7 @@ $issabel_sso_https = issabel_sso_is_https($_SERVER);
 $allow_direct_access = '';
 
 if (!isset($_SESSION)) {
-    //start a session if we need one
+    //iniciar una sesión si hace falta una
     session_set_cookie_params(issabel_sso_session_cookie_params($issabel_sso_https));
     session_name("issabelSession");
     session_start();
@@ -133,7 +133,7 @@ if ($issabel_framework_present) {
         $lang = get_language($issabel_web_root);
         $finallang = isset($mylang[$lang])?$mylang[$lang]:$lang."_".strtoupper($lang);
         setcookie("lang", $finallang, array('secure' => $issabel_sso_https, 'samesite' => 'Lax'));
-        // issabelPBX set_language() reads the cookie in this same request
+        // set_language() de issabelPBX lee la cookie en esta misma petición
         $_COOKIE['lang'] = $finallang;
     }
 
@@ -152,16 +152,16 @@ if ($issabel_framework_present) {
 
 }
 
-// If its called from inside an iframe or it is an ajax request from config.php
-// an issabel-framework is installed, authenticate using issabel users instead of issabelpbx
+// Si se llama desde dentro de un iframe o es una petición ajax desde config.php
+// y issabel-framework está instalado, autenticar con los usuarios de issabel en lugar de los de issabelpbx
 //
 if($issabel_framework_present && $user!='') {
 
     //    ( $_SERVER['HTTP_SEC_FETCH_DEST'] <> 'document' || ( preg_match("/admin\/config.php/",$_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_SEC_FETCH_SITE'] == 'same-origin') ))
     $allow_direct_access = '1';
 
-    // Hand bootstrap.php what config.php would (it has not parsed the request yet) and skip
-    // issabelPBX's own login (gui_auth.php): the Issabel session authenticates this request.
+    // Entregar a bootstrap.php lo que haría config.php (todavía no ha analizado la petición) y omitir
+    // el login propio de issabelPBX (gui_auth.php): la sesión de Issabel autentica esta petición.
     $issabel_sso_boot = issabel_sso_bootstrap_request($_REQUEST);
     $restrict_mods = $issabel_sso_boot['restrict_mods'];
     $bootstrap_settings['skip_astman'] = $issabel_sso_boot['skip_astman'];
@@ -190,9 +190,9 @@ if($issabel_framework_present && $user!='') {
         }
     }
 
-    $username = "admin"; // no matter the user, login as admin, we will set permissions down bellow
-    $amp_conf['AUTHTYPE']='none'; // so it does not show the logout button in menu
-    $amp_conf['SHOWLANGUAGE']=false; // so it does not show lanuage selection in menu
+    $username = "admin"; // sin importar el usuario, entrar como admin; los permisos se establecen más abajo
+    $amp_conf['AUTHTYPE']='none'; // para que no muestre el botón de cierre de sesión en el menú
+    $amp_conf['SHOWLANGUAGE']=false; // para que no muestre la selección de idioma en el menú
     unset($no_auth);
 
     if (!defined('ISSABELPBX_IS_AUTH')) {
@@ -206,13 +206,13 @@ if($issabel_framework_present && $user!='') {
     $module_serialized = $pDB->getFirstRowQuery($query, false, array());
     $unserialized = issabel_sso_unserialize_modules(is_array($module_serialized) && isset($module_serialized[0]) ? $module_serialized[0] : null);
 
-    // special issabelPBX section, not in modules.xml, needed for reload bar and also device type selection on extensions section
+    // sección especial de issabelPBX, no está en modules.xml, necesaria para la barra de recarga y también para la selección del tipo de dispositivo en la sección de extensiones
     $adddevice = array('menuitems'=>array('999'=>'Add Devices'),'embedcategory'=>'dummy');
     $unserialized['999']=$adddevice;
     $reloadbar = array('menuitems'=>array('99'=>'Apply Changes'),'embedcategory'=>'dummy');
     $unserialized['99']=$reloadbar;
 
-    // We do not want to show ampusers section when loaded from issabel framework
+    // No queremos mostrar la sección ampusers cuando se carga desde el framework de issabel
     unset($unserialized['ampusers']);
     unset($unserialized['core']['menuitems']['ampusers']);
     $unserialized['core']['menuitems']['modules1']='Module Admin';
@@ -223,7 +223,7 @@ if($issabel_framework_present && $user!='') {
         if(is_array($moduledata) && isset($moduledata['embedcategory']) && isset($moduledata['menuitems']) && is_array($moduledata['menuitems'])) {
             foreach($moduledata['menuitems'] as $urlkey=>$name) {
 
-                // if module does not exists as privilege, insert it and grant administrator access
+                // si el módulo no existe como privilegio, insertarlo y otorgar acceso de administrador
                 if (!in_array($urlkey,$allprivs)) {
                     $pACL->createModulePrivilege($id_resource, $urlkey, $name);
                     $id_privilege  = $pACL->getIdModulePrivilege($id_resource,$urlkey);
@@ -242,8 +242,8 @@ if($issabel_framework_present && $user!='') {
 
     set_language();
 
-    // Audit: one sanitized line per action. Only the fields below are logged, never
-    // passwords or secrets.
+    // Auditoría: una línea sanitizada por acción. Solo se registran los campos de abajo, nunca
+    // contraseñas ni secretos.
     $issabel_sso_logfields = array(
         'extension'       => 'extension=',
         'routename'       => 'route=',
@@ -289,10 +289,10 @@ if($issabel_framework_present && $user!='') {
         writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user applied changes from $ipaddr.", 2048));
     }
 } else {
-    // No Issabel session: with direct access disabled (Security -> Advanced
-    // settings) only the Issabel login leads to issabelPBX. Setting $display
-    // was not enough: config.php re-reads it from the request, so the
-    // standalone issabelPBX login kept working.
+    // Sin sesión de Issabel: con el acceso directo deshabilitado (Security -> Advanced
+    // settings) solo el login de Issabel conduce a issabelPBX. Establecer $display
+    // no bastaba: config.php lo vuelve a leer de la petición, por lo que el
+    // login independiente de issabelPBX seguía funcionando.
     if ($issabel_framework_present && (string)$allow_direct_access !== '1') {
         header('Location: /index.php');
         exit;

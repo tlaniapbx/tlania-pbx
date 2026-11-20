@@ -8,16 +8,16 @@
 # This code is released under the GNU Public License                       #
 #                                                                          #
 ############################################################################
-# This script implements a simple Asterisk-to-IMAP interface, allowing the #
-# user to check their e-mail via telephone.  Replies are not currently     #
-# supported, nor are folders outside of the standard INBOX.                #
+# Este script implementa una interfaz sencilla de Asterisk a IMAP, que permite al#
+# usuario revisar su correo por teléfono.  Por ahora no se admiten respuestas ni#
+# carpetas distintas de la INBOX estándar.                                 #
 #                                                                          #
 #  Menus:                                                                  #
 #                                                                          #
 #     Main Menu:                                                           #
-#      1:  Listen to new messages                                          #
-#      2:  Listen to all messages                                          #
-#      3:  Play a specific message                                         #
+#      1:  Escuchar mensajes nuevos                                        #
+#      2:  Escuchar todos los mensajes                                     #
+#      3:  Reproducir un mensaje específico                                #
 #       #:  Hangup                                                         #
 #                                                                          #
 #     List Menu:                                                           #
@@ -25,74 +25,74 @@
 #      4:  Previous message hdr                                            #
 #      5:  Play message body                                               #
 #      6:  Next message hdr                                                #
-#      7:  Delete message                                                  #
-#      *:  Return to prev menu                                             #
-#      #:  Hangup                                                          #
+#      7:  Eliminar mensaje                                                #
+#      *:  Volver al menú anterior                                         #
+#      #:  Colgar                                                          #
 #                                                                          #
-#     Messge Body:                                                         #
-#      3:  Go back to message hdr                                          #
-#      4:  Previous message hdr                                            #
+#     Cuerpo del mensaje:                                                  #
+#      3:  Volver al encabezado del mensaje                                #
+#      4:  Encabezado del mensaje anterior                                 #
 #      5:  Play message body                                               #
 #      6:  Next message hdr                                                #
-#      7:  Delete message                                                  #
-#      9:  Mark message as unread                                          #
-#      *:  Return to prev menu                                             #
-#      #:  Hangup                                                          #
+#      7:  Eliminar mensaje                                                #
+#      9:  Marcar mensaje como no leído                                    #
+#      *:  Volver al menú anterior                                         #
+#      #:  Colgar                                                          #
 #                                                                          #
-#     Play selected message:                                               #
-#      3:  Repeat message header  (returns to List Menu)                   #
-#      5:  Repeat message body                                             #
-#      7:  Delete Message                                                  #
-#      9:  Mark message as unread                                          #
-#      *:  Return to prev menu                                             #
-#      #:  Hangup                                                          #
+#     Reproducir el mensaje seleccionado:                                  #
+#      3:  Repetir el encabezado del mensaje  (vuelve al menú de lista)    #
+#      5:  Repetir el cuerpo del mensaje                                   #
+#      7:  Eliminar mensaje                                                #
+#      9:  Marcar mensaje como no leído                                    #
+#      *:  Volver al menú anterior                                         #
+#      #:  Colgar                                                          #
 #                                                                          #
 ############################################################################
 
 ############################################################################
 # NOTEs:                                                                   #
 #                                                                          #
-# Before executing this script, edit the variables at the beginning (below)#
-# to ensure that the values are correct for your system.                   #
+# Antes de ejecutar este script, edite las variables del inicio (abajo)    #
+# para asegurarse de que los valores son correctos para su sistema.        #
 #                                                                          #
-# $DEBUG - Writes info to the Asterisk log if non-zero                     #
-# $T2WP - Location of text2wave, from Festival                             #
-# $SOUNDDIR - Location of Asterisk sound files                             #
-# $SOUNDTMP - Location of temporary/generated sound-from-text files        #
+# $DEBUG - Escribe información en el log de Asterisk si es distinto de cero#
+# $T2WP - Ubicación de text2wave, de Festival                              #
+# $SOUNDDIR - Ubicación de los archivos de sonido de Asterisk              #
+# $SOUNDTMP - Ubicación de los archivos de sonido temporales/generados a partir de texto#
 #                                                                          #
-# Note that if $DEBUG is true, the 'Peek' flag is set on the IMAP server,  #
-# meaning that messages will not be marked as 'Seen'.  Otherwise, listening#
-# to a msg body WILL set the 'Seen' flag (listening to headers will not).  #
+# Tenga en cuenta que si $DEBUG es verdadero, se activa el indicador 'Peek' en el servidor IMAP,#
+# lo que significa que los mensajes no se marcarán como 'Seen'.  En caso contrario, escuchar#
+# el cuerpo de un mensaje SÍ activará el indicador 'Seen' (escuchar los encabezados no).#
 #                                                                          #
 # -------------------------------------------------------------------------#
-# This script MUST be passed the IMAP Server as well as the Username and   #
-# password for that server (via the command line).  This is, after all,    #
-# a demo. ;)                                                               #
+# A este script DEBE pasársele el servidor IMAP, así como el usuario y la  #
+# contraseña de ese servidor (por línea de comandos).  Después de todo, esto es#
+# una demostración. ;)                                                     #
 #                                                                          #
-# An extension line might look like this:                                  #
+# Una línea de extensión podría verse así:                                 #
 #                                                                          #
 # *99,2,AGI(imap.agi|user&password&servername)                             #
 #                                                                          #
 # -------------------------------------------------------------------------#
-# Many of the phrases used in this script are not available pre-recorded.  #
-# Switching in-and-out of Festival can be somewhat disconcerting, and can  #
-# apparently cause 'dead' spots, during which any key presses are ignored. #
+# Muchas de las frases usadas en este script no están disponibles pregrabadas.#
+# Pasar de Festival a otro motor y viceversa puede resultar algo desconcertante, y puede#
+# provocar aparentes "zonas muertas", durante las cuales se ignoran las teclas pulsadas.#
 #                                                                          #
 # -------------------------------------------------------------------------#
-# Converting the message to an audio file takes far too long, at least on  #
-# my wimpy Asterisk server.  This is only a problem when playing a message #
-# body; hence the 'one moment, plase' prompt.                              #
+# Convertir el mensaje a un archivo de audio tarda demasiado, al menos en  #
+# mi modesto servidor Asterisk.  Esto solo es un problema al reproducir el cuerpo de un#
+# mensaje; de ahí el aviso 'un momento, por favor'.                        #
 #                                                                          #
 # -------------------------------------------------------------------------#
 #                                                                          #
-# Finally, this script contains no message filtering of any kind.  Good    #
-# candidates would be e.g. drop any 'quoted' text in the message, strip    #
-# HTML from broken MIME messages, better handling of multi-part MIME, etc. #
+# Por último, este script no contiene ningún filtrado de mensajes.  Buenos #
+# candidatos serían, p. ej., descartar el texto 'citado' del mensaje, eliminar el#
+# HTML de mensajes MIME mal formados, mejorar el manejo de MIME multiparte, etc.#
 #                                                                          #
 ############################################################################
 
-# Missing Perl modules (not guaranteed on EL10) must not break the call:
-# drain the AGI environment, log, and return to the dialplan.
+# Los módulos de Perl que falten (no garantizados en EL10) no deben interrumpir la llamada:
+# vaciar el entorno AGI, registrar en el log y volver al dialplan.
 BEGIN {
     my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI Mail::IMAPClient MIME::Parser);
     if (@missing) {
@@ -111,7 +111,7 @@ use Digest::MD5 qw(md5_hex);
 use POSIX;
 
 my $DEBUG    = 1;
-my $T2WP     = "/usr/bin/";            # path to text2wave(1) binary
+my $T2WP     = "/usr/bin/";            # ruta del binario text2wave(1)
 my $SOUNDDIR = '/var/lib/asterisk/sounds';
 my $SOUNDTMP = $SOUNDDIR . '/tts';
 
@@ -128,10 +128,10 @@ my $NINE =   ord('9');
 my $STAR =   ord('*');
 my $POUND =  ord('#');
 
-my $MAINKEYS = '123#';                 # keys recognized by main menu
-my $LISTKEYS = '34567*#';              # keys recognized by list menu
-my $BODYKEYS = '345679*#';             # .. by play msg body
-my $AMSGKEYS = '3579*#';               # .. when playing a selected msg
+my $MAINKEYS = '123#';                 # teclas reconocidas por el menú principal
+my $LISTKEYS = '34567*#';              # teclas reconocidas por el menú de lista
+my $BODYKEYS = '345679*#';             # .. al reproducir el cuerpo del mensaje
+my $AMSGKEYS = '3579*#';               # .. al reproducir un mensaje seleccionado
 
 my %MONTHV = ( Jan => 0, Feb => 1,  'Mar' => 2,
                Apr => 3, May => 4,  'Jun' => 5,
@@ -147,7 +147,7 @@ my @DAYN   = ( 'Sunday', 'Monday', 'Tuesday',
 my $ONEDAY = (60 * 60) * 24;
 
 #-----------------------------------------------------------------------------
-# Notes:  must call with username, password, imap server                    #
+# Notas:  debe llamarse con usuario, contraseña y servidor imap             #
 #-----------------------------------------------------------------------------
 
 my $AGI  = new Asterisk::AGI;
@@ -232,7 +232,7 @@ myExit("Mission Improbable!");
 
 sub find_a_msg
 #                                                                          #
-# User wants to read a single message by #; find out what number!          #
+# El usuario quiere leer un solo mensaje por #; ¡averiguar qué número!     #
 #                                                                          #
 {
 my $number ="";
@@ -277,7 +277,7 @@ return(0);
 
 sub hangup
 #                                                                           #
-# User hit '#', end the session.                                            #
+# El usuario pulsó '#', terminar la sesión.                                 #
 #                                                                           #
 {
 $AGI->stream_file('goodbye', '""');
@@ -289,10 +289,10 @@ myExit();
 
 sub list_messages
 #                                                                          #
-# Sequentially play each new message (newest first)                        #
+# Reproducir secuencialmente cada mensaje nuevo (el más reciente primero)  #
 #                                                                          #
 {
-my ($new) = @_;                                # are we considering only 'unseen'?
+my ($new) = @_;                                # ¿consideramos solo los mensajes 'no vistos'?
 my $key = 0;
 
 if (($new) && ($newmsgcnt < 1))
@@ -310,13 +310,13 @@ for ($i=$msgcnt; $i >=0; $i--)
 
   next if (($new) && (! defined $newMSGs{$msg}));
 
-  # Note that "$key < 0" below does NOT imply 'hungup or error'.
-  # Rather, it's part of a kludge to pass keys through from the submenu
+  # Nótese que "$key < 0" más abajo NO implica 'colgado o error'.
+  # Más bien, es parte de un parche para pasar teclas desde el submenú
 
   $key = play_msg_header($msg, $new, $LISTKEYS) unless ($key < 0);
 
   $key = 0 - $key if ($key < 0) ;
-  $key = 0 if ($key == $EIGHT);                # kludge to skip hdr on return from body
+  $key = 0 if ($key == $EIGHT);                # parche para omitir el encabezado al volver del cuerpo
 
   while ($key == 0)
     {
@@ -326,17 +326,17 @@ for ($i=$msgcnt; $i >=0; $i--)
 
   if ($key != 0)
     {
-    if ($key == $THREE)                        # Repeat current hdr
+    if ($key == $THREE)                        # Repetir el encabezado actual
       {
       $i++; next;                      # (Loop offsets increment)
       }
     elsif ($key == $FOUR)              # Play prev (newer) message
       {
       my $newmsg = -1;
-                                       # this is fairly ugly...
+                                       # esto es bastante feo...
       if ($i < $msgcnt)
         {
-        if ($new)                      # (find prev 'new' message)
+        if ($new)                      # (buscar el mensaje 'nuevo' anterior)
           {
          for $j ($i+1 .. $msgcnt)
            {
@@ -347,7 +347,7 @@ for ($i=$msgcnt; $i >=0; $i--)
              }
            }
          }
-        else                           # (or select prev 'any' message)
+        else                           # (o seleccionar el mensaje 'cualquiera' anterior)
           {
          $newmsg = $i + 1;
           }
@@ -359,15 +359,15 @@ for ($i=$msgcnt; $i >=0; $i--)
        }
       else
         {
-       $i = $newmsg + 1;               # (account for loop decrement)
+       $i = $newmsg + 1;               # (compensar el decremento del bucle)
        next;
        }
       }
-    elsif ($key == $FIVE)              # Play message body for this message
+    elsif ($key == $FIVE)              # Reproducir el cuerpo de este mensaje
       {
       $key = play_msg_body($msg);
 
-      if ($key != $THREE)              # (key passthrough kludge)
+      if ($key != $THREE)              # (parche de paso de teclas)
          {
          $key = ($key > 0) ? (0 - $key) : (0 - $EIGHT);
         }
@@ -379,7 +379,7 @@ for ($i=$msgcnt; $i >=0; $i--)
 
       if ($i > 0)
         {
-        if ($new)                      # (find next 'new' message)
+        if ($new)                      # (buscar el siguiente mensaje 'nuevo')
           {
           for ($j = $i-1; $j >= 0; $j--)
            {
@@ -402,7 +402,7 @@ for ($i=$msgcnt; $i >=0; $i--)
        }
       else
         {
-       $i = $newmsg + 1;               # (account for loop decrement)
+       $i = $newmsg + 1;               # (compensar el decremento del bucle)
        next;
        }
       }
@@ -426,14 +426,14 @@ for ($i=$msgcnt; $i >=0; $i--)
     }
   }
 
-return(0);             # non-executable?
+return(0);             # ¿no ejecutable?
 }
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 sub main_menu
 #                                                                          #
-# Play and interpret the main menu                                         #
+# Reproducir e interpretar el menú principal                               #
 #                                                                          #
 {
 my ($key) = @_;
@@ -458,10 +458,10 @@ while (1)
    $AGI->verbose('PANIC #0 - ' . $key . '!!!',  1) if ($DEBUG);
    $key = 0;
    }
-  # Note: INVALID keys are not passed through from stream_file()
+  # Nota: las teclas INVÁLIDAS no se pasan desde stream_file()
   }
 
-# Only exits via hangup() option
+# Solo sale mediante la opción hangup()
 }
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -487,7 +487,7 @@ exit;
 
 sub parse_message_text
 #                                                                          #
-# Find something in the message we can 'read' to the user                  #
+# Buscar algo en el mensaje que podamos 'leer' al usuario                  #
 #                                                                          #
 {
 my ($msgtxt) = @_;
@@ -495,7 +495,7 @@ my ($msgtxt) = @_;
 my $newtxt = '';
 my $parser =  new MIME::Parser;
 
-$parser->output_to_core(1);           # never write message parts to disk
+$parser->output_to_core(1);           # nunca escribir partes del mensaje en disco
 $parser->decode_headers(1);
 $parser->extract_nested_messages(0);
 $parser->ignore_errors(1);
@@ -522,7 +522,7 @@ return($newtxt);
 
 sub play_list_menu
 #                                                                          #
-# Play the 'listing messages' menu                                         #
+# Reproducir el menú de 'listado de mensajes'                              #
 #                                                                          #
 {
 my $key = $AGI->stream_file('vm-press', $LISTKEYS);
@@ -549,7 +549,7 @@ return($key);
 
 sub play_main_menu
 #                                                                          #
-# Play the 'main' menu                                                     #
+# Reproducir el menú 'principal'                                           #
 #                                                                          #
 {
 my $key = $AGI->stream_file('vm-onefor', $MAINKEYS) if ($key == 0);
@@ -578,7 +578,7 @@ return($key);
 
 sub play_msg_body
 #                                                                          #
-# Plays just the mesesage body                                             #
+# Reproduce solo el cuerpo del mensaje                                     #
 #                                                                          #
 {
 my ($msg) = @_;
@@ -624,14 +624,14 @@ while (1)
     }
   }
 
-# Only returns via $STAR option
+# Solo retorna mediante la opción $STAR
 }
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 sub play_msg_body2
 #                                                                          #
-# Plays just the mesesage body (for a specific message)                    #
+# Reproduce solo el cuerpo del mensaje (de un mensaje específico)          #
 #                                                                          #
 {
 my ($msg, $key) = @_;
@@ -683,14 +683,14 @@ while (1)
     }
   }
 
-# Only returns via $STAR option
+# Solo retorna mediante la opción $STAR
 }
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 sub play_msg_body_content
 #                                                                          #
-# Plays the actual text of the selected message body                       #
+# Reproduce el texto real del cuerpo del mensaje seleccionado              #
 #                                                                          #
 {
 my ($msg, $listenfor) = @_;
@@ -723,7 +723,7 @@ return($key);
 
 sub play_msg_body_menu
 #                                                                          #
-# Play the menu while viewing the msg body                                 #
+# Reproducir el menú mientras se ve el cuerpo del mensaje                  #
 #                                                                          #
 {
 my $key = $AGI->stream_file('vm-repeat', $BODYKEYS);
@@ -751,7 +751,7 @@ return($key);
 
 sub play_msg_body_menu2
 #                                                                          #
-# Play the menu while viewing the msg body (selected msg context)          #
+# Reproducir el menú mientras se ve el cuerpo del mensaje (contexto de mensaje seleccionado)#
 #                                                                          #
 {
 my $key = $AGI->stream_file('vm-press', $AMSGKEYS);
@@ -780,7 +780,7 @@ return($key);
 
 sub play_msg_header
 #                                                                          #
-# Plays just the mesesage header                                           #
+# Reproduce solo el encabezado del mensaje                                 #
 #                                                                          #
 {
 my ($msg, $new, $listenfor) = @_;
@@ -802,8 +802,8 @@ else
   $from =~ s|^.*?\<([^\>]+)\>.*$|$1|;
   }
 
-$date =~ s|^\S+,*(.*?)$|$1|s;          # Strip DOW name, if present
-$date =~ s|:| |sg;                     # remove colons from time
+$date =~ s|^\S+,*(.*?)$|$1|s;          # Quitar el nombre del día de la semana, si está presente
+$date =~ s|:| |sg;                     # quitar los dos puntos de la hora
 
 my @dt = split(' ', $date);
 $dt[1] = $MONTHV{$dt[1]};
@@ -851,7 +851,7 @@ return($key);
 
 sub play_text
 #                                                                          #
-# Cloned from festival-play.pl - play a text string                        #
+# Clonado de festival-play.pl - reproduce una cadena de texto              #
 #                                                                          #
 {
 my ($text, $listenfor) = @_;
@@ -859,8 +859,8 @@ my ($text, $listenfor) = @_;
 my $hash = md5_hex($text);
 my $wavefile = "$SOUNDTMP/tts-$hash.wav";
 
-# Festival (text2wave) is not packaged for EL10: skip the text instead of
-# failing the call.
+# Festival (text2wave) no está empaquetado para EL10: omitir el texto en lugar de
+# hacer fallar la llamada.
 unless (-x $T2WP . "text2wave" && -d $SOUNDTMP)
   {
   $AGI->verbose("imap.agi: text2wave not available, skipping TTS", 1) if ($DEBUG);

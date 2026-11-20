@@ -1,7 +1,7 @@
 #!/usr/bin/perl -w
 
-# Missing Perl modules (not guaranteed on EL10) must not break the call:
-# drain the AGI environment, log, and return to the dialplan.
+# Los módulos de Perl que falten (no garantizados en EL10) no deben interrumpir la llamada:
+# vaciar el entorno AGI, registrar en el log y volver al dialplan.
 BEGIN {
     my @missing = grep { !eval "require $_; 1" } qw(Asterisk::AGI Net::FTP);
     if (@missing) {
@@ -26,8 +26,8 @@ my $filename = "new_york.txt";
 
 my @lines;
 
-# The weather service is external and may be unreachable (the NOAA FTP
-# server has been retired): log and return to the dialplan instead of dying.
+# El servicio meteorológico es externo y puede no estar disponible (el servidor FTP
+# de NOAA se ha retirado): registrar en el log y volver al dialplan en lugar de morir.
 sub fail {
     my ($msg) = @_;
     $AGI->verbose("weather.agi: $msg", 1);

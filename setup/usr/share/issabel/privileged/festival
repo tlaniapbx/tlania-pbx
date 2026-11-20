@@ -21,8 +21,8 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: dialerd,v 1.2 2008/09/08 18:29:36 alex Exp $ */
-// Runs as root through issabel-helper: arguments are matched against a fixed
-// list and every command is executed as an argv array, never through a shell.
+// Se ejecuta como root mediante issabel-helper: los argumentos se comparan con una
+// lista fija y cada comando se ejecuta como un arreglo argv, nunca mediante una shell.
 const FESTIVAL_SERVER = '/usr/bin/festival_server';
 const FESTIVAL_UNIT = 'festival.service';
 const SYSTEMCTL = '/usr/bin/systemctl';
@@ -45,9 +45,9 @@ function festival_installed()
 }
 
 /**
- * Run a command given as an argv array without a shell. Output is discarded.
+ * Ejecuta un comando dado como arreglo argv sin shell. La salida se descarta.
  *
- * @return int  exit status of the command, or -1 if it could not be started
+ * @return int  estado de salida del comando, o -1 si no se pudo iniciar
  */
 function run_command(array $argv)
 {
@@ -65,7 +65,7 @@ function action_enableFestival()
             "to enable text-to-speech.\n");
     }
 
-    // Add function definition to configuration file
+    // Añadir la definición de función al archivo de configuración
     $candidatos = array(
         '/usr/share/festival/lib/festival.scm',
         '/usr/share/festival/festival.scm',
@@ -104,7 +104,7 @@ TEMP;
         print "Modified $sArchivo\n";
     }
 
-    // Start on boot and now
+    // Iniciar en el arranque y ahora
     $retval = run_command(array(SYSTEMCTL, 'enable', '--now', FESTIVAL_UNIT));
     if ($retval != 0) {
         fwrite(STDERR, "ERR: systemctl enable --now ".FESTIVAL_UNIT." failed (exit $retval)\n");
@@ -118,7 +118,7 @@ function action_disableFestival()
         print "festival is not installed, nothing to disable\n";
         return TRUE;
     }
-    // Remove from boot and stop the current instance (no-op if already stopped)
+    // Quitar del arranque y detener la instancia actual (sin efecto si ya está detenida)
     $retval = run_command(array(SYSTEMCTL, 'disable', '--now', FESTIVAL_UNIT));
     if ($retval != 0) {
         fwrite(STDERR, "ERR: systemctl disable --now ".FESTIVAL_UNIT." failed (exit $retval)\n");

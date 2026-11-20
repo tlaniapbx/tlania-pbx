@@ -40,7 +40,7 @@ function _moduleContent(&$smarty, $module_name)
     global $arrConfModule;
     $arrConf = array_merge($arrConf,$arrConfModule);
 
-    //folder path for custom templates
+    //ruta de la carpeta de plantillas personalizadas
     $templates_dir=(isset($arrConf['templates_dir']))?$arrConf['templates_dir']:'themes';
     $local_templates_dir="$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
@@ -64,7 +64,7 @@ function viewFormFestival($smarty, $module_name, $local_templates_dir, $arrConf)
 {
     $pFestival = new paloSantoFestival();
     if (!$pFestival->isFestivalInstalled()) {
-        // Festival is optional (not packaged for EL10): show a notice, not errors
+        // Festival es opcional (no está empaquetado para EL10): mostrar un aviso, no errores
         $smarty->assign("mb_title", _tr("Message").":");
         $smarty->assign("mb_message", _tr("Festival is not installed")." ".
             _tr("Festival is not available for AlmaLinux 10: for text to speech use the PBX Text to Speech module with the flite engine (package flite, from EPEL)."));

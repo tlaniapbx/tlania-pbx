@@ -1,22 +1,22 @@
 <?php
 /*
- * Regression tests for deferred backlog fixes (pbx-el10.md "Deferred fixes"):
- *  - N52 monitoring: caller-controlled grid cells (uniqueid, source, destination)
- *    are HTML-escaped before they reach the DataTables grid (stored XSS).
- *  - N51 extensions_batch: IAX2 rows never use flags = 1 (issabelPBX core skips
- *    `flags <> 1` rows when it generates iax_additional.conf, so the first keyword
- *    was lost), on insert and on update.
- *  - extensions_batch download: cells with quotes or commas are RFC 4180
- *    quoted, so the file uploads back unchanged.
- *  - N59 extensions_batch: "Delete All" also removes the deleted extensions'
- *    mailboxes from voicemail.conf, keeping every other line.
+ * Pruebas de regresión de las correcciones diferidas del backlog (pbx-el10.md "Deferred fixes"):
+ *  - N52 monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
+ *    se escapan como HTML antes de llegar a la tabla de DataTables (XSS almacenado).
+ *  - N51 extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de issabelPBX omite
+ *    las filas con `flags <> 1` al generar iax_additional.conf, por lo que la primera palabra
+ *    clave se perdía), tanto al insertar como al actualizar.
+ *  - descarga de extensions_batch: las celdas con comillas o comas se entrecomillan según RFC 4180,
+ *    de modo que el archivo se sube de nuevo sin cambios.
+ *  - N59 extensions_batch: "Delete All" también elimina de voicemail.conf los buzones de las
+ *    extensiones eliminadas, conservando todas las demás líneas.
  *
- * Functions and classes are extracted with token_get_all() and evaluated with stubs,
- * so no Issabel/issabelPBX installation, database or Asterisk is needed.
+ * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
+ * por lo que no hace falta una instalación de Issabel/issabelPBX, ni base de datos ni Asterisk.
  *
  * Usage: php -d error_reporting=-1 tests/backlog_fixes_test.php
- *        PBX_ROOT=<other checkout> php tests/backlog_fixes_test.php   (test another tree)
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ *        PBX_ROOT=<otro checkout> php tests/backlog_fixes_test.php   (probar otro árbol)
+ * Imprime una línea PASS/FAIL por aserción; termina con 1 cuando alguna aserción falla.
  */
 
 error_reporting(E_ALL);
@@ -38,7 +38,7 @@ function check($name, $ok, $detail = '') {
     if (!$ok) $failures++;
 }
 
-/* Source of the declaration "<keyword> NAME ... { ... }" (function or class) in $file. */
+/* Código fuente de la declaración "<keyword> NAME ... { ... }" (función o clase) en $file. */
 function extract_decl($file, $keyword, $name) {
     if (!is_file($file)) return NULL;
     $tokens = token_get_all(file_get_contents($file));
@@ -83,7 +83,7 @@ register_shutdown_function(function () use ($scratch) {
 });
 
 // ---------------------------------------------------------------------------
-// N52 monitoring grid escaping
+// N52 monitoring: escape de la tabla
 // ---------------------------------------------------------------------------
 
 $have = load_function($monitoring, 'escapeMonitoringGridRow');
@@ -107,7 +107,7 @@ $pUnknown = strpos($msrc, "if (\$arrTmp[3] == '') \$arrTmp[3] =");
 check('N52: grid rows are escaped before the "unknown" markup is added',
     $pEsc !== false && $pUnknown !== false && $pEsc < $pUnknown);
 
-// Existing behavior sharing the row code: formatCallRecordingTuple keeps raw values
+// Comportamiento existente que comparte el código de filas: formatCallRecordingTuple conserva los valores sin procesar
 if (load_function($monitoring, 'SecToHHMMSS') && load_function($monitoring, 'formatCallRecordingTuple')) {
     $t = formatCallRecordingTuple(array('recordingfile' => '/var/spool/asterisk/monitor/2026/11/18/in-1001.wav',
         'calldate' => '2026-11-18 10:00:00', 'src' => '5551234', 'cnum' => '', 'dst' => '1001', 'duration' => 5,
@@ -138,7 +138,7 @@ class AGI_AsteriskManager {
 class StubDB {
     var $errMsg = '';
     var $queries = array();
-    var $existing = 0;     // COUNT(*) returned for "row exists" lookups
+    var $existing = 0;     // COUNT(*) devuelto para las consultas de "la fila existe"
     var $devices = array();
     function genQuery($sql, $params = array()) { $this->queries[] = array($sql, $params); return true; }
     function getFirstRowQuery($sql, $assoc = false, $params = array()) {
@@ -190,7 +190,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('N51: IAX2 flags are distinct', count(array_unique($flags)) === count($flags));
     check('IAX2 batch still writes every keyword of the batch set', $keys === $want);
 
-    // N51: IAX2 update of existing rows also moves them off flags = 1
+    // N51: la actualización IAX2 de filas existentes también las saca de flags = 1
     $db->queries = array();
     $db->existing = 1;
     call_private($b, '_updateTechDevices', array($e));
@@ -210,7 +210,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('N51: updated IAX2 rows set flags >= 2', $okUpd && !empty($uflags) && min($uflags) >= 2,
         var_export(array_slice($upd, 0, 2), true));
 
-    // N59: Delete All removes the deleted extensions' mailboxes
+    // N59: Delete All elimina los buzones de las extensiones eliminadas
     $vm = "[general]\nformat=wav49|wav\nattach=yes\n\n[zonemessages]\neastern=America/New_York|'vm-received' Q 'digits/at' IMp\n\n[default]\n"
         ."1001 => 1234,Front Desk,fd@example.com,,attach=no|saycid=no|envelope=no|delete=no\n"
         ."1002 => 4321,Back Office,,,attach=no|saycid=no|envelope=no|delete=no\n"
@@ -231,8 +231,8 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('Delete All still deletes the sip/pjsip/iax/users/devices rows',
         count(preg_grep('/^DELETE /', $sqls)) === 5);
 
-    // Existing behavior sharing the voicemail line filter: batch import replaces
-    // the imported extensions' mailboxes and keeps the rest
+    // Comportamiento existente que comparte el filtro de líneas de voicemail: la importación por lote reemplaza
+    // los buzones de las extensiones importadas y conserva el resto
     file_put_contents(VOICEMAIL_CONFIG, $vm);
     $db = new StubDB();
     $b = new paloSantoExtensionsBatch($db, array(), $amp);
@@ -244,10 +244,10 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         substr_count($after, '1001 =>') === 1 && strpos($after, '1001 => 9999,New Desk') !== false
         && strpos($after, '1002 => 4321') !== false && strpos($after, '3000 => 0000') !== false, $after);
 
-    /* Re-importing an existing PJSIP device: a setting the CSV does not carry
-     * keeps the stored value (it used to fall back to the default, losing
-     * what was set in the GUI); a CSV value still wins; stale chan_sip
-     * keywords are still dropped. */
+    /* Reimportar un dispositivo PJSIP existente: un ajuste que el CSV no incluye
+     * conserva el valor almacenado (antes recaía en el valor por defecto, perdiendo
+     * lo configurado en la GUI); un valor del CSV sigue prevaleciendo; las palabras clave
+     * obsoletas de chan_sip se siguen descartando. */
     $db = new StubDB();
     $db->devices = array(
         array('keyword' => 'direct_media', 'data' => 'yes'),
@@ -269,7 +269,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('extensions_batch checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
 }
 
-/* extensions_batch download: RFC 4180 quoting, read back by fgetcsv as loadExtensionsCSV() does */
+/* descarga de extensions_batch: entrecomillado RFC 4180, leído de vuelta por fgetcsv como lo hace loadExtensionsCSV() */
 try {
     eval(extract_decl($repo.'/modules/extensions_batch/index.php', 'function', 'extensionsBatchCsvLine'));
     $cells = array('1001', 'Desk "A", 2nd', 's3cr"et,', '=1+1', '');
@@ -285,14 +285,14 @@ try {
     check('extensions_batch CSV checks ran to completion', false, get_class($ex).': '.$ex->getMessage());
 }
 
-/* extensions_batch: the iax UPDATE compares the id as text (a numeric bind
- * fails in MariaDB strict mode once the table holds IAX trunk rows) */
+/* extensions_batch: el UPDATE de iax compara el id como texto (un bind numérico
+ * falla en el modo estricto de MariaDB cuando la tabla contiene filas de troncales IAX) */
 $bsrc = file_get_contents($batch_cls);
 check('extensions_batch iax UPDATE compares the id as text',
     strpos($bsrc, 'UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?') !== false);
 
-/* qr_batch: the IP select is closed (a second <select> opened a nested select;
- * found by the browser crawl on the real server) */
+/* qr_batch: el select de IP está cerrado (un segundo <select> abría un select anidado;
+ * encontrado por el rastreo del navegador en el servidor real) */
 $qtpl = file_get_contents($repo.'/modules/qr_batch/themes/default/qrbatch.tpl');
 check('qr_batch template: every <select> is closed', substr_count($qtpl, '<select') === substr_count($qtpl, '</select>'));
 
