@@ -34,8 +34,8 @@ for pkg in festival picotts issabel-my_extension issabel-system; do
         grep -Eq "^Requires(\([a-z,]+\))?:[[:space:]]*$pkg([[:space:]]|$)" "$BODY"
 done
 # not even weak deps: dnf pulls their el8 builds, whose SHA1 key EL10 rejects
-check "spec: no dependency on the unported issabel-my_extension" not grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-my_extension' "$BODY"
-check "spec: no dependency on the unported issabel-system" not grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-system' "$BODY"
+refute "spec: no dependency on the unported issabel-my_extension" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-my_extension' "$BODY"
+refute "spec: no dependency on the unported issabel-system" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*issabel-system' "$BODY"
 refute "spec: no hard Requires on perl modules" grep -Eq '^Requires:[[:space:]]*perl\(' "$BODY"
 check "spec: perl deps of the AGIs are not auto-required" grep -q '__requires_exclude_from' "$BODY"
 check "spec: requires util-linux (runuser, setsid)" grep -Eq '^Requires(\([a-z,]+\))?:[[:space:]]*util-linux' "$BODY"
@@ -62,9 +62,9 @@ refute "spec: nothing installed under /bin" grep -Eq 'BUILD_ROOT/bin|buildroot}/
 refute "%files: does not claim /var/www/html/*" grep -Eq '^(%\{_localstatedir\}|/var)/www/html/\*' <<<"$FILES"
 refute "%files: does not claim /var/www/html/admin as a directory" \
     grep -Eq '^(%dir[[:space:]]+)?(%attr\([^)]*\)[[:space:]]+)?/var/www/html/admin/?$' <<<"$FILES"
-check "%files: nothing under /var/www/html/admin (rpm would create it root-owned)" not grep -q '/var/www/html/admin' <<<"$FILES"
+refute "%files: nothing under /var/www/html/admin (rpm would create it root-owned)" grep -q '/var/www/html/admin' <<<"$FILES"
 check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, '/var/www/html/admin')" "$REPO/setup/installer.php"
-check "spec: the SSO source is not removed before setup/ goes to module_installer" not grep -Eq '^rm -rf setup/var([[:space:]]|/www|$)' "$REPO/issabel-pbx.spec"
+refute "spec: the SSO source is not removed before setup/ goes to module_installer" grep -Eq '^rm -rf setup/var([[:space:]]|/www|$)' "$REPO/issabel-pbx.spec"
 check "%files: lists festival.service" grep -q 'festival.service' <<<"$FILES"
 refute "%files: no /var/lib/asterisk/* glob" grep -Eq '^/var/lib/asterisk/\*' <<<"$FILES"
 
@@ -94,10 +94,14 @@ for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/
     refute "removed: $f" test -e "$REPO/$f"
 done
 
-# --- docker test layer ---
-check "docker: pbxmodule Dockerfile builds FROM issabelpbx" \
-    grep -Eq '^ARG BASE_IMAGE=issabel/issabelpbx:alma10' "$DOCKER_DIR/pbxmodule/Dockerfile"
-check "docker: Makefile has a pbxmodule target" grep -Eq '^pbxmodule:' "$DOCKER_DIR/Makefile"
+# --- docker test layer (the workspace's docker/ tree, next to the repo) ---
+if [[ -d $DOCKER_DIR ]]; then
+    check "docker: pbxmodule Dockerfile builds FROM issabelpbx" \
+        grep -Eq '^ARG BASE_IMAGE=issabel/issabelpbx:alma10' "$DOCKER_DIR/pbxmodule/Dockerfile"
+    check "docker: Makefile has a pbxmodule target" grep -Eq '^pbxmodule:' "$DOCKER_DIR/Makefile"
+else
+    echo "SKIP: docker test layer ($DOCKER_DIR not present)"
+fi
 
 # --- optional RPM tooling ---
 if command -v rpmspec >/dev/null 2>&1; then
