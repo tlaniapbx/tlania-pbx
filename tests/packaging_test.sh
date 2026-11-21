@@ -27,6 +27,15 @@ sed '/^%changelog/,$d' "$SPEC" > "$BODY"
 # Solo la sección %files.
 FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
 
+# --- spec: actualización desde el paquete con el nombre anterior (D5) ---
+check "spec: Release 17" grep -Eq '^Release:[[:space:]]*17$' "$BODY"
+check "spec: obsoletes the old package name up to this release" \
+    grep -Eq '^Obsoletes:[[:space:]]*issabel-pbx[[:space:]]*<[[:space:]]*5\.0\.0-17$' "$BODY"
+check "spec: provides the old package name" \
+    grep -Eq '^Provides:[[:space:]]*issabel-pbx[[:space:]]*=[[:space:]]*%\{version\}-%\{release\}$' "$BODY"
+check "spec: keeps Obsoletes elastix-pbx" grep -Eq '^Obsoletes:[[:space:]]*elastix-pbx$' "$BODY"
+check "spec: %changelog entry for the rename" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-17$' "$SPEC"
+
 # --- spec: dependencies ---
 refute "spec: no file requires on /bin or /sbin paths" \
     grep -Eq '^(Requires|Requires\([a-z,]+\)):[[:space:]]*/(s?bin)/' "$BODY"

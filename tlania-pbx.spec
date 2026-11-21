@@ -2,7 +2,7 @@
 Summary: Tlania PBX Module
 Name:    tlania-pbx
 Version: 5.0.0
-Release: 16
+Release: 17
 License: GPL-2.0-only AND GPL-3.0-or-later
 Group:   Applications/System
 Source0: tlania-%{modname}-%{version}.tar.gz
@@ -47,7 +47,7 @@ Requires: procps-ng
 Requires: util-linux
 
 # Aún no portado a EL10.
-# tlania-my_extension e tlania-system aún no están portados a EL10: como dependencias
+# tlania-my_extension y tlania-system aún no están portados a EL10: como dependencias
 # débiles dnf traía sus builds el8, cuya clave firmada con SHA1 EL10 rechaza
 
 # Text to speech: no hay paquete festival/picotts para EL10 ni EPEL 10. La
@@ -66,6 +66,9 @@ Suggests: perl(Mail::IMAPClient)
 Suggests: perl(MIME::Parser)
 
 Obsoletes: elastix-pbx
+# D5: actualización desde el paquete con el nombre anterior
+Obsoletes: issabel-pbx < 5.0.0-17
+Provides: issabel-pbx = %{version}-%{release}
 
 %description
 Tlania PBX Module
@@ -183,6 +186,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-17
+- Renamed from issabel-pbx; part of Tlania 1.0.
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-16
 - License tag in SPDX form (GPL-2.0-only AND GPL-3.0-or-later), matching the license texts and source headers.
 
