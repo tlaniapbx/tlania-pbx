@@ -2,8 +2,8 @@
 Summary: Issabel PBX Module
 Name:    issabel-pbx
 Version: 5.0.0
-Release: 15
-License: GPL
+Release: 16
+License: GPL-2.0-only AND GPL-3.0-or-later
 Group:   Applications/System
 Source0: issabel-%{modname}-%{version}.tar.gz
 BuildArch: noarch
@@ -183,6 +183,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-16
+- License tag in SPDX form (GPL-2.0-only AND GPL-3.0-or-later), matching the license texts and source headers.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-15
 - Recordings: a name ending in a newline is refused (anchored /D).
 - wakeup.agi: debug log off by default (it grew on every call).
