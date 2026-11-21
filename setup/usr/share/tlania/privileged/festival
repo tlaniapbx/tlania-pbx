@@ -21,7 +21,7 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: dialerd,v 1.2 2008/09/08 18:29:36 alex Exp $ */
-// Se ejecuta como root mediante issabel-helper: los argumentos se comparan con una
+// Se ejecuta como root mediante tlania-helper: los argumentos se comparan con una
 // lista fija y cada comando se ejecuta como un arreglo argv, nunca mediante una shell.
 const FESTIVAL_SERVER = '/usr/bin/festival_server';
 const FESTIVAL_UNIT = 'festival.service';

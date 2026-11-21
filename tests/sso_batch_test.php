@@ -1,15 +1,15 @@
 <?php
 /*
- * Pruebas deterministas del wrapper SSO de issabelPBX y de los módulos por lote de PBX:
- *  - setup/var/www/html/admin/issabel_issabelpbx_auth.php: banderas de la cookie de sesión,
+ * Pruebas deterministas del wrapper SSO de tlaniaPBX y de los módulos por lote de PBX:
+ *  - setup/var/www/html/admin/tlania_tlaniapbx_auth.php: banderas de la cookie de sesión,
  *    sanitizador del audit-log, unserialize sin objetos, entradas de la petición de bootstrap, DSN.
  *  - modules/extensions_batch: las filas 'sip' heredadas pasan a ser dispositivos PJSIP con el
- *    conjunto de palabras clave que escribe la GUI de issabelPBX, cadenas de marcado PJSIP/, escape de fgetcsv,
+ *    conjunto de palabras clave que escribe la GUI de tlaniaPBX, cadenas de marcado PJSIP/, escape de fgetcsv,
  *    recarga mediante retrieve_conf + AMI (sin PRE/POST_RELOAD, sin bounce_op.sh), DSN.
- *  - modules/qr_batch/libs/IssabelQRConfig.class.php: DSN.
+ *  - modules/qr_batch/libs/TlaniaQRConfig.class.php: DSN.
  *
  * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
- * por lo que no hace falta una instalación de Issabel/issabelPBX, ni base de datos ni Asterisk.
+ * por lo que no hace falta una instalación de Tlania/tlaniaPBX, ni base de datos ni Asterisk.
  *
  * Usage: php -d error_reporting=-1 tests/sso_batch_test.php
  *        PBX_ROOT=<otro checkout> php tests/sso_batch_test.php   (probar otro árbol)
@@ -19,17 +19,17 @@
 error_reporting(E_ALL);
 $php_messages = array();
 set_error_handler(function ($errno, $errstr, $errfile, $errline) {
-    // Como issabelpbx_error_handler(): los mensajes silenciados con @ se omiten
+    // Como tlaniapbx_error_handler(): los mensajes silenciados con @ se omiten
     if (!(error_reporting() & $errno)) return true;
     $GLOBALS['php_messages'][] = "$errstr at ".basename($errfile).":$errline";
     return true;
 });
 
 $repo = getenv('PBX_ROOT') ? rtrim(getenv('PBX_ROOT'), '/') : dirname(__DIR__);
-$sso_file   = $repo.'/setup/var/www/html/admin/issabel_issabelpbx_auth.php';
+$sso_file   = $repo.'/setup/var/www/html/admin/tlania_tlaniapbx_auth.php';
 $batch_idx  = $repo.'/modules/extensions_batch/index.php';
 $batch_cls  = $repo.'/modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php';
-$qr_file    = $repo.'/modules/qr_batch/libs/IssabelQRConfig.class.php';
+$qr_file    = $repo.'/modules/qr_batch/libs/TlaniaQRConfig.class.php';
 $ul_file    = $repo.'/modules/userlist/plugins/extension/index.php';
 
 $failures = 0;
@@ -123,15 +123,15 @@ function check_dsn($label, $dsn) {
         && $p['hostspec'] === 'localhost' && $p['database'] === 'asterisk', var_export($p, true));
 }
 
-check('SSO defines issabel_sso_dsn()', load_function($sso_file, 'issabel_sso_dsn'));
-if (function_exists('issabel_sso_dsn')) {
-    check_dsn('SSO DSN', issabel_sso_dsn('mysql', $db_user, $db_pass, 'localhost', 'asterisk'));
+check('SSO defines tlania_sso_dsn()', load_function($sso_file, 'tlania_sso_dsn'));
+if (function_exists('tlania_sso_dsn')) {
+    check_dsn('SSO DSN', tlania_sso_dsn('mysql', $db_user, $db_pass, 'localhost', 'asterisk'));
 }
 check('extensions_batch defines extensionsBatch_dsn()', load_function($batch_idx, 'extensionsBatch_dsn'));
 if (function_exists('extensionsBatch_dsn')) {
     check_dsn('extensions_batch DSN', extensionsBatch_dsn($arrAMP, 'asterisk'));
 }
-check('qr_batch IssabelQRConfig defines buildDSN()', load_function($qr_file, 'buildDSN', 'qr_build_dsn'));
+check('qr_batch TlaniaQRConfig defines buildDSN()', load_function($qr_file, 'buildDSN', 'qr_build_dsn'));
 if (function_exists('qr_build_dsn')) {
     check_dsn('qr_batch DSN', qr_build_dsn($arrAMP, 'asterisk'));
 }
@@ -140,56 +140,56 @@ if (function_exists('qr_build_dsn')) {
 // SSO helpers
 // ---------------------------------------------------------------------------
 
-foreach (array('issabel_sso_is_https', 'issabel_sso_session_cookie_params', 'issabel_sso_log_sanitize',
-               'issabel_sso_unserialize_modules', 'issabel_sso_bootstrap_request') as $fn) {
+foreach (array('tlania_sso_is_https', 'tlania_sso_session_cookie_params', 'tlania_sso_log_sanitize',
+               'tlania_sso_unserialize_modules', 'tlania_sso_bootstrap_request') as $fn) {
     check("SSO defines $fn()", load_function($sso_file, $fn));
 }
 
-if (function_exists('issabel_sso_session_cookie_params') && function_exists('issabel_sso_is_https')) {
-    $https = issabel_sso_is_https(array('HTTPS' => 'on', 'SERVER_PORT' => '443'));
+if (function_exists('tlania_sso_session_cookie_params') && function_exists('tlania_sso_is_https')) {
+    $https = tlania_sso_is_https(array('HTTPS' => 'on', 'SERVER_PORT' => '443'));
     check('SSO detects HTTPS', $https === true);
-    check('SSO detects plain HTTP', issabel_sso_is_https(array('HTTPS' => 'off', 'SERVER_PORT' => '80')) === false
-        && issabel_sso_is_https(array()) === false);
-    $p = issabel_sso_session_cookie_params(true);
+    check('SSO detects plain HTTP', tlania_sso_is_https(array('HTTPS' => 'off', 'SERVER_PORT' => '80')) === false
+        && tlania_sso_is_https(array()) === false);
+    $p = tlania_sso_session_cookie_params(true);
     check('session cookie secure over HTTPS', !empty($p['secure']));
-    check('session cookie not secure over HTTP', empty(issabel_sso_session_cookie_params(false)['secure']));
+    check('session cookie not secure over HTTP', empty(tlania_sso_session_cookie_params(false)['secure']));
     check('session cookie httponly', !empty($p['httponly']));
     check('session cookie samesite=Lax', isset($p['samesite']) && $p['samesite'] === 'Lax');
     check('session cookie lifetime is a browser session (not 30 days)', isset($p['lifetime']) && $p['lifetime'] === 0);
     check('session cookie path /', isset($p['path']) && $p['path'] === '/');
 }
 
-if (function_exists('issabel_sso_log_sanitize')) {
-    $s = issabel_sso_log_sanitize("1001\r\nFAKE: User admin logged in\x1b[31m\x00\te\xe2\x80\xa8x");
+if (function_exists('tlania_sso_log_sanitize')) {
+    $s = tlania_sso_log_sanitize("1001\r\nFAKE: User admin logged in\x1b[31m\x00\te\xe2\x80\xa8x");
     check('audit sanitizer strips CR/LF', strpbrk($s, "\r\n") === false, var_export($s, true));
     check('audit sanitizer strips other control chars and U+2028', !preg_match('/[\x00-\x1F\x7F]|\xe2\x80\xa8/', $s), var_export($s, true));
     check('audit sanitizer keeps the text', strpos($s, 'FAKE: User admin logged in') !== false, var_export($s, true));
-    check('audit sanitizer caps length', strlen(issabel_sso_log_sanitize(str_repeat('a', 5000), 256)) <= 259);
-    check('audit sanitizer drops arrays', issabel_sso_log_sanitize(array('x' => 'y')) === '');
-    check('audit sanitizer handles invalid UTF-8', strpbrk((string)issabel_sso_log_sanitize("a\xff\r\nb"), "\r\n") === false);
+    check('audit sanitizer caps length', strlen(tlania_sso_log_sanitize(str_repeat('a', 5000), 256)) <= 259);
+    check('audit sanitizer drops arrays', tlania_sso_log_sanitize(array('x' => 'y')) === '');
+    check('audit sanitizer handles invalid UTF-8', strpbrk((string)tlania_sso_log_sanitize("a\xff\r\nb"), "\r\n") === false);
 }
 
-if (function_exists('issabel_sso_unserialize_modules')) {
-    $mods = issabel_sso_unserialize_modules(serialize(array('core' => array('menuitems' => array('extensions' => 'Extensions')))));
+if (function_exists('tlania_sso_unserialize_modules')) {
+    $mods = tlania_sso_unserialize_modules(serialize(array('core' => array('menuitems' => array('extensions' => 'Extensions')))));
     check('unserialize keeps module arrays', isset($mods['core']['menuitems']['extensions']));
-    $mods = issabel_sso_unserialize_modules(serialize(array('evil' => new ArrayObject(array(1)))));
+    $mods = tlania_sso_unserialize_modules(serialize(array('evil' => new ArrayObject(array(1)))));
     check('unserialize never instantiates objects', !($mods['evil'] instanceof ArrayObject)
         && get_class($mods['evil']) === '__PHP_Incomplete_Class');
-    check('unserialize of an object root yields an empty array', issabel_sso_unserialize_modules(serialize(new ArrayObject())) === array());
-    check('unserialize of garbage yields an empty array', issabel_sso_unserialize_modules('not serialized') === array()
-        && issabel_sso_unserialize_modules(null) === array());
+    check('unserialize of an object root yields an empty array', tlania_sso_unserialize_modules(serialize(new ArrayObject())) === array());
+    check('unserialize of garbage yields an empty array', tlania_sso_unserialize_modules('not serialized') === array()
+        && tlania_sso_unserialize_modules(null) === array());
 }
 
-if (function_exists('issabel_sso_bootstrap_request')) {
-    $b = issabel_sso_bootstrap_request(array());
+if (function_exists('tlania_sso_bootstrap_request')) {
+    $b = tlania_sso_bootstrap_request(array());
     check('bootstrap inputs for a page request', $b['restrict_mods'] === false && $b['skip_astman'] === false);
-    $b = issabel_sso_bootstrap_request(array('handler' => 'reload'));
+    $b = tlania_sso_bootstrap_request(array('handler' => 'reload'));
     check('bootstrap inputs for handler=reload', $b['restrict_mods'] === true && $b['skip_astman'] === false);
-    $b = issabel_sso_bootstrap_request(array('handler' => 'file'));
+    $b = tlania_sso_bootstrap_request(array('handler' => 'file'));
     check('bootstrap inputs for other handlers skip astman', $b['restrict_mods'] === true && $b['skip_astman'] === true);
-    $b = issabel_sso_bootstrap_request(array('restrictmods' => 'core/dashboard'));
+    $b = tlania_sso_bootstrap_request(array('restrictmods' => 'core/dashboard'));
     check('bootstrap inputs for restrictmods', $b['restrict_mods'] === array('core' => 0, 'dashboard' => 1));
-    $b = issabel_sso_bootstrap_request(array('restrictmods' => array('x')));
+    $b = tlania_sso_bootstrap_request(array('restrictmods' => array('x')));
     check('bootstrap inputs ignore a non-string restrictmods', $b['restrict_mods'] === false);
 }
 
@@ -200,10 +200,10 @@ check('SSO: every unserialize() refuses objects',
 check('SSO: no 30-day session cookie', strpos($sso_src, '60 * 60 * 24 * 30') === false);
 check('SSO: framework paths are not relative to the cwd', strpos($sso_src, '"../libs/') === false
     && strpos($sso_src, "'../") === false && strpos($sso_src, 'dirname(dirname(__FILE__))') !== false);
-check('SSO: issabelPBX login bypassed before bootstrap is included',
-    ($a = strpos($sso_src, "\$bootstrap_settings['issabelpbx_auth'] = false")) !== false
-    && ($b = strpos($sso_src, "include_once(getenv('ISSABELPBX_CONF')")) !== false && $a < $b);
-check('SSO: audit lines go through the sanitizer', preg_match_all('/writeLOG\("audit\.log", issabel_sso_log_sanitize\(/', $sso_src) == 2);
+check('SSO: tlaniaPBX login bypassed before bootstrap is included',
+    ($a = strpos($sso_src, "\$bootstrap_settings['tlaniapbx_auth'] = false")) !== false
+    && ($b = strpos($sso_src, "include_once(getenv('TLANIAPBX_CONF')")) !== false && $a < $b);
+check('SSO: audit lines go through the sanitizer', preg_match_all('/writeLOG\("audit\.log", tlania_sso_log_sanitize\(/', $sso_src) == 2);
 check('SSO: password fields are never logged', !preg_match("/'(confirm_)?password'\s*=>/", $sso_src));
 
 // ---------------------------------------------------------------------------
@@ -235,8 +235,8 @@ if (!is_null($cls)) {
     eval($cls);
 }
 
-/* Conjunto de palabras clave que la GUI de issabelPBX guarda para un nuevo dispositivo pjsip: campos devinfo_* de la tecnología 'pjsip' de core
- * (issabelPBX core/functions.inc.php) + 'account' + 'callerid' añadidos por
+/* Conjunto de palabras clave que la GUI de tlaniaPBX guarda para un nuevo dispositivo pjsip: campos devinfo_* de la tecnología 'pjsip' de core
+ * (tlaniaPBX core/functions.inc.php) + 'account' + 'callerid' añadidos por
  * core_devices_addsip($account, 'pjsip'). */
 $gui_pjsip_keys = array('secret', 'dtmfmode', 'context', 'trustrpid', 'sendrpid', 'qualifyfreq',
     'transport', 'rtcp_mux', 'callgroup', 'pickupgroup', 'disallow', 'allow', 'dial', 'accountcode',
@@ -281,7 +281,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         }
         $got = array_keys($rows); sort($got);
         $want = $gui_pjsip_keys; sort($want);
-        check('pjsip sip-table keywords are exactly the issabelPBX GUI set', $got === $want,
+        check('pjsip sip-table keywords are exactly the tlaniaPBX GUI set', $got === $want,
             'extra: '.implode(',', array_diff($got, $want)).' missing: '.implode(',', array_diff($want, $got)));
         check('pjsip dial keyword is PJSIP/<ext>', isset($rows['dial']) && $rows['dial'] === 'PJSIP/1001');
         check('pjsip mailbox like the GUI (<ext>)', isset($rows['mailbox']) && $rows['mailbox'] === '1001');
@@ -290,7 +290,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         check('legacy chan_sip encryption=yes mapped to sdes', isset($rows['media_encryption']) && $rows['media_encryption'] === 'sdes');
         check('nat default from amportal.conf DEVICE_SIP_NAT', isset($rows['nat']) && $rows['nat'] === 'yes');
         check('callerid uses the display name', isset($rows['callerid']) && $rows['callerid'] === 'Front Desk <1001>');
-        check('pjsip rows never use flags = 1 (skipped by issabelPBX)', !empty($flags) && min($flags) >= 2);
+        check('pjsip rows never use flags = 1 (skipped by tlaniaPBX)', !empty($flags) && min($flags) >= 2);
         check('previous sip and iax rows of the id are replaced', in_array('DELETE FROM sip WHERE id = ?', $deletes)
             && in_array('DELETE FROM iax WHERE id = ?', $deletes));
 
@@ -384,12 +384,12 @@ if ($failures > 0) {
     exit(1);
 }
 echo "ALL PASSED\n";
-// Acceso directo a issabelPBX deshabilitado (Security -> Advanced settings) y sin
-// sesión de Issabel: config.php solía volver a leer display de la petición, por lo que el
-// login independiente de issabelPBX seguía funcionando (verificado en un servidor real). El
-// archivo SSO ahora redirige al login de Issabel y se detiene.
+// Acceso directo a tlaniaPBX deshabilitado (Security -> Advanced settings) y sin
+// sesión de Tlania: config.php solía volver a leer display de la petición, por lo que el
+// login independiente de tlaniaPBX seguía funcionando (verificado en un servidor real). El
+// archivo SSO ahora redirige al login de Tlania y se detiene.
 $sso = file_get_contents($sso_file);
-check('SSO: without session and without direct access, redirect to the Issabel login and exit',
+check('SSO: without session and without direct access, redirect to the Tlania login and exit',
     preg_match("/allow_direct_access !== '1'\)\s*\{[^}]*header\('Location: \/index\.php'\);\s*exit;/s", $sso) === 1);
 check('SSO: the ineffective $display=noaccess assignment is gone', strpos($sso, "\$display='noaccess'") === FALSE);
 

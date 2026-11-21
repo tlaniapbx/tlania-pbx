@@ -28,7 +28,7 @@ global $arrLangModule;
 $arrLangModule=array(
 	"Generate QR Code list for softphones" => "Створення списку QR Кодів для софтфонів",
 	"Generate" => "Згенерувати",
-	"Issabel Host/IP Address" => "Issabel Хост/IP Адреса",
+	"Tlania Host/IP Address" => "Tlania Хост/IP Адреса",
 	"Phone Brand" => "Марка Телефону",
 	"Close" => "Закрити",
 	"Add Hostname" => "Додати Хост",

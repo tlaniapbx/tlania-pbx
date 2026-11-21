@@ -498,7 +498,7 @@ class paloSantoExtensionsBatch
             return FALSE;
         }
 
-        // Si el password de voicemail está definido, debe ser numérico (Issabel bug #1238)
+        // Si el password de voicemail está definido, debe ser numérico (Tlania bug #1238)
         if (isset($extension['vm_secret']) && !ctype_digit($extension['vm_secret'])) {
             $this->errMsg = _tr('Voicemail password must be numeric');
             return FALSE;
@@ -541,7 +541,7 @@ class paloSantoExtensionsBatch
     /**
      * Convierte una fila de CSV con la tecnología heredada chan_sip en una fila PJSIP: la tecnología pasa a
      * 'pjsip', la lista de transportes de chan_sip ("udp", "ws,wss,udp", "no") pasa a ser el
-     * nombre de transporte PJSIP de issabelPBX, y encryption=yes de chan_sip pasa a SDES.
+     * nombre de transporte PJSIP de tlaniaPBX, y encryption=yes de chan_sip pasa a SDES.
      */
     private function _translateLegacySip($extension)
     {
@@ -559,9 +559,9 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Asigna un valor de transporte a uno de los transportes PJSIP que define issabelPBX
+     * Asigna un valor de transporte a uno de los transportes PJSIP que define tlaniaPBX
      * (transport-udp|tcp|tls|ws|wss). Los valores desconocidos recaen en transport-udp,
-     * el valor por defecto de issabelPBX para dispositivos PJSIP nuevos.
+     * el valor por defecto de tlaniaPBX para dispositivos PJSIP nuevos.
      */
     private function _pjsipTransport($transport)
     {
@@ -575,7 +575,7 @@ class paloSantoExtensionsBatch
 
     /**
      * Procedimiento para validar un Secret de cuenta de SIP/IAX. La regla usada
-     * por IssabelPBX es: el secreto debe ser de al menos 6 caracteres, y debe de
+     * por TlaniaPBX es: el secreto debe ser de al menos 6 caracteres, y debe de
      * tener al menos dos dígitos y dos letras. Pero se admiten caracteres
      * arbitrarios fuera de estas restricciones.
      *
@@ -654,7 +654,7 @@ class paloSantoExtensionsBatch
     /**
      * Filas (keyword => data) de la tabla sip/iax de una extensión.
      *
-     * Para PJSIP es exactamente el conjunto de palabras clave que la GUI de issabelPBX guarda para un nuevo
+     * Para PJSIP es exactamente el conjunto de palabras clave que la GUI de tlaniaPBX guarda para un nuevo
      * dispositivo pjsip (campos devinfo_* de la tecnología 'pjsip' de core, tal como los guarda
      * core_devices_addsip($account, 'pjsip'), más sus 'account' y
      * 'callerid' finales), con los mismos valores por defecto (ajustes DEVICE_* de amportal.conf).
@@ -694,7 +694,7 @@ class paloSantoExtensionsBatch
             );
         }
 
-        // PJSIP (issabelPBX core functions.inc.php, devtechs 'pjsip')
+        // PJSIP (tlaniaPBX core functions.inc.php, devtechs 'pjsip')
         return array(
             'secret'                       =>  $extension['secret'],
             'dtmfmode'                     =>  $v('dtmfmode', 'rfc2833', 'dtmfmode'),
@@ -750,7 +750,7 @@ class paloSantoExtensionsBatch
                 if (isset($r['keyword'])) $existing[$r['keyword']] = $r['data'];
             }
             $prop = $this->_buildTechProperties($extension, $existing);
-            /* Como el guardado de un dispositivo en issabelPBX (core_devices_delsip + core_devices_addsip):
+            /* Como el guardado de un dispositivo en tlaniaPBX (core_devices_delsip + core_devices_addsip):
              * se reemplaza toda fila anterior de este id, de modo que las palabras clave obsoletas de chan_sip
              * (host, port, type, username...) no acaben en pjsip.conf. */
             foreach (array('DELETE FROM iax WHERE id = ?', 'DELETE FROM sip WHERE id = ?') as $sqlborrar) {
@@ -760,7 +760,7 @@ class paloSantoExtensionsBatch
                 }
             }
             $sqlinsert = 'INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)';
-            $flag = 2;  // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+            $flag = 2;  // tlaniaPBX omite las filas con flags = 1 al generar pjsip.conf
             foreach ($prop as $k => $v) {
                 if (!$this->_DB->genQuery($sqlinsert, array($extension['extension'], $k, $v, $flag++))) {
                     $this->errMsg = "Ext: {$extension['extension']} - "._tr('Error updating Tech').': '.$this->_DB->errMsg;
@@ -780,7 +780,7 @@ class paloSantoExtensionsBatch
         $sqlupdate = "UPDATE iax SET data = ?, flags = ? WHERE id = CAST(? AS CHAR) AND keyword = ?";
         $sqlinsert = "INSERT INTO iax (data, id, keyword, flags) VALUES (?, ?, ?, ?)";
 
-        // Como core_devices_addiax2(): los flags empiezan en 2, issabelPBX omite las filas con flags = 1
+        // Como core_devices_addiax2(): los flags empiezan en 2, tlaniaPBX omite las filas con flags = 1
         // cuando genera iax_additional.conf
         $flag = 1;
         foreach ($prop as $k => $v) {
@@ -821,7 +821,7 @@ class paloSantoExtensionsBatch
         $params = array(
             $extension['name'],
             ($extension['voicemail'] == 'enable') ? 'default' : 'novm',
-            //IssabelPBX 2.11: recording ya no se usa en mysql sino en astdb
+            //TlaniaPBX 2.11: recording ya no se usa en mysql sino en astdb
             //'out='.$extension['record_out'].'|in='.$extension['record_in'],
             '',
             isset($extension['outboundcid']) ? $extension['outboundcid'] : '',
@@ -923,11 +923,11 @@ class paloSantoExtensionsBatch
                 'ringtimer'     =>  0,
                 'voicemail'     =>  ($extension['voicemail'] == 'enable') ? 'default' : 'novm',
 
-                // Parámetros obsoletos en IssabelPBX 2.11
+                // Parámetros obsoletos en TlaniaPBX 2.11
                 //'recording'     =>  'out='.$extension['record_out'].'|in='.$extension['record_in'],
                 'recording'     =>  '',
 
-                // IssabelPBX 2.11: nuevos parámetros (dontcare|always|never)
+                // TlaniaPBX 2.11: nuevos parámetros (dontcare|always|never)
                 'recording/in/external' =>  $extension['recording_in_external'],
                 'recording/in/internal' =>  $extension['recording_in_internal'],
                 'recording/out/external'=>  $extension['recording_out_external'],
@@ -935,7 +935,7 @@ class paloSantoExtensionsBatch
                 'recording/ondemand'    =>  $extension['recording_ondemand'],
                 'recording/priority'    =>  $extension['recording_priority'], // 1..20 default 10
 
-                // IssabelPBX 2.11: por ahora las siguientes propiedades no se setean desde archivo
+                // TlaniaPBX 2.11: por ahora las siguientes propiedades no se setean desde archivo
                 'answermode'            =>  'disabled',
                 'cfringtimer'           =>  0,
                 'concurrency_limit'     =>  0,
@@ -1055,7 +1055,7 @@ class paloSantoExtensionsBatch
         }
         $this->_DB->commit();
 
-        /* Los buzones de las extensiones eliminadas también se quitan (issabelPBX elimina la
+        /* Los buzones de las extensiones eliminadas también se quitan (tlaniaPBX elimina la
          * entrada de voicemail.conf cuando se elimina una extensión desde su GUI) */
         $exitoVM = TRUE;
         if (count($extlist) > 0) {
@@ -1074,11 +1074,11 @@ class paloSantoExtensionsBatch
     }
 
     /**
-     * Aplica la nueva configuración como lo hace "Apply Config" de issabelPBX (do_reload()):
+     * Aplica la nueva configuración como lo hace "Apply Config" de tlaniaPBX (do_reload()):
      * regenera /etc/asterisk con retrieve_conf, recarga Asterisk mediante AMI y limpia
      * la bandera need_reload. El servidor web ya se ejecuta como el usuario asterisk, por lo que
      * retrieve_conf se ejecuta directamente. Cuando retrieve_conf falla, se activa need_reload (como lo hace
-     * needreload() de issabelPBX) para que la GUI siga ofreciendo "Apply Config".
+     * needreload() de tlaniaPBX) para que la GUI siga ofreciendo "Apply Config".
      * Los hooks PRE_RELOAD/POST_RELOAD y el retirado bounce_op.sh no se ejecutan desde aquí.
      */
     private function _recargarAsterisk($astman)

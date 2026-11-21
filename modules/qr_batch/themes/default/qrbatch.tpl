@@ -34,7 +34,7 @@ var lang={};
 
 <div class='row p0'>
   <div class='p0 col-md-4'>
-    {$ISSABEL_HOST_IP}
+    {$TLANIA_HOST_IP}
   </div>
   <div class='p0 col-md-8'>
     <select name=asteriskip data-container="body" id=asteriskip class='selectpickeradd' >

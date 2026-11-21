@@ -6,12 +6,12 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p>The option "Batch of Extensions" from the menu "PBX" in Issabel allows creating extensions from a CSV file. Also you can download a CSV file with all the extensions that are currently configured in Issabel Server. This makes it easy the migration of data.</p>
+<p>The option "Batch of Extensions" from the menu "PBX" in Tlania allows creating extensions from a CSV file. Also you can download a CSV file with all the extensions that are currently configured in Tlania Server. This makes it easy the migration of data.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_extensions_batch.png" border="0" />
 <p>Figure 1</p></div>
 <br />
 
-<p>To download a CSV file with all the extensions created in Issabel, click on the "Download" link and save the file into your local hard drive.</p>
+<p>To download a CSV file with all the extensions created in Tlania, click on the "Download" link and save the file into your local hard drive.</p>
 
 <p>To upload a CSV with the extensions you want to create, click on "Examine" button, select the CSV file and click on "Upload CSV File" button.</p>
 

@@ -24,7 +24,7 @@
 
 function _moduleContent(&$smarty, $module_name)
 {
-    //include issabel framework
+    //include tlania framework
     include_once "libs/paloSantoGrid.class.php";
     include_once "libs/paloSantoValidar.class.php";
     include_once "libs/paloSantoConfig.class.php";
@@ -203,8 +203,8 @@ function report_conference($smarty, $module_name, $local_templates_dir, $pDB, $a
         // la lista de datos para las columnas adicionales
         $listaWebConf = array();
         if (!is_null($pConfWeb)) {
-            $pACL = new paloACL($arrConf['issabel_dsn']['acl']);
-            $listaWC = $pConfWeb->listarConferencias($pACL->isUserAdministratorGroup($_SESSION['issabel_user']));
+            $pACL = new paloACL($arrConf['tlania_dsn']['acl']);
+            $listaWC = $pConfWeb->listarConferencias($pACL->isUserAdministratorGroup($_SESSION['tlania_user']));
             foreach ($listaWC as $tuplaConf) {
                 if (!is_null($tuplaConf['id_cbmysql_conference']))
                     $listaWebConf[$tuplaConf['id_cbmysql_conference']] = $tuplaConf;
@@ -555,7 +555,7 @@ function show_callers($smarty, $module_name, $local_templates_dir, $pDB, $arrCon
     $pConference = new paloSantoConference($pDB);
     $room = getParameter("roomNo");
     $arrCallers = $pConference->ObtainCallers($dsn_agi_manager, $room);
-    $arrDevices = $pConference->getDeviceIssabelPBX($dsnAsterisk);
+    $arrDevices = $pConference->getDeviceTlaniaPBX($dsnAsterisk);
     $arrData = array();
 
     if(is_array($arrCallers) && count($arrCallers)>0){

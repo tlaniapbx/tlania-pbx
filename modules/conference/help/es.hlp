@@ -7,7 +7,7 @@
 <h1>{$node_name}</h1>
 
 
-<p>La opción "Conferencia" en Issabel permite crear y administrar cuartos de conferencia. Aquí se puede ver todas las conferencias pasadas, actuales y futuras.</p>
+<p>La opción "Conferencia" en Tlania permite crear y administrar cuartos de conferencia. Aquí se puede ver todas las conferencias pasadas, actuales y futuras.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_conference_report.png" border="0" />
 <p>Figura 1</p></div>

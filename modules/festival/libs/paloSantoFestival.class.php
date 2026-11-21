@@ -77,7 +77,7 @@ class paloSantoFestival{
             return -1;
         }
         $output = $retval = NULL;
-        exec('/usr/bin/issabel-helper festival --enable 2>&1', $output, $retval);
+        exec('/usr/bin/tlania-helper festival --enable 2>&1', $output, $retval);
         if ($retval != 0) {
             $this->errMsg = implode(' ', $output);
             return -1;
@@ -98,7 +98,7 @@ class paloSantoFestival{
             return FALSE;
         }
         $output = $retval = NULL;
-        exec('/usr/bin/issabel-helper festival --disable', $output, $retval);
+        exec('/usr/bin/tlania-helper festival --disable', $output, $retval);
         return ($retval == 0);        
     }
 

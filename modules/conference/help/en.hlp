@@ -7,7 +7,7 @@
 <h1>{$node_name}</h1>
 
 
-<p>The option "Conference" in Issabel allows creating and managing conferences at any time. Here you can see all the current conferences. Use the filter to find past and future conferences.</p>
+<p>The option "Conference" in Tlania allows creating and managing conferences at any time. Here you can see all the current conferences. Use the filter to find past and future conferences.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_conference_report.png" border="0" />
 <p>Figure 1</p></div>

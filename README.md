@@ -13,15 +13,15 @@ Usa como núcleo el software de PBX de código abierto [Asterisk©](http://www.a
 PBX
 ----
 
-Módulos de PBX de la interfaz de Issabel: consola de Asterisk, conferencias, carga masiva de
+Módulos de PBX de la interfaz de Tlania: consola de Asterisk, conferencias, carga masiva de
 extensiones, festival, editor de archivos, monitoreo (grabaciones de llamadas), códigos QR,
-grabaciones, voicemail y el inicio de sesión único (SSO) hacia issabelPBX (`/admin`).
+grabaciones, voicemail y el inicio de sesión único (SSO) hacia tlaniaPBX (`/admin`).
 
 Modernización (rama `modernization`)
 ----
 
 Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi) + MariaDB 11.8 + Asterisk 24**,
-junto con los forks `framework`, `firstboot`, `config_helpers` e `issabelPBX`.
+junto con los forks `framework`, `firstboot`, `config_helpers` e `tlaniaPBX`.
 
 **Empaquetado (EL10):**
 
@@ -30,7 +30,7 @@ junto con los forks `framework`, `firstboot`, `config_helpers` e `issabelPBX`.
 - `festival` y `picotts` no existen para EL10 ni EPEL 10, así que son `Suggests`: el módulo
   festival muestra "no instalado" y los AGI de voz siguen la llamada sin él. Festival se maneja
   con una unidad systemd (`festival.service`, deshabilitada por defecto), no con SysV.
-- `issabel-my_extension` e `issabel-system` ya están portados en sus propios forks, pero no
+- `tlania-my_extension` e `tlania-system` ya están portados en sus propios forks, pero no
   figuran como dependencias hasta que haya un repositorio EL10 firmado que los publique (los
   paquetes el8 tienen una firma SHA1 que EL10 rechaza).
 - Se eliminaron `/bin/asterisk.reload` (secreto de AMI fijo), las migraciones de 1.6 y la
@@ -40,19 +40,19 @@ junto con los forks `framework`, `firstboot`, `config_helpers` e `issabelPBX`.
 fijos en `/tmp`. `setup/installer.php` corre como el usuario `asterisk` (`setsid -w runuser`,
 sin shell), usa PDO para SQLite y escribe con archivo temporal y renombrado. El archivo de SSO
 no viaja en el paquete bajo `/var/www/html/admin` (rpm crearía ese directorio como root antes
-de que issabelPBX lo llene): `installer.php` lo copia cuando issabelPBX ya está instalado. El
+de que tlaniaPBX lo llene): `installer.php` lo copia cuando tlaniaPBX ya está instalado. El
 código de los módulos queda de root, de solo lectura para el servidor web.
 
 **Asterisk 24:**
 
 - Conferencias con **ConfBridge** en lugar de MeetMe (eliminado en Asterisk 21): listar,
   silenciar, expulsar e invitar por AMI. Las conferencias programadas conservan su tabla de
-  reservas; el acceso por teléfono pasa por `issabel-conference-booking.agi` (sala, PIN y
-  horario, en la zona horaria del servidor) y el contexto `[issabel-conference-booking]`, al que
+  reservas; el acceso por teléfono pasa por `tlania-conference-booking.agi` (sala, PIN y
+  horario, en la zona horaria del servidor) y el contexto `[tlania-conference-booking]`, al que
   hay que apuntar un código de servicio o un destino personalizado.
 - La intervención de llamadas (`intervenir.agi`) usa `ChanSpy` en lugar de MeetMe.
 - La carga masiva de extensiones crea dispositivos **PJSIP** (una fila `sip` se traduce) con
-  las mismas claves que guarda la interfaz de issabelPBX, y recarga como lo hace issabelPBX.
+  las mismas claves que guarda la interfaz de tlaniaPBX, y recarga como lo hace tlaniaPBX.
   El CSV descargado entrecomilla cada celda (RFC 4180), así que un identificador de llamada
   o una clave con comillas o comas se vuelve a cargar sin cambios.
 
@@ -68,7 +68,7 @@ código de los módulos queda de root, de solo lectura para el servidor web.
 
 **Pruebas:** `tests/` tiene scripts PHP y bash (`php tests/<archivo>.php`,
 `bash tests/packaging_test.sh`). La capa de docker `pbxmodule` (repositorio de trabajo) instala
-el RPM sobre la imagen de issabelPBX para probarlo en vivo.
+el RPM sobre la imagen de tlaniaPBX para probarlo en vivo.
 
 License
 ----
@@ -91,9 +91,9 @@ GPLv2 or Later
 
 ### jQuery 3 (noviembre 2026)
 
-Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3, las gráficas de monitoring usan el Chart.js 4 del framework y se modernizó el código jQuery de los módulos. El modal de DataTables Responsive de monitoring enlaza el cierre con `.on("click")`, sin avisos de jquery-migrate.
+Requiere `tlania-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3, las gráficas de monitoring usan el Chart.js 4 del framework y se modernizó el código jQuery de los módulos. El modal de DataTables Responsive de monitoring enlaza el cierre con `.on("click")`, sin avisos de jquery-migrate.
 - Carga masiva: la actualización de extensiones IAX compara el id como texto (MariaDB estricto).
-- Con el acceso directo a issabelPBX desactivado, `/admin/config.php` sin sesión de Issabel redirige al login de Issabel (antes el login propio de issabelPBX seguía funcionando).
+- Con el acceso directo a tlaniaPBX desactivado, `/admin/config.php` sin sesión de Tlania redirige al login de Tlania (antes el login propio de tlaniaPBX seguía funcionando).
 - Carga masiva: al reimportar un equipo PJSIP existente, cada ajuste que el CSV no trae conserva el valor guardado (antes volvía al valor por defecto y se perdía lo configurado en la interfaz).
 
 Créditos y licencia

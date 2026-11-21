@@ -24,7 +24,7 @@ require_once("$document_root/libs/paloSantoDB.class.php");
 require_once("$document_root/libs/paloSantoConfig.class.php");
 require_once("phpqrcode/phpqrcode.php");
 
-class IssabelQRConfig {
+class TlaniaQRConfig {
 
     var $_DB;
     var $_allips = array();

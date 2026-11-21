@@ -23,7 +23,7 @@
 
 function _moduleContent(&$smarty, $module_name)
 {
-    //include issabel framework
+    //include tlania framework
     include_once "libs/paloSantoGrid.class.php";
     include_once "libs/paloSantoForm.class.php";
     include_once "libs/paloSantoConfig.class.php";
@@ -52,7 +52,7 @@ function _moduleContent(&$smarty, $module_name)
     // Las credenciales de AMI se leen de amportal.conf como datos (nunca mediante una shell)
     $dsn_agi_manager = paloSantoRecordings::managerCredentials(is_array($arrConfig) ? $arrConfig : array());
 
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDBACL = new paloDB($arrConf['tlania_dsn']['acl']);
     $accion = getAction();
 
     $content = "";
@@ -229,7 +229,7 @@ function new_recording($smarty, $module_name, $local_templates_dir, $dsn_agi_man
 function form_Recordings($smarty, $module_name, $local_templates_dir, $pDBACL)
 {
     $pACL = new paloACL($pDBACL);
-    $user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+    $user = isset($_SESSION['tlania_user'])?$_SESSION['tlania_user']:"";
     $extension = $pACL->getUserExtension($user);
     if(is_null($extension) || $extension==""){
 	$smarty->assign("DISABLED","DISABLED");

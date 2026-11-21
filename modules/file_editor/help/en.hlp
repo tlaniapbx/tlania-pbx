@@ -7,7 +7,7 @@
 
 <h1>{$node_name}</h1>
 
-<p>The option "Asterisk File Editor" of the Menu "PBX" in Issabel lets us edit easily the configuration files of Issabel. The path of the files you can modify is /etc/asterisk/.</p>
+<p>The option "Asterisk File Editor" of the Menu "PBX" in Tlania lets us edit easily the configuration files of Tlania. The path of the files you can modify is /etc/asterisk/.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_file_editor.png" border="0" />
 <p>Figure 1</p></div>
 <br />

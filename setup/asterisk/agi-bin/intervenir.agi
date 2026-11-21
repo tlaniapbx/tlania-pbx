@@ -44,7 +44,7 @@ $agi->hangup();
 exit(0);
 
 /*
- * Prefijo del nombre de canal del dispositivo de la extensión: la cadena de marcado que issabelPBX
+ * Prefijo del nombre de canal del dispositivo de la extensión: la cadena de marcado que tlaniaPBX
  * guarda en AstDB DEVICE/<ext>/dial (p. ej. PJSIP/1001) más "-", de modo que 1001 no
  * coincida también con 10010. Recae en PJSIP, el único driver SIP en 21+.
  */

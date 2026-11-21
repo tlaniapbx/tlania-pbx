@@ -20,8 +20,8 @@ function _moduleContent(&$smarty, $module_name)
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
-    $user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL lo recibe por referencia
+    $user = isset($_SESSION['tlania_user']) ? $_SESSION['tlania_user'] : '';
+    $pDBACL = new paloDB($arrConf['tlania_dsn']['acl']); // paloACL lo recibe por referencia
     $pACL = new paloACL($pDBACL);
     if ($user == '' || !$pACL->isUserAdministratorGroup($user)) {
         $smarty->assign("mb_title", _tr("ERROR"));

@@ -45,7 +45,7 @@ function _moduleContent(&$smarty, $module_name)
     $local_templates_dir="$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
     //segun el usuario que esta logoneado consulto si tiene asignada extension para buscar los voicemails
-    $pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDB = new paloDB($arrConf['tlania_dsn']['acl']);
     if (!empty($pDB->errMsg)) {
         return "ERROR DE DB: $pDB->errMsg <br>";
     }
@@ -53,7 +53,7 @@ function _moduleContent(&$smarty, $module_name)
     if (!empty($pACL->errMsg)) {
         return "ERROR DE ACL: $pACL->errMsg <br>";
     }
-    $user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+    $user = isset($_SESSION['tlania_user'])?$_SESSION['tlania_user']:"";
     $extension = $pACL->getUserExtension($user);
     if ($extension == '') $extension = NULL;
 
@@ -385,12 +385,12 @@ function display_record($smarty, $module_name, $local_templates_dir, $user, $ext
         'ext'            =>  $ext,
         'name'           =>  $file,
         'rawmode'        =>  'yes',
-        'issabelSession' =>  session_id(),
+        'tlaniaSession' =>  session_id(),
     ));
     $sContenido=<<<contenido
 <!DOCTYPE html>
 <html>
-<head><title>Issabel</title></head>
+<head><title>Tlania</title></head>
 <body>
     <audio src="$audiourl" controls autoplay>
         <embed src="$audiourl" type="$ctype" width="300" height="20" autoplay="true" loop="false" />
@@ -510,13 +510,13 @@ function createFieldFormConfig()
     return $arrFields;
 }
 
-// Abstracción de privilegio por módulo hasta implementar (Issabel bug #1100).
+// Abstracción de privilegio por módulo hasta implementar (Tlania bug #1100).
 // Parámetro $module se usará en un futuro al implementar paloACL::hasModulePrivilege().
 function hasModulePrivilege($user, $module, $privilege)
 {
     global $arrConf;
 
-    $pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDB = new paloDB($arrConf['tlania_dsn']['acl']);
     $pACL = new paloACL($pDB);
 
     if (method_exists($pACL, 'hasModulePrivilege'))

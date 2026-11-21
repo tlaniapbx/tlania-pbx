@@ -1,14 +1,14 @@
 #!/usr/bin/php -q
 <?php
 /*
- * issabel-conference-booking.agi - entrada telefónica a una conferencia programada.
+ * tlania-conference-booking.agi - entrada telefónica a una conferencia programada.
  *
- * Llamado desde [issabel-conference-booking] (extensions_override_issabel.conf).
+ * Llamado desde [tlania-conference-booking] (extensions_override_tlania.conf).
  * Reemplaza el "schedule" en tiempo real de MeetMe (eliminado junto con MeetMe en Asterisk 21):
  * pide el número de sala y el PIN, los comprueba junto con la ventana horaria de la reserva
  * contra la tabla de reservas del módulo Conference (base de datos MariaDB "meetme")
- * y, si todo es correcto, establece ISSABEL_CONF_BRIDGE y los ajustes CONFBRIDGE()/TIMEOUT()
- * de la reserva. Luego el dialplan ejecuta ConfBridge(${ISSABEL_CONF_BRIDGE}).
+ * y, si todo es correcto, establece TLANIA_CONF_BRIDGE y los ajustes CONFBRIDGE()/TIMEOUT()
+ * de la reserva. Luego el dialplan ejecuta ConfBridge(${TLANIA_CONF_BRIDGE}).
  */
 
 require_once "phpagi.php";
@@ -60,6 +60,6 @@ if (is_null($role)) exit(0);
 foreach ($pConference->confbridgeSettings($booking, $role) as $name => $value) {
     $agi->set_variable($name, $value);
 }
-$agi->set_variable('ISSABEL_CONF_BRIDGE', paloSantoConference::bridgeName($booking['roomNo']));
+$agi->set_variable('TLANIA_CONF_BRIDGE', paloSantoConference::bridgeName($booking['roomNo']));
 $agi->verbose("conference-booking: room {$booking['roomNo']} (bookId {$booking['bookId']}) as $role");
 exit(0);

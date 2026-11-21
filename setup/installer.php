@@ -22,7 +22,7 @@
 */
 
 /*
- * Instalador del módulo issabel-pbx. El %post del RPM lo ejecuta como el usuario asterisk
+ * Instalador del módulo tlania-pbx. El %post del RPM lo ejecuta como el usuario asterisk
  * (setsid -w runuser -u asterisk -- /usr/bin/php installer.php), nunca como
  * root: todos los archivos que toca (/var/www/db/*.db, /etc/asterisk/*) pertenecen a
  * asterisk. No ejecuta comandos de shell; SQLite se accede mediante PDO.
@@ -92,11 +92,11 @@ function columnExists(PDO $db, $table, $column)
  * Asegura que /var/www/db/trunk.db tenga el esquema actual (provider,
  * attribute, provider_account, trunk_bill), conservando las filas de trunk_bill.
  *
- * issabel-dbprocess crea trunk.db solo con trunk_bill, por lo que una instalación nueva
+ * tlania-dbprocess crea trunk.db solo con trunk_bill, por lo que una instalación nueva
  * replaces it with the full schema. A database from Elastix 1.x/2.0 (provider
  * troncales sin provider_account) se conserva como trunk-old.db: esas troncales eran
  * peers chan_sip/IAX y no se migran, ya que chan_sip no existe en
- * Asterisk 21+; deben recrearse como troncales PJSIP en issabelPBX.
+ * Asterisk 21+; deben recrearse como troncales PJSIP en tlaniaPBX.
  */
 function setupTrunkDB($DataBaseRoot)
 {
@@ -184,47 +184,47 @@ function grantOperatorControlPanel($aclDB)
 }
 
 /**
- * Instala extensions_override_issabel.conf en /etc/asterisk y lo incluye
- * desde extensions_override_issabelpbx.conf (una sola vez).
+ * Instala extensions_override_tlania.conf en /etc/asterisk y lo incluye
+ * desde extensions_override_tlaniapbx.conf (una sola vez).
  */
 function installExtensionsOverride($SetupDir, $AsteriskEtc)
 {
-    $content = file_get_contents("$SetupDir/extensions_override_issabel.conf");
+    $content = file_get_contents("$SetupDir/extensions_override_tlania.conf");
     if ($content === FALSE) {
-        throw new RuntimeException("cannot read $SetupDir/extensions_override_issabel.conf");
+        throw new RuntimeException("cannot read $SetupDir/extensions_override_tlania.conf");
     }
-    writeFileAtomic("$AsteriskEtc/extensions_override_issabel.conf", $content);
+    writeFileAtomic("$AsteriskEtc/extensions_override_tlania.conf", $content);
 
-    $includer = "$AsteriskEtc/extensions_override_issabelpbx.conf";
+    $includer = "$AsteriskEtc/extensions_override_tlaniapbx.conf";
     $current = '';
     if (file_exists($includer)) {
         $current = file_get_contents($includer);
         if ($current === FALSE) throw new RuntimeException("cannot read $includer");
     }
-    if (!preg_match('/^#include\s+extensions_override_issabel\.conf\s*$/m', $current)) {
-        writeFileAtomic($includer, "#include extensions_override_issabel.conf\n".$current);
-        echo "macros issabel written.\n";
+    if (!preg_match('/^#include\s+extensions_override_tlania\.conf\s*$/m', $current)) {
+        writeFileAtomic($includer, "#include extensions_override_tlania.conf\n".$current);
+        echo "macros tlania written.\n";
     }
 }
 
 // Escribir mediante un archivo temporal creado de forma exclusiva y renombrarlo en su lugar.
 /**
- * Copia el archivo SSO en el directorio web de issabelPBX. El directorio pertenece
- * a issabelPBX (install_amp lo crea como asterisk): cuando todavía no existe,
+ * Copia el archivo SSO en el directorio web de tlaniaPBX. El directorio pertenece
+ * a tlaniaPBX (install_amp lo crea como asterisk): cuando todavía no existe,
  * el archivo se omite con un aviso y se instala en la siguiente ejecución.
  */
 function installSSO($SetupDir, $adminDir)
 {
-    $src = "$SetupDir/var/www/html/admin/issabel_issabelpbx_auth.php";
+    $src = "$SetupDir/var/www/html/admin/tlania_tlaniapbx_auth.php";
     if (!is_dir($adminDir) || is_link($adminDir)) {
-        fwrite(STDOUT, "NOTICE: $adminDir not present (issabelPBX not installed yet), SSO file not installed\n");
+        fwrite(STDOUT, "NOTICE: $adminDir not present (tlaniaPBX not installed yet), SSO file not installed\n");
         return;
     }
     $content = file_get_contents($src);
     if ($content === FALSE) {
         throw new RuntimeException("cannot read $src");
     }
-    writeFileAtomic("$adminDir/issabel_issabelpbx_auth.php", $content);
+    writeFileAtomic("$adminDir/tlania_tlaniapbx_auth.php", $content);
 }
 
 function writeFileAtomic($path, $data)

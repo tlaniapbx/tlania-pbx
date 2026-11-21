@@ -7,7 +7,7 @@
 
 <h1>{$node_name}</h1>
 
-<p>La opción "Grabaciones" del menú "PBX" en Issabel permite ver todas las llamadas grabadas asociadas con la extensión del usuario actual. La cuenta de administrador en Issabel puede ver todas las grabaciones existentes.</p>
+<p>La opción "Grabaciones" del menú "PBX" en Tlania permite ver todas las llamadas grabadas asociadas con la extensión del usuario actual. La cuenta de administrador en Tlania puede ver todas las grabaciones existentes.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_monitoring.png" border="0" />
 <p>Figura 1</p></div>

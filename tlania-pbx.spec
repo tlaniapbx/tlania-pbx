@@ -1,11 +1,11 @@
 %define modname pbx
-Summary: Issabel PBX Module
-Name:    issabel-pbx
+Summary: Tlania PBX Module
+Name:    tlania-pbx
 Version: 5.0.0
 Release: 16
 License: GPL-2.0-only AND GPL-3.0-or-later
 Group:   Applications/System
-Source0: issabel-%{modname}-%{version}.tar.gz
+Source0: tlania-%{modname}-%{version}.tar.gz
 BuildArch: noarch
 
 %{!?_unitdir: %global _unitdir /usr/lib/systemd/system}
@@ -15,8 +15,8 @@ BuildArch: noarch
 # en requisitos obligatorios. Se listan abajo como dependencias débiles.
 %global __requires_exclude_from ^/var/lib/asterisk/agi-bin/.*$
 
-# %%post: issabel-menumerge, issabel-dbprocess; installer.php como asterisk
-Requires(post): issabel-framework >= 5.0.0-11
+# %%post: tlania-menumerge, tlania-dbprocess; installer.php como asterisk
+Requires(post): tlania-framework >= 5.0.0-11
 Requires(post): coreutils
 Requires(post): sed
 Requires(post): util-linux
@@ -25,8 +25,8 @@ Requires(post): php-pdo
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
-Requires: issabel-framework >= 5.0.0-11
-Requires: issabelPBX >= 2.12.0
+Requires: tlania-framework >= 5.0.0-11
+Requires: tlaniaPBX >= 2.12.0
 Requires: vsftpd
 Requires: php-cli
 Requires: php-pdo
@@ -47,7 +47,7 @@ Requires: procps-ng
 Requires: util-linux
 
 # Aún no portado a EL10.
-# issabel-my_extension e issabel-system aún no están portados a EL10: como dependencias
+# tlania-my_extension e tlania-system aún no están portados a EL10: como dependencias
 # débiles dnf traía sus builds el8, cuya clave firmada con SHA1 EL10 rechaza
 
 # Text to speech: no hay paquete festival/picotts para EL10 ni EPEL 10. La
@@ -68,7 +68,7 @@ Suggests: perl(MIME::Parser)
 Obsoletes: elastix-pbx
 
 %description
-Issabel PBX Module
+Tlania PBX Module
 
 %prep
 %setup -n %{name}-%{version}
@@ -76,7 +76,7 @@ Issabel PBX Module
 %install
 rm -rf %{buildroot}
 
-# Archivos provistos por todos los módulos de Issabel
+# Archivos provistos por todos los módulos de Tlania
 mkdir -p %{buildroot}/var/www/html/
 mv modules/ %{buildroot}/var/www/html/
 
@@ -95,41 +95,41 @@ install -D -m 0644 setup/etc/systemd/system/festival.service %{buildroot}%{_unit
 install -d -m 0755 %{buildroot}/var/log/festival
 rm -rf setup/etc/cron.daily setup/etc/systemd
 
-# Single sign-on desde el login de Issabel hacia issabelPBX (/admin pertenece a issabelPBX)
+# Single sign-on desde el login de Tlania hacia tlaniaPBX (/admin pertenece a tlaniaPBX)
 # el archivo SSO de /var/www/html/admin no va en el payload: rpm crearía
-# /admin root:root antes de install_amp de issabelPBX (que corre como asterisk)
+# /admin root:root antes de install_amp de tlaniaPBX (que corre como asterisk)
 # lo llene; installer.php lo copia desde module_installer como asterisk, por lo que
 # setup/var/www/html/admin se queda en setup/ (movido a module_installer más abajo)
 
-# Helpers privilegiados (se ejecutan como root mediante issabel-helper)
-install -d %{buildroot}/usr/share/issabel/privileged/
-install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+# Helpers privilegiados (se ejecutan como root mediante tlania-helper)
+install -d %{buildroot}/usr/share/tlania/privileged/
+install -m 0755 setup/usr/share/tlania/privileged/* %{buildroot}/usr/share/tlania/privileged/
 rm -rf setup/usr
 
 # La siguiente carpeta debe contener todos los datos que requiere el instalador,
 # que no pueden ser manejados por RPM.
-install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+install -d %{buildroot}/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/
+mv setup/ menu.xml %{buildroot}/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/
 
 %pre
-mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
-touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+mkdir -p /usr/share/tlania/module_installer/%{name}-%{version}-%{release}/
+touch /usr/share/tlania/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
 if [ $1 -eq 2 ]; then
-    rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+    rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/tlania/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
 fi
 
 %post
-pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+pathModule="/usr/share/tlania/module_installer/%{name}-%{version}-%{release}"
 preversion=$(cat "$pathModule/preversion_%{modname}.info" 2>/dev/null)
 rm -f "$pathModule/preversion_%{modname}.info"
 
-# Agregar el módulo a los menús de Issabel.
-issabel-menumerge "$pathModule/menu.xml"
+# Agregar el módulo a los menús de Tlania.
+tlania-menumerge "$pathModule/menu.xml"
 
 if [ $1 -eq 1 ]; then #install
-    issabel-dbprocess "install" "$pathModule/setup/db"
+    tlania-dbprocess "install" "$pathModule/setup/db"
 elif [ $1 -eq 2 ]; then #update
-    issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+    tlania-dbprocess "update" "$pathModule/setup/db" "$preversion"
 fi
 
 # esquema de trunk.db, permiso de Operator en el Operator Panel y el
@@ -139,7 +139,7 @@ if ! setsid -w runuser -u asterisk -- /usr/bin/php "$pathModule/setup/installer.
     echo "WARNING: $pathModule/setup/installer.php reported errors" >&2
 fi
 
-# Cargar el nuevo extensions_override_issabel.conf.
+# Cargar el nuevo extensions_override_tlania.conf.
 if systemctl is-active --quiet asterisk.service ; then
     setsid -w runuser -u asterisk -- /usr/sbin/asterisk -rx 'dialplan reload' >/dev/null 2>&1 || :
 fi
@@ -151,7 +151,7 @@ if [ -e /etc/vsftpd.user_list ] && [ -f /etc/vsftpd/vsftpd.conf ] ; then
 fi
 
 # Eliminar el antiguo elemento de menú endpoints_batch
-issabel-menuremove endpoints_batch
+tlania-menuremove endpoints_batch
 
 systemctl daemon-reload >/dev/null 2>&1 || :
 
@@ -159,12 +159,12 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 if [ $1 -eq 0 ] ; then # Validation for desinstall this rpm; delete
   systemctl --no-reload disable --now festival.service >/dev/null 2>&1 || :
 
-  pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+  pathModule="/usr/share/tlania/module_installer/%{name}-%{version}-%{release}"
   echo "Delete System menus"
-  issabel-menuremove "pbxconfig"
+  tlania-menuremove "pbxconfig"
 
   echo "Dump and delete %{name} databases"
-  issabel-dbprocess "delete" "$pathModule/setup/db"
+  tlania-dbprocess "delete" "$pathModule/setup/db"
 fi
 
 %postun
@@ -176,8 +176,8 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 /var/lib/asterisk/agi-bin/*
 %attr(0644, asterisk, asterisk) /var/lib/asterisk/moh/*
 %dir %attr(0755, asterisk, asterisk) /var/log/festival
-/usr/share/issabel/module_installer/*
-%attr(0755, root, root) /usr/share/issabel/privileged/*
+/usr/share/tlania/module_installer/*
+%attr(0755, root, root) /usr/share/tlania/privileged/*
 %{_unitdir}/festival.service
 %config(noreplace) %attr(0644, root, root) /etc/httpd/conf.d/*
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup

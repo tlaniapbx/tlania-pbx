@@ -26,7 +26,7 @@ function _moduleContent(&$smarty, $module_name)
     include_once "libs/misc.lib.php";
 
     require_once "modules/$module_name/configs/default.conf.php";
-    require_once "modules/$module_name/libs/IssabelQRConfig.class.php";
+    require_once "modules/$module_name/libs/TlaniaQRConfig.class.php";
 
     load_language_module($module_name);
 
@@ -42,7 +42,7 @@ function _moduleContent(&$smarty, $module_name)
     $templates_dir = (isset($arrConf['templates_dir'])) ? $arrConf['templates_dir'] : 'themes';
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
 
-    $myQR = new IssabelQRConfig();
+    $myQR = new TlaniaQRConfig();
     $allips = $myQR->getIPs();
     $templates = $myQR->getAvailableTemplates();
 
@@ -51,7 +51,7 @@ function _moduleContent(&$smarty, $module_name)
     $smarty->assign(array(
         'MODULE_NAME'       =>  $module_name,
         'LABEL_QR'          =>  _tr("Display List of QR Configuration codes"),
-        'ISSABEL_HOST_IP'   =>  _tr("Issabel Host/IP Address"),
+        'TLANIA_HOST_IP'   =>  _tr("Tlania Host/IP Address"),
         'ALL_IP'            =>  $allips,
         'TEMPLATES'         =>  $templates,
         'QRCODE_GENERATOR'  =>  _tr("Generate QR Code list for softphones"),
@@ -71,7 +71,7 @@ function _moduleContent(&$smarty, $module_name)
 
 function qr_list($smarty, $local_templates_dir, $request, $arrLangEscaped)
 {
-    $myQR = new IssabelQRConfig();
+    $myQR = new TlaniaQRConfig();
 
     $pLoadExtension = build_extensionsBatch($smarty);
     $r = $pLoadExtension->queryExtensions();

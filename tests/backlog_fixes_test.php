@@ -3,7 +3,7 @@
  * Pruebas de regresión de las correcciones diferidas del backlog (pbx-el10.md "Deferred fixes"):
  *  - N52 monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
  *    se escapan como HTML antes de llegar a la tabla de DataTables (XSS almacenado).
- *  - N51 extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de issabelPBX omite
+ *  - N51 extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de tlaniaPBX omite
  *    las filas con `flags <> 1` al generar iax_additional.conf, por lo que la primera palabra
  *    clave se perdía), tanto al insertar como al actualizar.
  *  - descarga de extensions_batch: las celdas con comillas o comas se entrecomillan según RFC 4180,
@@ -12,7 +12,7 @@
  *    extensiones eliminadas, conservando todas las demás líneas.
  *
  * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
- * por lo que no hace falta una instalación de Issabel/issabelPBX, ni base de datos ni Asterisk.
+ * por lo que no hace falta una instalación de Tlania/tlaniaPBX, ni base de datos ni Asterisk.
  *
  * Usage: php -d error_reporting=-1 tests/backlog_fixes_test.php
  *        PBX_ROOT=<otro checkout> php tests/backlog_fixes_test.php   (probar otro árbol)
@@ -185,7 +185,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
             $flags[] = $q[1][3];
         }
     }
-    check('N51: new IAX2 rows never use flags = 1 (skipped by issabelPBX)', !empty($flags) && min($flags) >= 2,
+    check('N51: new IAX2 rows never use flags = 1 (skipped by tlaniaPBX)', !empty($flags) && min($flags) >= 2,
         'flags: '.implode(',', $flags));
     check('N51: IAX2 flags are distinct', count(array_unique($flags)) === count($flags));
     check('IAX2 batch still writes every keyword of the batch set', $keys === $want);

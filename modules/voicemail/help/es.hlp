@@ -7,7 +7,7 @@
 
 <h1>{$node_name}</h1>
 
-<p>La opción "Correo de Voz" del menú "PBX" en Issabel permite visualizar una lista de los correos de voz asociados a la extensión del usuario actual.</p>
+<p>La opción "Correo de Voz" del menú "PBX" en Tlania permite visualizar una lista de los correos de voz asociados a la extensión del usuario actual.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_voicemail.png" border="0" />
 <p>Figura 1</p></div>
@@ -31,7 +31,7 @@
 <p>Para eliminar un correo de voz sólo selecciónelo y haga click en el botón "Eliminar".</p>
 <br />
 <h2>Configuración de correos de voz</h2>
-<p>Los parámetros de correo de voz pueden ser configurados siempre y cuando el usuario actual tenga una extensión asociada a su cuenta en Issabel.</p>
+<p>Los parámetros de correo de voz pueden ser configurados siempre y cuando el usuario actual tenga una extensión asociada a su cuenta en Tlania.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_voicemail_config.png" border="0" />
 <p>Figura 2</p></div>

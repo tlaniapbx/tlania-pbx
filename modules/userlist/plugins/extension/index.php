@@ -53,7 +53,7 @@ class paloUserPlugin_extension extends paloSantoUserPluginBase
                 $arrData[$item["extension"]] = $item["extension"];
             }
 
-            // TODO: ¿qué extensiones ya han sido asignadas a usuarios Issabel?
+            // TODO: ¿qué extensiones ya han sido asignadas a usuarios Tlania?
 
             return array(
                 "extension"   => array(

@@ -451,14 +451,14 @@ function downloadPDF2() {
     var jsPDF = window.jspdf.jsPDF;
     var doc = new jsPDF('landscape');
     doc.setFontSize(20);
-    doc.text(15, 15, "Issabel CDR");
+    doc.text(15, 15, "Tlania CDR");
     doc.addImage(newCanvasImg, 'PNG', 10, 10, 280, 150 );
     var data = newCanvas.toDataURL();
     var docDefinition = {
         pageOrientation: 'landscape',
         pageSize: 'A4',
         content: [
-            { text: 'Issabel CDR Chart', headlineLevel: 1 }, 
+            { text: 'Tlania CDR Chart', headlineLevel: 1 }, 
             " ",
             { text: document.getElementById("msgFilter").textContent, headlineLevel: 1 },
             " ", 

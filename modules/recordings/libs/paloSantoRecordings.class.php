@@ -67,9 +67,9 @@ class paloSantoRecordings {
 
     function Obtain_Extension_Current_User($arrConf)
     {
-        $pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
+        $pDB_acl = new paloDB($arrConf['tlania_dsn']['acl']);
         $pACL = new paloACL($pDB_acl);
-        $username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
+        $username = isset($_SESSION["tlania_user"]) ? $_SESSION["tlania_user"] : '';
         $extension = $pACL->getUserExtension($username);
         if(is_null($extension) || $extension === '')
             return false;
@@ -78,9 +78,9 @@ class paloSantoRecordings {
 
     function Obtain_Protocol_Current_User($arrConf)
     {
-        $pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
+        $pDB_acl = new paloDB($arrConf['tlania_dsn']['acl']);
         $pACL = new paloACL($pDB_acl);
-        $username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
+        $username = isset($_SESSION["tlania_user"]) ? $_SESSION["tlania_user"] : '';
         $extension = $pACL->getUserExtension($username);
 
         if($extension)

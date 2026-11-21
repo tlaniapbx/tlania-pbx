@@ -7,7 +7,7 @@
 
 <h1>{$node_name}</h1>
 
-<p>The option "Voicemail" of the Menu “PBX” in Issabel lets us view a list with details of the voicemails for the extension of the logged user.</p>
+<p>The option "Voicemail" of the Menu “PBX” in Tlania lets us view a list with details of the voicemails for the extension of the logged user.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_voicemail.png" border="0" />
 <p>Figure 1</p></div>
@@ -30,7 +30,7 @@
 <p>To delete a voicemail, just select the voicemail from the list and click on "Delete" button.</p>
 <br />
 <h2>Configuring the Voicemail</h2>
-<p>You can also configure the parameters of the voicemail provided the logged user has an assigned extension in Issabel.</p>
+<p>You can also configure the parameters of the voicemail provided the logged user has an assigned extension in Tlania.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_voicemail_config.png" border="0" />
 <p>Figure 2</p></div>

@@ -23,7 +23,7 @@
   $Id: index.php,v 1.3 2008/04/14 09:22:21 afigueroa Exp $
   $Id: index.php,v 2.0 2010/02/03 09:00:00 onavarre Exp $
   $Id: index.php,v 2.1 2010-03-22 05:03:48 Eduardo Cueva ecueva@palosanto.com Exp $ */
-//include issabel framework
+//include tlania framework
 
 // exten => s,n,Set(CDR(userfield)=audio:${CALLFILENAME}.${MIXMON_FORMAT})   extensions_additional
 require_once "libs/paloSantoACL.class.php";
@@ -49,9 +49,9 @@ function _moduleContent(&$smarty, $module_name)
     //conexion resource
     $arrConf['dsn_conn_database'] = generarDSNSistema('asteriskuser', 'asteriskcdrdb');
     $pDB = new paloDB($arrConf['dsn_conn_database']);
-    $pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDBACL = new paloDB($arrConf['tlania_dsn']['acl']);
     $pACL = new paloACL($pDBACL);
-    $user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+    $user = isset($_SESSION['tlania_user'])?$_SESSION['tlania_user']:"";
     $extension = $pACL->getUserExtension($user);
     if ($extension == '') $extension = NULL;
 
@@ -174,7 +174,7 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $date_final   = date('Y-m-d',strtotime($_POST['date_end']))." 23:59:59";
     $_DATA = $_POST;
 
-    // TODO: agregar filtro por extensión de usuario de Issabel sólo para reportany
+    // TODO: agregar filtro por extensión de usuario de Tlania sólo para reportany
 
     // Se asume que sólo el administrador puede consultar con extension NULL
     $param = array(
@@ -474,7 +474,7 @@ function display_record($smarty, $module_name, $local_templates_dir, &$pDB, $pAC
         'id'               =>  $file,
         'namefile'         =>  $namefile,
         'rawmode'          =>  'yes',
-        'issabelSession'   =>  session_id(),
+        'tlaniaSession'   =>  session_id(),
     ));
     $sContenido=<<<contenido
 <!DOCTYPE html>
@@ -482,7 +482,7 @@ function display_record($smarty, $module_name, $local_templates_dir, &$pDB, $pAC
 modal.style.display = "block";
 </script>
 <html>
-<head><title>Issabel</title></head>
+<head><title>Tlania</title></head>
 <body>
     <audio src="$audiourl" controls autoplay>
         <embed src="$audiourl" width="300" height="20" autoplay="true" loop="false" type="$ctype" />
@@ -572,13 +572,13 @@ function createFieldFilter(){
     return $arrFormElements;
 }
 
-// Abstracción de privilegio por módulo hasta implementar (Issabel bug #1100).
+// Abstracción de privilegio por módulo hasta implementar (Tlania bug #1100).
 // Parámetro $module se usará en un futuro al implementar paloACL::hasModulePrivilege().
 function hasModulePrivilege($user, $module, $privilege)
 {
     global $arrConf;
 
-    $pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDB = new paloDB($arrConf['tlania_dsn']['acl']);
     $pACL = new paloACL($pDB);
 
     if (method_exists($pACL, 'hasModulePrivilege'))

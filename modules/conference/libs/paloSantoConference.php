@@ -28,7 +28,7 @@
  * Las conferencias programadas (tabla de reservas de la base de datos MariaDB "meetme") se ejecutan
  * sobre ConfBridge: MeetMe se eliminó en Asterisk 21 (ASTERISK-29548). Los
  * participantes activos se gestionan mediante las acciones AMI de ConfBridge, y quienes
- * llaman entran a través de [issabel-conference-booking] (extensions_override_issabel.conf),
+ * llaman entran a través de [tlania-conference-booking] (extensions_override_tlania.conf),
  * cuyo AGI valida la sala, el PIN y la ventana horaria con findActiveBooking(),
  * bookingRole() y confbridgeSettings().
  */
@@ -38,7 +38,7 @@ class paloSantoConference {
 
     const AMI_LIBRARY = '/var/lib/asterisk/agi-bin/phpagi-asmanager.php';
     const BRIDGE_PREFIX = 'booking_';
-    // Perfiles de ConfBridge integrados, también generados por el módulo de conferencias de issabelPBX
+    // Perfiles de ConfBridge integrados, también generados por el módulo de conferencias de tlaniaPBX
     const BRIDGE_PROFILE = 'default_bridge';
     const USER_PROFILE = 'default_user';
     const INVITE_CONTEXT = 'from-internal';
@@ -235,7 +235,7 @@ class paloSantoConference {
 
     /**
      * Nombre de conferencia ConfBridge de una sala reservada. Con espacio de nombres para que una sala
-     * reservada nunca se mezcle con una conferencia de issabelPBX (ext-meetme) que use
+     * reservada nunca se mezcle con una conferencia de tlaniaPBX (ext-meetme) que use
      * el mismo número.
      */
     static function bridgeName($room)
@@ -446,7 +446,7 @@ class paloSantoConference {
         return $s;
     }
 
-    function getDeviceIssabelPBX($dsn)
+    function getDeviceTlaniaPBX($dsn)
     {
         $pDB = new paloDB($dsn);
         if($pDB->connStatus)

@@ -254,7 +254,7 @@ check('buildDSN rawurlencodes the password', $dsn === 'mysql://asteriskuser:' . 
 $scan = array(
     "$repo/modules/conference/index.php",
     "$repo/modules/conference/libs/paloSantoConference.php",
-    "$repo/setup/extensions_override_issabel.conf",
+    "$repo/setup/extensions_override_tlania.conf",
     "$repo/setup/asterisk/agi-bin/intervenir.agi",
 );
 // Solo uso en la aplicación/CLI: el nombre de base de datos de reservas "meetme" puede permanecer.
@@ -265,21 +265,21 @@ foreach ($scan as $f) {
     check('no MeetMe/res_monitor usage in ' . substr($f, strlen($repo) + 1), $hit == 0, implode(', ', array_unique($m[0])));
 }
 
-$override = file_get_contents("$repo/setup/extensions_override_issabel.conf");
+$override = file_get_contents("$repo/setup/extensions_override_tlania.conf");
 check('override keeps [macro-hangupcall] with hangup.agi', strpos($override, '[macro-hangupcall]') !== FALSE
     && strpos($override, 'AGI(hangup.agi)') !== FALSE);
 check('override macro-hangupcall ends with Hangup then Return (Gosub-safe)',
     preg_match('/AGI\(hangup\.agi\)\s*\nexten => s,n,Hangup\(?\)?\s*\nexten => s,n,Return\(\$\{GOSUB_RETVAL\}\)/', $override) === 1);
 check('override defines the booking dial-in context joining ConfBridge',
-    strpos($override, '[issabel-conference-booking]') !== FALSE
-    && preg_match('/ConfBridge\(\$\{ISSABEL_CONF_BRIDGE\}\)/', $override) === 1);
+    strpos($override, '[tlania-conference-booking]') !== FALSE
+    && preg_match('/ConfBridge\(\$\{TLANIA_CONF_BRIDGE\}\)/', $override) === 1);
 
 $agi = file_get_contents("$repo/setup/asterisk/agi-bin/intervenir.agi");
 check('intervenir.agi barges in with ChanSpy', preg_match('/ChanSpy/', $agi) === 1);
 check('intervenir.agi drops the hardcoded AMI credentials and room 9000',
     strpos($agi, 'abc999') === FALSE && strpos($agi, '9000') === FALSE && stripos($agi, 'Redirect') === FALSE);
 
-$bagi = file_get_contents(__DIR__.'/../setup/asterisk/agi-bin/issabel-conference-booking.agi');
+$bagi = file_get_contents(__DIR__.'/../setup/asterisk/agi-bin/tlania-conference-booking.agi');
 check('booking AGI compares times in the server zone (load_default_timezone before the lookup)',
     ($p1 = strpos($bagi, 'load_default_timezone();')) !== FALSE && $p1 < strpos($bagi, 'findActiveBooking('));
 
