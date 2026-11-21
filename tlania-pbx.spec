@@ -2,7 +2,7 @@
 Summary: Tlania PBX Module
 Name:    tlania-pbx
 Version: 5.0.0
-Release: 17
+Release: 18
 License: GPL-2.0-only AND GPL-3.0-or-later
 Group:   Applications/System
 Source0: tlania-%{modname}-%{version}.tar.gz
@@ -186,6 +186,11 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-18
+- monitoring: upstream license texts of AmplitudeJS (MIT) and the pdfmake Roboto fonts
+  (Apache-2.0) ship next to the vendored copies; THIRD_PARTY.md has no license left
+  "not stated" (T6.11).
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-17
 - Renamed from issabel-pbx; part of Tlania 0.1.0 alpha.
 

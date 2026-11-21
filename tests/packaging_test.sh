@@ -28,7 +28,8 @@ sed '/^%changelog/,$d' "$SPEC" > "$BODY"
 FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
 
 # --- spec: actualización desde el paquete con el nombre anterior (D5) ---
-check "spec: Release 17" grep -Eq '^Release:[[:space:]]*17$' "$BODY"
+check "spec: Release 18" grep -Eq '^Release:[[:space:]]*18$' "$BODY"
+check "spec: %changelog entry 5.0.0-18 (T6.11 licensing)" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-18$' "$SPEC"
 check "spec: obsoletes the old package name up to this release" \
     grep -Eq '^Obsoletes:[[:space:]]*issabel-pbx[[:space:]]*<[[:space:]]*5\.0\.0-17$' "$BODY"
 check "spec: provides the old package name" \
