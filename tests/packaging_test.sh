@@ -4,7 +4,8 @@
 set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-DOCKER_DIR=$(cd "$REPO/.." && pwd)/docker
+# capa de pruebas docker: tlania-distro/docker, junto a este repositorio en el workspace
+DOCKER_DIR=$(cd "$REPO/.." && pwd)/tlania-distro/docker
 SPEC=$REPO/tlania-pbx.spec
 INSTALLER=$REPO/setup/installer.php
 FESTIVAL=$REPO/setup/usr/share/tlania/privileged/festival
@@ -90,14 +91,15 @@ check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
 
 # --- dead files ---
 for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/bin/asterisk.reload \
-         setup/etc/init.d/festival setup/etc/asterisk/sip_notify_custom_tlania.conf; do
+         setup/etc/init.d/festival; do
     refute "removed: $f" test -e "$REPO/$f"
 done
+refute "removed: setup/etc/asterisk/sip_notify_custom_*.conf" compgen -G "$REPO/setup/etc/asterisk/sip_notify_custom*"
 
-# --- capa de pruebas docker (el árbol docker/ del workspace, junto al repositorio) ---
+# --- capa de pruebas docker (tlania-distro/docker del workspace, junto al repositorio) ---
 if [[ -d $DOCKER_DIR ]]; then
-    check "docker: pbxmodule Dockerfile builds FROM tlaniapbx" \
-        grep -Eq '^ARG BASE_IMAGE=tlania/tlaniapbx:alma10' "$DOCKER_DIR/pbxmodule/Dockerfile"
+    check "docker: pbxmodule Dockerfile builds FROM the tlaniapbx image" \
+        grep -Eq '^ARG BASE_IMAGE=[a-z0-9._-]+/tlaniapbx:alma10$' "$DOCKER_DIR/pbxmodule/Dockerfile"
     check "docker: Makefile has a pbxmodule target" grep -Eq '^pbxmodule:' "$DOCKER_DIR/Makefile"
 else
     echo "SKIP: docker test layer ($DOCKER_DIR not present)"
