@@ -7,7 +7,7 @@
  * Imprime PASS/FAIL por cada comprobación y termina con 1 cuando alguna falla.
  * PBX_REPO sustituye la raíz del repositorio (para ejecutar las comprobaciones contra otro
  * árbol) y PBX_FRAMEWORK el directorio html del framework Issabel (por defecto:
- * ../framework/framework/html junto al repositorio).
+ * ../tlania-framework/framework/html junto al repositorio).
  * Los archivos temporales viven en un directorio tipo mktemp bajo el directorio temporal del sistema
  * y se eliminan al salir.
  */
@@ -20,7 +20,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 $repo = getenv('PBX_REPO') ? rtrim(getenv('PBX_REPO'), '/') : dirname(__DIR__);
 $framework = getenv('PBX_FRAMEWORK')
     ? rtrim(getenv('PBX_FRAMEWORK'), '/')
-    : dirname(dirname(__DIR__)).'/framework/framework/html';
+    : dirname(dirname(__DIR__)).'/tlania-framework/framework/html';
 $failures = 0;
 
 function check($label, $ok, $detail = '')

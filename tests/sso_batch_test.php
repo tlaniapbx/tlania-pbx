@@ -84,7 +84,7 @@ function load_function($file, $name, $as = NULL) {
 // ---------------------------------------------------------------------------
 
 $palodb_file = getenv('PALODB_FILE') ? getenv('PALODB_FILE')
-    : dirname(dirname(__DIR__)).'/framework/framework/html/libs/paloSantoDB.class.php';
+    : dirname(dirname(__DIR__)).'/tlania-framework/framework/html/libs/paloSantoDB.class.php';
 if (!load_function($palodb_file, 'parseDSN', 'palodb_parse_dsn')) {
     // Réplica de la división usuario/contraseña/host/base de datos de paloDB::parseDSN()
     function palodb_parse_dsn($dsn) {
