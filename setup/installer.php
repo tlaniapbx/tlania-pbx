@@ -28,6 +28,11 @@
  * asterisk. No ejecuta comandos de shell; SQLite se accede mediante PDO.
  *
  * Estado de salida: 0 cuando todos los pasos tuvieron éxito, 1 en caso contrario (cada paso se ejecuta igualmente).
+ *
+ * --sso-only: solo instala el archivo SSO. Lo usa el hook post-install-amp.d/50-pbx-sso,
+ * que tlaniaPBX ejecuta tras cada install_amp correcto: en una instalación nueva el %post
+ * corre antes de que install_amp cree /var/www/html/admin (F1). Las pruebas cambian el
+ * directorio admin con TLANIA_PBX_ADMIN_DIR, que solo se respeta con TLANIA_SCRIPTLET_TEST=1.
  */
 
 if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
@@ -38,6 +43,22 @@ if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
 $DataBaseRoot = '/var/www/db';
 $AsteriskEtc  = '/etc/asterisk';
 $SetupDir     = __DIR__;
+$AdminDir     = '/var/www/html/admin';
+if (getenv('TLANIA_SCRIPTLET_TEST') === '1' && getenv('TLANIA_PBX_ADMIN_DIR') !== FALSE) {
+    $AdminDir = getenv('TLANIA_PBX_ADMIN_DIR');
+}
+
+$args = array_slice($argv, 1);
+if ($args === array('--sso-only')) {
+    $ok = runStep('sso', function () use ($SetupDir, $AdminDir) {
+        installSSO($SetupDir, $AdminDir);
+    });
+    exit($ok ? 0 : 1);
+}
+if (count($args) > 0) {
+    fwrite(STDERR, "usage: installer.php [--sso-only]\n");
+    exit(2);
+}
 
 $ok = TRUE;
 $ok = runStep('trunk.db', function () use ($DataBaseRoot) {
@@ -49,8 +70,8 @@ $ok = runStep('acl.db', function () use ($DataBaseRoot) {
 $ok = runStep('extensions_override', function () use ($SetupDir, $AsteriskEtc) {
     installExtensionsOverride($SetupDir, $AsteriskEtc);
 }) && $ok;
-$ok = runStep('sso', function () use ($SetupDir) {
-    installSSO($SetupDir, '/var/www/html/admin');
+$ok = runStep('sso', function () use ($SetupDir, $AdminDir) {
+    installSSO($SetupDir, $AdminDir);
 }) && $ok;
 exit($ok ? 0 : 1);
 
@@ -211,7 +232,8 @@ function installExtensionsOverride($SetupDir, $AsteriskEtc)
 /**
  * Copia el archivo SSO en el directorio web de tlaniaPBX. El directorio pertenece
  * a tlaniaPBX (install_amp lo crea como asterisk): cuando todavía no existe,
- * el archivo se omite con un aviso y se instala en la siguiente ejecución.
+ * el archivo se omite con un aviso; el hook post-install-amp.d/50-pbx-sso lo instala
+ * después de install_amp (installer.php --sso-only).
  */
 function installSSO($SetupDir, $adminDir)
 {

@@ -1,0 +1,16 @@
+#!/bin/bash
+# post-install-amp hook of tlania-pbx (F1): installs the single sign-on file
+# /var/www/html/admin/tlania_tlaniapbx_auth.php. tlaniaPBX runs the hooks of
+# /usr/share/tlania/post-install-amp.d as root after every successful install_amp (its
+# %posttrans and the install_amp deferred to the first boot); on a fresh install the %post of
+# tlania-pbx ran before install_amp created /var/www/html/admin and skipped the file.
+# Like the %post, installer.php runs as asterisk (the directory belongs to asterisk) in its own
+# session; --sso-only does that step only and is idempotent. The spec writes the versioned path
+# of installer.php in place of the placeholder at build time.
+set -u
+installer='@PBX_INSTALLER@'
+if [ ! -f "$installer" ]; then
+    echo "50-pbx-sso: $installer not found, SSO file not installed" >&2
+    exit 1
+fi
+exec setsid -w runuser -u asterisk -- /usr/bin/php "$installer" --sso-only < /dev/null

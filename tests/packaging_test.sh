@@ -28,7 +28,8 @@ sed '/^%changelog/,$d' "$SPEC" > "$BODY"
 FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
 
 # --- spec: actualización desde el paquete con el nombre anterior (D5) ---
-check "spec: Release 18" grep -Eq '^Release:[[:space:]]*18$' "$BODY"
+check "spec: Release 19" grep -Eq '^Release:[[:space:]]*19$' "$BODY"
+check "spec: %changelog entry 5.0.0-19 (F1 SSO hook)" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-19$' "$SPEC"
 check "spec: %changelog entry 5.0.0-18 (T6.11 licensing)" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-18$' "$SPEC"
 check "spec: obsoletes the old package name up to this release" \
     grep -Eq '^Obsoletes:[[:space:]]*issabel-pbx[[:space:]]*<[[:space:]]*5\.0\.0-17$' "$BODY"
@@ -74,7 +75,8 @@ refute "%files: does not claim /var/www/html/*" grep -Eq '^(%\{_localstatedir\}|
 refute "%files: does not claim /var/www/html/admin as a directory" \
     grep -Eq '^(%dir[[:space:]]+)?(%attr\([^)]*\)[[:space:]]+)?/var/www/html/admin/?$' <<<"$FILES"
 refute "%files: nothing under /var/www/html/admin (rpm would create it root-owned)" grep -q '/var/www/html/admin' <<<"$FILES"
-check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, '/var/www/html/admin')" "$REPO/setup/installer.php"
+check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$REPO/setup/installer.php"
+check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$REPO/setup/installer.php"
 refute "spec: the SSO source is not removed before setup/ goes to module_installer" grep -Eq '^rm -rf setup/var([[:space:]]|/www|$)' "$REPO/tlania-pbx.spec"
 check "%files: lists festival.service" grep -q 'festival.service' <<<"$FILES"
 refute "%files: no /var/lib/asterisk/* glob" grep -Eq '^/var/lib/asterisk/\*' <<<"$FILES"

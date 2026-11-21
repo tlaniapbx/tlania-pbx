@@ -2,7 +2,7 @@
 Summary: Tlania PBX Module
 Name:    tlania-pbx
 Version: 5.0.0
-Release: 18
+Release: 19
 License: GPL-2.0-only AND GPL-3.0-or-later
 Group:   Applications/System
 Source0: tlania-%{modname}-%{version}.tar.gz
@@ -107,6 +107,12 @@ rm -rf setup/etc/cron.daily setup/etc/systemd
 # Helpers privilegiados (se ejecutan como root mediante tlania-helper)
 install -d %{buildroot}/usr/share/tlania/privileged/
 install -m 0755 setup/usr/share/tlania/privileged/* %{buildroot}/usr/share/tlania/privileged/
+# Hook que tlaniaPBX ejecuta como root tras cada install_amp correcto: instala el archivo SSO
+# (installer.php --sso-only), que el %%post omite si /var/www/html/admin aún no existe (F1)
+install -d -m 0755 %{buildroot}/usr/share/tlania/post-install-amp.d
+sed 's|@PBX_INSTALLER@|/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/setup/installer.php|' \
+    setup/usr/share/tlania/post-install-amp.d/50-pbx-sso > 50-pbx-sso.built
+install -m 0755 50-pbx-sso.built %{buildroot}/usr/share/tlania/post-install-amp.d/50-pbx-sso
 rm -rf setup/usr
 
 # La siguiente carpeta debe contener todos los datos que requiere el instalador,
@@ -181,11 +187,19 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %dir %attr(0755, asterisk, asterisk) /var/log/festival
 /usr/share/tlania/module_installer/*
 %attr(0755, root, root) /usr/share/tlania/privileged/*
+%dir %attr(0755, root, root) /usr/share/tlania/post-install-amp.d
+%attr(0755, root, root) /usr/share/tlania/post-install-amp.d/50-pbx-sso
 %{_unitdir}/festival.service
 %config(noreplace) %attr(0644, root, root) /etc/httpd/conf.d/*
 %attr(0755, root, root) /etc/cron.daily/asterisk_cleanup
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-19
+- Fresh installs get the web single sign-on file admin/tlania_tlaniapbx_auth.php: new hook
+  /usr/share/tlania/post-install-amp.d/50-pbx-sso, run by tlaniaPBX after every successful
+  install_amp, installs it as asterisk (installer.php --sso-only). The %%post skips the file
+  while /var/www/html/admin does not exist yet; part of Tlania 0.1.0 alpha.
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 5.0.0-18
 - monitoring: upstream license texts of AmplitudeJS (MIT) and the pdfmake Roboto fonts
   (Apache-2.0) ship next to the vendored copies; THIRD_PARTY.md has no license left
