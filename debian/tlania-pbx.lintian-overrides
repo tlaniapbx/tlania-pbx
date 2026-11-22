@@ -4,3 +4,11 @@ dir-or-file-in-var-www [var/www/*]
 # Apache conf named after what it does, not after the package: the platform layer test
 # (tests/platform_files_test.sh) and the Debian layout of T14.4 refer to this name.
 non-standard-apache2-configuration-name wstunnel-asterisk.conf != tlania-pbx.conf [etc/apache2/conf-available/wstunnel-asterisk.conf]
+# The French strings of the voicemail module are ISO-8859-1 since the original module and PHP
+# serves them as bytes; converting module sources is outside the packaging phase (the conversion
+# to UTF-8 is reported as a source fix, like summary_by_extension/lang/es.lang of tlania-reports).
+national-encoding [var/www/html/modules/voicemail/lang/fr.lang]
+# The daily clean-up of the Asterisk TTS cache is inherited from the RPM line and stays a conffile
+# the administrator may edit; cron comes with tlania-framework, a dependency. Moving it to a
+# systemd timer is a behaviour change outside the packaging phase.
+missing-systemd-timer-for-cron-script [etc/cron.daily/asterisk_cleanup]
