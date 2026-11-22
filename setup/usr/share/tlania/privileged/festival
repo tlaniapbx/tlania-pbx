@@ -23,7 +23,12 @@
   $Id: dialerd,v 1.2 2008/09/08 18:29:36 alex Exp $ */
 // Se ejecuta como root mediante tlania-helper: los argumentos se comparan con una
 // lista fija y cada comando se ejecuta como un arreglo argv, nunca mediante una shell.
-const FESTIVAL_SERVER = '/usr/bin/festival_server';
+// Debian's festival package ships /usr/bin/festival and no server wrapper or unit:
+// festival.service (shipped by tlania-pbx) runs "festival --server FESTIVAL_INIT".
+const FESTIVAL_BIN = '/usr/bin/festival';
+// Tlania's own init file of the server; festival's own files (its share directory, the
+// /etc/festival.scm conffile) are never edited
+const FESTIVAL_INIT = '/etc/tlania/festival/tlania.scm';
 const FESTIVAL_UNIT = 'festival.service';
 const SYSTEMCTL = '/usr/bin/systemctl';
 
@@ -41,7 +46,7 @@ function error_exit($sMsg, $errorcode = 1)
 
 function festival_installed()
 {
-    return is_file(FESTIVAL_SERVER) && is_executable(FESTIVAL_SERVER);
+    return is_file(FESTIVAL_BIN) && is_executable(FESTIVAL_BIN);
 }
 
 /**
@@ -60,25 +65,14 @@ function run_command(array $argv)
 function action_enableFestival()
 {
     if (!festival_installed()) {
-        error_exit("ERR: festival is not installed (".FESTIVAL_SERVER." not found). ".
-            "There is no festival package for this distribution; install festival ".
-            "to enable text-to-speech.\n");
+        error_exit("ERR: festival is not installed (".FESTIVAL_BIN." not found). ".
+            "Install the festival package to enable text-to-speech.\n");
     }
 
-    // Añadir la definición de función al archivo de configuración
-    $candidatos = array(
-        '/usr/share/festival/lib/festival.scm',
-        '/usr/share/festival/festival.scm',
-    );
-    $sArchivo = NULL;
-    foreach ($candidatos as $s) {
-        if (is_file($s) && !is_link($s)) {
-            $sArchivo = $s;
-            break;
-        }
-    }
-    if (is_null($sArchivo)) {
-        error_exit("FATAL: festival.scm not found in ".implode(', ', $candidatos)."\n");
+    // Añadir la definición de función al archivo de inicio de Tlania (never through a symlink)
+    $sArchivo = FESTIVAL_INIT;
+    if (!is_file($sArchivo) || is_link($sArchivo)) {
+        error_exit("FATAL: $sArchivo not found\n");
     }
 
     $sDefinicionTTS = <<<TEMP
@@ -98,7 +92,8 @@ TEMP;
         error_exit("FATAL: failed to read $sArchivo !\n");
     }
     if (strpos($fileString, $sDefinicionTTS) === FALSE) {
-        if (FALSE === file_put_contents($sArchivo, $sDefinicionTTS, FILE_APPEND)) {
+        $sSep = ($fileString !== '' && substr($fileString, -1) !== "\n") ? "\n" : '';
+        if (FALSE === file_put_contents($sArchivo, $sSep.$sDefinicionTTS."\n", FILE_APPEND)) {
             error_exit("FATAL: failed to update $sArchivo !\n");
         }
         print "Modified $sArchivo\n";

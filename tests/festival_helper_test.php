@@ -1,0 +1,166 @@
+<?php
+/*
+ * Festival on Debian 13 (Phase 14 cleanup): Debian's festival package ships /usr/bin/festival
+ * but no festival_server, no unit and no init script, and /usr/share/festival/festival.scm and
+ * /etc/festival.scm belong to it. Tlania runs the server itself:
+ *  - festival.service (tlania-pbx) runs "festival --server /etc/tlania/festival/tlania.scm";
+ *  - the privileged helper "festival" checks /usr/bin/festival, appends the tts_textasterisk
+ *    definition only to Tlania's /etc/tlania/festival/tlania.scm and drives festival.service;
+ *    its command line, stdout words and exit codes are those it had;
+ *  - the Festival module says "installed" for the same binary and "running" when the unit is
+ *    active.
+ * The helper runs as a copy whose absolute paths are replaced by scratch paths (Sandbox
+ * pattern); systemctl is a stub that records its argv. No root, no network.
+ * Usage: php tests/festival_helper_test.php   (exit 1 on any failure; scratch path printed)
+ */
+error_reporting(E_ALL);
+$failures = 0;
+function check($name, $ok, $detail = '')
+{
+    global $failures;
+    echo ($ok ? 'PASS' : 'FAIL').": $name".((!$ok && $detail !== '') ? "\n  $detail" : '')."\n";
+    if (!$ok) $failures++;
+}
+function run(array $argv)
+{
+    $p = proc_open($argv, array(0 => array('file', '/dev/null', 'r'), 1 => array('pipe', 'w'),
+        2 => array('pipe', 'w')), $pipes);
+    $out = stream_get_contents($pipes[1]);
+    $err = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    return array(proc_close($p), $out, $err);
+}
+
+$repo = dirname(__DIR__);
+$HELPER = "$repo/setup/usr/share/tlania/privileged/festival";
+$UNIT = "$repo/setup/etc/systemd/system/festival.service";
+$INIT = "$repo/setup/etc/tlania/festival/tlania.scm";
+$S = trim((string)shell_exec('mktemp -d'));
+if ($S === '' || !is_dir($S)) { echo "FAIL: mktemp -d\n"; exit(1); }
+echo "scratch: $S\n";
+
+$src = file_get_contents($HELPER);
+$bin = "$S/bin/festival";
+$init = "$S/etc/tlania/festival/tlania.scm";
+$log = "$S/systemctl.log";
+mkdir("$S/bin", 0755, TRUE);
+mkdir(dirname($init), 0755, TRUE);
+file_put_contents("$S/systemctl", "#!/bin/sh\necho \"\$*\" >> '$log'\nexit \$(cat '$S/systemctl.rc' 2>/dev/null || echo 0)\n");
+chmod("$S/systemctl", 0755);
+$copy = strtr($src, array(
+    "'/usr/bin/festival'" => "'$bin'",
+    "'/etc/tlania/festival/tlania.scm'" => "'$init'",
+    "'/usr/bin/systemctl'" => "'$S/systemctl'",
+));
+file_put_contents("$S/festival", $copy);
+$helper = function ($arg = NULL) use ($S) {
+    return run(array_merge(array(PHP_BINARY, "$S/festival"), is_null($arg) ? array() : (array)$arg));
+};
+$calls = function () use ($log) { $c = @file_get_contents($log); @unlink($log); return (string)$c; };
+
+/* --- the files Tlania ships ---------------------------------------------------------- */
+check('helper: no festival_server, no file of the festival package',
+    strpos($src, 'festival_server') === FALSE && strpos($src, '/usr/share/festival') === FALSE
+    && strpos($src, "'/etc/festival.scm'") === FALSE);
+check('helper: checks /usr/bin/festival and edits /etc/tlania/festival/tlania.scm',
+    strpos($src, "const FESTIVAL_BIN = '/usr/bin/festival';") !== FALSE
+    && strpos($src, "const FESTIVAL_INIT = '/etc/tlania/festival/tlania.scm';") !== FALSE);
+check('substituted copy of the helper (paths replaced)', $copy !== $src
+    && strpos($copy, "'$bin'") !== FALSE && strpos($copy, "'$init'") !== FALSE && strpos($copy, "'$S/systemctl'") !== FALSE);
+$unit = (string)@file_get_contents($UNIT);
+check('unit: runs festival --server with the Tlania init file',
+    preg_match('#^ExecStart=/usr/bin/festival --server /etc/tlania/festival/tlania\.scm$#m', $unit) === 1);
+check('unit: starts only when /usr/bin/festival exists, no festival_server',
+    preg_match('#^ConditionPathExists=/usr/bin/festival$#m', $unit) === 1 && strpos($unit, 'festival_server') === FALSE);
+check('unit: runs as asterisk, loopback clients only',
+    preg_match('/^User=asterisk$/m', $unit) === 1 && preg_match('/^Group=asterisk$/m', $unit) === 1
+    && preg_match('/^IPAddressAllow=localhost$/m', $unit) === 1 && preg_match('/^IPAddressDeny=any$/m', $unit) === 1);
+$shipped = (string)@file_get_contents($INIT);
+$def = preg_match('/<<<TEMP\n(.*?)\nTEMP;/s', $src, $m) ? $m[1] : NULL;
+check('init file: shipped with the exact tts_textasterisk definition (a stock install is not modified)',
+    !is_null($def) && strpos($shipped, $def) !== FALSE, (string)$def);
+check('init file: server access list limited to loopback names, port 1314',
+    strpos($shipped, "(set! server_access_list '(\"localhost\" \"localhost\\\\.localdomain\"))") !== FALSE
+    && strpos($shipped, '(set! server_port 1314)') !== FALSE);
+
+/* --- arguments --------------------------------------------------------------------- */
+foreach (array(NULL, '--status', array('--enable', 'x'), '--enable;id') as $a) {
+    list($rc, $out, $err) = $helper($a);
+    check('refused arguments '.json_encode($a).': exit 1, usage, nothing run',
+        $rc == 1 && $out === '' && $err === "Usage: festival --enable | --disable\n" && $calls() === '');
+}
+
+/* --- festival not installed -------------------------------------------------------- */
+file_put_contents($init, $shipped);
+list($rc, $out, $err) = $helper('--enable');
+check('not installed: --enable exits 1 with "festival is not installed", nothing run',
+    $rc == 1 && $out === '' && strpos($err, 'ERR: festival is not installed') === 0 && $calls() === '', $err);
+check('not installed: the message names /usr/bin/festival and the festival package',
+    strpos($err, "($bin not found)") !== FALSE && strpos($err, 'Install the festival package') !== FALSE, $err);
+list($rc, $out, $err) = $helper('--disable');
+check('not installed: --disable exits 0 with the same words',
+    $rc == 0 && $out === "festival is not installed, nothing to disable\n" && $err === '' && $calls() === '');
+
+/* --- installed ----------------------------------------------------------------------- */
+file_put_contents($bin, "#!/bin/sh\nexit 0\n");
+chmod($bin, 0755);
+list($rc, $out, $err) = $helper('--enable');
+check('stock init file: --enable exits 0, no "Modified", file unchanged, unit enabled and started',
+    $rc == 0 && $out === '' && $err === '' && file_get_contents($init) === $shipped
+    && $calls() === "enable --now festival.service\n");
+list($rc, $out, $err) = $helper('--disable');
+check('--disable exits 0, unit disabled and stopped', $rc == 0 && $out === '' && $calls() === "disable --now festival.service\n");
+
+file_put_contents($init, "(set! server_port 1314)");   // definition removed, no final newline
+list($rc, $out, $err) = $helper('--enable');
+$c = file_get_contents($init);
+check('init file without the definition: "Modified <file>", definition appended once on its own line',
+    $rc == 0 && $out === "Modified $init\n" && $c === "(set! server_port 1314)\n$def\n"
+    && $calls() === "enable --now festival.service\n", json_encode(array($out, $c)));
+list($rc, $out) = $helper('--enable');
+check('second --enable: nothing appended, no "Modified"', $rc == 0 && $out === '' && file_get_contents($init) === $c);
+$calls();
+
+file_put_contents("$S/systemctl.rc", "1\n");
+list($rc, $out, $err) = $helper('--enable');
+check('systemctl failing: --enable exits 1 with the ERR line', $rc == 1
+    && $err === "ERR: systemctl enable --now festival.service failed (exit 1)\n");
+list($rc, $out, $err) = $helper('--disable');
+check('systemctl failing: --disable exits 1 with the ERR line', $rc == 1
+    && $err === "ERR: systemctl disable --now festival.service failed (exit 1)\n");
+@unlink("$S/systemctl.rc");
+$calls();
+
+unlink($init);
+symlink("$S/other.scm", $init);
+file_put_contents("$S/other.scm", "x\n");
+list($rc, $out, $err) = $helper('--enable');
+check('init file as a symlink: refused (FATAL, exit 1), target untouched, nothing run',
+    $rc == 1 && $err === "FATAL: $init not found\n" && file_get_contents("$S/other.scm") === "x\n" && $calls() === '', $err);
+unlink($init);
+list($rc, $out, $err) = $helper('--enable');
+check('init file missing: FATAL, exit 1, nothing run', $rc == 1 && $err === "FATAL: $init not found\n" && $calls() === '');
+
+/* --- the module agrees with the helper --------------------------------------------- */
+if (!function_exists('_tr')) { function _tr($s) { return $s; } }
+require_once "$repo/modules/festival/libs/paloSantoFestival.class.php";
+$rp = (new ReflectionClass('paloSantoFestival'))->getProperty('_festivalBinaries');
+check('module: looks for the binary the helper and the unit use (/usr/bin/festival only)',
+    $rp->getValue(new paloSantoFestival()) === array('/usr/bin/festival'));
+file_put_contents("$S/sc-active", "#!/bin/sh\necho \"\$*\" >> '$log'\nexit 0\n");
+file_put_contents("$S/sc-inactive", "#!/bin/sh\necho \"\$*\" >> '$log'\nexit 3\n");
+chmod("$S/sc-active", 0755);
+chmod("$S/sc-inactive", 0755);
+$f = new paloSantoFestival(array($bin), "$S/sc-active");
+check('module: running when festival.service is active', $f->isFestivalActivated() === TRUE
+    && $calls() === "is-active --quiet festival.service\n");
+$f = new paloSantoFestival(array($bin), "$S/sc-inactive");
+check('module: not running when festival.service is inactive', $f->isFestivalActivated() === FALSE);
+$f = new paloSantoFestival(array("$S/none"), "$S/sc-active");
+$calls();
+check('module: not installed -> not running, systemctl not asked', $f->isFestivalActivated() === FALSE && $calls() === '');
+
+echo $failures ? "FAILED: $failures (scratch kept: $S)\n" : "ALL PASS\n";
+if (!$failures) exec('rm -rf '.escapeshellarg($S));
+exit($failures ? 1 : 0);

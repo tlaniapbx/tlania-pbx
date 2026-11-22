@@ -2,19 +2,23 @@
 Description=Festival text-to-speech server for Asterisk TTS
 Documentation=man:festival(1)
 After=network.target
-# festival no está empaquetado para EL10 (ni para EPEL 10): la unidad no hace nada hasta que
-# los binarios se instalen a mano. Se habilita desde la página Festival de Tlania.
-ConditionPathExists=/usr/bin/festival_server
+# Debian's festival package ships /usr/bin/festival but no server unit: this one is Tlania's.
+# It does nothing until festival is installed; it is enabled from the Festival page of Tlania.
+ConditionPathExists=/usr/bin/festival
 
 [Service]
 Type=simple
 User=asterisk
 Group=asterisk
-ExecStart=/usr/bin/festival_server -l /var/log/festival
+# Tlania's init file (server settings and tts_textasterisk); festival's own files are not edited
+ExecStart=/usr/bin/festival --server /etc/tlania/festival/tlania.scm
 Restart=on-failure
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full
+# The festival server evaluates any Scheme a client sends: loopback clients only
+IPAddressAllow=localhost
+IPAddressDeny=any
 
 [Install]
 WantedBy=multi-user.target

@@ -27,9 +27,16 @@ junto con los forks `framework`, `firstboot`, `config_helpers` y `tlaniaPBX`.
 
 - Las dependencias son paquetes, no rutas (`procps-ng` en lugar de `/sbin/pidof`, `util-linux`
   para `runuser`/`setsid`).
-- `festival` y `picotts` no existen para EL10 ni EPEL 10, así que son `Suggests`: el módulo
-  festival muestra "no instalado" y los AGI de voz siguen la llamada sin él. Festival se maneja
-  con una unidad systemd (`festival.service`, deshabilitada por defecto), no con SysV.
+- Festival: el paquete `festival` de Debian 13 trae `/usr/bin/festival`, pero no el servidor
+  `festival_server` ni una unidad. Tlania ejecuta el servidor con su propia unidad
+  `festival.service` (deshabilitada por defecto; se habilita desde la página Festival):
+  `festival --server /etc/tlania/festival/tlania.scm`, como el usuario `asterisk` y solo para
+  clientes de la propia máquina (puerto 1314). Ese archivo de Tlania trae la función
+  `tts_textasterisk` que usa la aplicación `Festival()` de Asterisk; los archivos del paquete
+  festival no se modifican. Sin `festival` instalado, el módulo muestra "no instalado" y los AGI
+  de voz siguen la llamada sin él; `picotts` es opcional.
+- La configuración de vsftpd va en `/etc/vsftpd.conf` y la del proxy websocket en
+  `/etc/apache2/conf-available/wstunnel-asterisk.conf`.
 - `tlania-my_extension` y `tlania-system` ya están portados en sus propios forks, pero no
   figuran como dependencias hasta que haya un repositorio EL10 firmado que los publique (los
   paquetes el8 tienen una firma SHA1 que EL10 rechaza).

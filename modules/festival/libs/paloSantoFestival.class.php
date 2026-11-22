@@ -36,19 +36,28 @@ class paloSantoFestival{
      *
      */
     /**
-     * Ubicaciones donde se busca el binario de festival. Festival no está
-     * empaquetado para EL10 ni para EPEL 10, por lo que puede faltar por completo.
+     * Festival binary looked for: the one festival.service runs and the privileged helper
+     * checks (/usr/bin/festival of Debian's festival package), so the page, the helper and
+     * the unit agree on "installed".
      *
      * @var array
      */
     private $_festivalBinaries;
 
-    function __construct(?array $festivalBinaries = NULL)
+    /**
+     * systemctl used to ask whether festival.service (the unit the helper drives) is active
+     *
+     * @var string
+     */
+    private $_systemctl;
+
+    function __construct(?array $festivalBinaries = NULL, $systemctl = '/usr/bin/systemctl')
     {
         $this->errMsg = "";
         $this->_festivalBinaries = is_null($festivalBinaries)
-            ? array('/usr/bin/festival', '/usr/local/bin/festival')
+            ? array('/usr/bin/festival')
             : $festivalBinaries;
+        $this->_systemctl = $systemctl;
     }
 
     /**
@@ -111,16 +120,14 @@ class paloSantoFestival{
     {
         if (!$this->isFestivalInstalled()) return FALSE;
 
-        // Buscar un proceso festival en ejecución en /proc en lugar de lanzar
-        // pidof (su ruta difiere entre versiones de EL).
-        $procs = @scandir('/proc');
-        if (!is_array($procs)) return FALSE;
-        foreach ($procs as $pid) {
-            if (!ctype_digit($pid)) continue;
-            $comm = @file_get_contents("/proc/$pid/comm");
-            if ($comm !== FALSE && trim($comm) == 'festival') return TRUE;
-        }
-        return FALSE;
+        // The server is the unit the helper enables and starts: ask systemd (argv, no shell)
+        // instead of looking for any process named festival.
+        $null = array('file', '/dev/null', 'r+');
+        $pipes = NULL;
+        $proc = @proc_open(array($this->_systemctl, 'is-active', '--quiet', 'festival.service'),
+            array(0 => $null, 1 => $null, 2 => $null), $pipes);
+        if (!is_resource($proc)) return FALSE;
+        return (proc_close($proc) == 0);
     }
 
     /**

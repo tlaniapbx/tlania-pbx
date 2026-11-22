@@ -128,10 +128,11 @@ check('qr_batch: DSN user and password are rawurlencode()d',
     preg_match("/rawurlencode\(\\\$arrAMP\['AMPDBPASS'\]\['valor'\]\)/", $src) === 1);
 
 check('no PHP messages', count($php_messages) == 0, implode("\n  ", $php_messages));
-/* festival no se distribuye en EL10: la página apunta al motor TTS flite */
+/* Debian 13 ships festival: the not-installed notice asks for the festival package (no EL/EPEL wording) */
 $fest = file_get_contents(dirname(__DIR__).'/modules/festival/index.php');
-check('festival: the not-installed notice points to the flite TTS engine',
-	substr_count($fest, 'with the flite engine (package flite, from EPEL)') === 2);
+check('festival: the not-installed notice asks for the festival package',
+	substr_count($fest, '_tr("Install the festival package to use text to speech.")') === 2
+	&& strpos($fest, 'EPEL') === FALSE && strpos($fest, 'AlmaLinux') === FALSE);
 
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

@@ -36,5 +36,6 @@ $arrLangModule = array(
     "Festival could not be deactivated" => "Festival no pudo ser desactivado",
     "Dismiss" => "Descartar",
     "Festival is not installed" => "Festival no está instalado",
+    "Install the festival package to use text to speech." => "Instale el paquete festival para usar texto a voz.",
 );
 ?>

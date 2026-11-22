@@ -9,6 +9,6 @@
         <div class="hlp_figures"><img src="../modules/{$node_id}/images/uk_hlp_festival.png" border="0" />
         <p>Зображення 1</p></div>
         <br />
-        <p>Якщо файл /usr/share/festival/festival.scm не налаштований належним чином, при ввімкненні сервісу це буде зроблено автоматично.</p>
+        <p>Якщо файл /etc/tlania/festival/tlania.scm не налаштований належним чином, при ввімкненні сервісу це буде зроблено автоматично.</p>
     </body>
 </html>
