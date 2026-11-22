@@ -1,0 +1,36 @@
+#!/usr/bin/make -f
+# tlania-pbx: PHP modules, AGI scripts, music on hold and configuration files; nothing to
+# compile. The repository tests run in CI (.github/ci/deb13.sh), never during the package build.
+
+PKG := debian/tlania-pbx
+INST := usr/share/tlania/module_installer/tlania-pbx
+
+%:
+	dh $@
+
+override_dh_auto_build override_dh_auto_test:
+	:
+
+# the hook names the unversioned installer directory (the spec substituted a versioned one);
+# the build tools of PHP QR Code (merge scripts) are not used at run time (phpqrcode.php is
+# the merged library) and are left out
+execute_after_dh_install:
+	rm -rf $(PKG)/var/www/html/modules/qr_batch/libs/phpqrcode/tools
+	install -D -m 0755 setup/usr/share/tlania/post-install-amp.d/50-pbx-sso \
+		$(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso
+	sed -i 's|@PBX_INSTALLER@|/$(INST)/setup/installer.php|' \
+		$(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso
+
+# festival.service is installed disabled: the Festival page enables it through the
+# privileged helper. debhelper never enables it, restarts it on upgrade only when enabled
+# (deb-systemd-invoke skips disabled units), stops it on remove and forgets it on purge (R8)
+override_dh_installsystemd:
+	dh_installsystemd --no-enable festival.service
+
+# dh_fixperms keeps stray x bits outside /usr/share: module files and data are 0644; the AGI
+# scripts, the cron job, the privileged helper and the hook run
+execute_after_dh_fixperms:
+	find $(PKG)/var/www/html/modules $(PKG)/$(INST) $(PKG)/var/lib/asterisk/moh \
+		$(PKG)/etc/apache2 $(PKG)/etc/tlania -type f -exec chmod 0644 {} +
+	chmod 0755 $(PKG)/var/lib/asterisk/agi-bin/* $(PKG)/etc/cron.daily/asterisk_cleanup \
+		$(PKG)/usr/share/tlania/privileged/* $(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso

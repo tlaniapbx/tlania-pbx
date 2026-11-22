@@ -6,13 +6,13 @@
 #   setsid -w runuser -u asterisk -- /usr/bin/php <module_installer>/setup/installer.php --sso-only
 # (as the %post does) and installs only the SSO file, idempotently.
 # The admin directory seam (TLANIA_PBX_ADMIN_DIR) is honoured only with TLANIA_SCRIPTLET_TEST=1.
-# Runs installer.php --sso-only and the hook against stubs; any user except root.
+# Runs installer.php --sso-only and the hook against stubs; any user except root. The hook as
+# built in the .deb of $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh) is checked too.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
 installer=$repo/setup/installer.php
 hook_src=$repo/setup/usr/share/tlania/post-install-amp.d/50-pbx-sso
-spec=$repo/tlania-pbx.spec
 sso_src=$repo/setup/var/www/html/admin/tlania_tlaniapbx_auth.php
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 pass=0; fail=0
@@ -90,17 +90,23 @@ hook "$tmp/admin"
 [ "$rc" != 0 ] && grep -q "$tmp/none/installer.php" <<< "$out" && ok "installer missing: hook fails and says so" \
     || bad "installer missing: rc $rc $out"
 
-# --- spec ---
-body=$(sed '/^%changelog/,$d' "$spec")
-files=$(sed -n '/^%files/,/^%changelog/p' "$spec")
-grep -q "@PBX_INSTALLER@" <<< "$body" && grep -q '/usr/share/tlania/module_installer/%{name}-%{version}-%{release}/setup/installer.php' <<< "$body" \
-    && ok "spec: the hook gets the versioned installer.php path at build" || bad "spec: placeholder not substituted"
-grep -Eq 'install (-D )?-m 0?755 .*post-install-amp\.d/50-pbx-sso' <<< "$body" && ok "spec: hook installed mode 0755" \
-    || bad "spec: hook not installed 0755"
-grep -Eq '^%attr\(0755, ?root, ?root\) /usr/share/tlania/post-install-amp\.d/50-pbx-sso$' <<< "$files" \
-    && ok "%files: hook root:root 0755" || bad "%files: hook missing"
-grep -Eq '^%dir %attr\(0755, ?root, ?root\) /usr/share/tlania/post-install-amp\.d$' <<< "$files" \
-    && ok "%files: hook directory root:root 0755" || bad "%files: hook directory missing"
+# --- the hook in the built package ---
+ver=$(dpkg-parsechangelog -l "$repo/debian/changelog" -S Version 2>/dev/null)
+deb=${TLANIA_DEB_DIR:-}/tlania-pbx_${ver}_all.deb
+if [ -n "${TLANIA_DEB_DIR:-}" ] && [ -f "$deb" ]; then
+    list=$(dpkg-deb -c "$deb")
+    built=$(dpkg-deb --fsys-tarfile "$deb" | tar -xO ./usr/share/tlania/post-install-amp.d/50-pbx-sso)
+    grep -qx "installer='/usr/share/tlania/module_installer/tlania-pbx/setup/installer.php'" <<< "$built" \
+        && ok "deb: the hook gets the unversioned installer.php path at build" || bad "deb: placeholder not substituted"
+    grep -Eq '^-rwxr-xr-x root/root .* \./usr/share/tlania/post-install-amp\.d/50-pbx-sso$' <<< "$list" \
+        && ok "deb: hook root:root 0755" || bad "deb: hook missing or not 0755"
+    grep -Eq '^drwxr-xr-x root/root .* \./usr/share/tlania/post-install-amp\.d/$' <<< "$list" \
+        && ok "deb: hook directory root:root 0755" || bad "deb: hook directory missing"
+    grep -q '\./usr/share/tlania/module_installer/tlania-pbx/setup/var/www/html/admin/tlania_tlaniapbx_auth.php$' <<< "$list" \
+        && ok "deb: SSO source in the installer directory" || bad "deb: SSO source missing"
+else
+    bad "built package tlania-pbx_${ver}_all.deb in TLANIA_DEB_DIR='${TLANIA_DEB_DIR:-}'"
+fi
 
 echo "pass=$pass fail=$fail"
 [ "$fail" = 0 ]

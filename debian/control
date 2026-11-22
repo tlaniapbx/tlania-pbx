@@ -1,0 +1,43 @@
+Source: tlania-pbx
+Section: comm
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlania-pbx
+Vcs-Browser: https://github.com/tlaniapbx/tlania-pbx
+Vcs-Git: https://github.com/tlaniapbx/tlania-pbx.git -b debian13
+
+Package: tlania-pbx
+Architecture: all
+Depends: ${misc:Depends},
+         php-cli,
+         php8.4-cli,
+         php8.4-sqlite3,
+         procps,
+         psmisc,
+         sqlite3,
+         tlania-config-helpers (>= 5.0.0.10),
+         tlania-framework (>= 5.0.0.31),
+         tlaniapbx (>= 2.12.0.27),
+         vsftpd
+Recommends: perl
+Suggests: festival,
+          libasterisk-agi-perl,
+          libdata-uuid-perl,
+          libdate-manip-perl,
+          libmail-imapclient-perl,
+          libmime-tools-perl,
+          libttspico-utils
+Description: PBX module of the Tlania web interface
+ Adds the PBX menu to the Tlania web interface: the tlaniaPBX
+ configuration, voicemail, recordings, monitoring, conferences, the
+ Asterisk CLI, the file editor, batch extensions and QR provisioning, and
+ the Festival text-to-speech server page.
+ .
+ It also ships the AGI scripts (wake-up calls, weather, conference
+ booking), the music on hold of Tlania, the websocket proxy of the
+ Asterisk web phones for Apache and the single sign-on from the Tlania
+ login into the tlaniaPBX administration. Festival and pico are only
+ suggested: the text-to-speech page and AGI scripts degrade without them.

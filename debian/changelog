@@ -1,0 +1,20 @@
+tlania-pbx (5.0.0.20) trixie; urgency=medium
+
+  * First Debian package (Phase 15, T15.4c). Version 5.0.0.20 continues the
+    RPM numbering (last RPM: 5.0.0-19, decision D24).
+  * Menus, the control_panel_design, trunk and meetme databases and
+    setup/installer.php through the tlania-framework dpkg trigger
+    (module.conf, D25): installer=always, the legacy menu id endpoints_batch
+    is removed by menu_obsolete; data deleted only on purge (D40).
+  * Installer directory without version:
+    /usr/share/tlania/module_installer/tlania-pbx; the post-install-amp hook
+    50-pbx-sso names that path.
+  * The Apache websocket proxy conf is enabled with apache2_invoke enconf
+    (T14.4); festival.service is Tlania's own unit (Debian's festival ships
+    none), installed disabled and enabled from the Festival page;
+    /var/log/festival comes from tmpfiles.d.
+  * Dropped (R6): the sed of the vsftpd configuration, which only repaired
+    installs of old Elastix packages; /etc/vsftpd.conf belongs to vsftpd.
+  * The Obsoletes/Provides of the old package names are dropped (R3).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 05:49:20 -0600

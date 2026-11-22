@@ -1,0 +1,2 @@
+# log directory of Tlania's festival server (festival.service runs as asterisk)
+d /var/log/festival 0755 asterisk asterisk -

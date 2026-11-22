@@ -1,85 +1,30 @@
 #!/bin/bash
-# Comprobaciones estáticas de empaquetado de tlania-pbx en EL10 (AlmaLinux 10, dnf, systemd).
-# Uso: bash tests/packaging_test.sh   (desde cualquier lugar; termina con 1 ante cualquier FAIL)
+# shellcheck disable=SC2016,SC2317,SC2034  # dcheck() evaluates its condition text later, in eval (variables are read there)
+# Built .deb of tlania-pbx (R2-R9; T15.4c) plus static checks of setup/installer.php, the
+# festival helper, its unit and the cron job. Package checks read the package itself with
+# dpkg-deb (no spec parsing). Packages: $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh).
+# Fails, never skips, when it is unset.
+# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/packaging_test.sh
 set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-# capa de pruebas docker: tlania-distro/docker, junto a este repositorio en el workspace
-DOCKER_DIR=$(cd "$REPO/.." && pwd)/tlania-distro/docker
-SPEC=$REPO/tlania-pbx.spec
 INSTALLER=$REPO/setup/installer.php
 FESTIVAL=$REPO/setup/usr/share/tlania/privileged/festival
 UNIT=$REPO/setup/etc/systemd/system/festival.service
 CRON=$REPO/setup/etc/cron.daily/asterisk_cleanup
 
-fails=0
-pass() { echo "PASS: $*"; }
+fails=0; passes=0
+pass() { echo "PASS: $*"; passes=$((passes + 1)); }
 fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
-# check "descripción" comando...: PASS cuando el comando tiene éxito
+# check "description" command...: PASS when the command succeeds
 check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
-# refute "descripción" comando...: PASS cuando el comando falla (patrón ausente)
+# refute "description" command...: PASS when the command fails (pattern absent)
 refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
+# dcheck "description" 'condition': PASS when the condition text, evaluated, succeeds
+dcheck() { if eval "$2" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
+finish() { echo "tests: pass=$passes fail=$fails"; [ "$fails" -eq 0 ]; exit $?; }
 
-# Spec sin %changelog (el historial puede mencionar cosas eliminadas).
-BODY=$(mktemp)
-trap 'rm -f "$BODY"' EXIT
-sed '/^%changelog/,$d' "$SPEC" > "$BODY"
-# Solo la sección %files.
-FILES=$(sed -n '/^%files/,/^%changelog/p' "$SPEC")
-
-# --- spec: actualización desde el paquete con el nombre anterior (D5) ---
-check "spec: Release 19" grep -Eq '^Release:[[:space:]]*19$' "$BODY"
-check "spec: %changelog entry 5.0.0-19 (F1 SSO hook)" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-19$' "$SPEC"
-check "spec: %changelog entry 5.0.0-18 (T6.11 licensing)" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-18$' "$SPEC"
-check "spec: obsoletes the old package name up to this release" \
-    grep -Eq '^Obsoletes:[[:space:]]*issabel-pbx[[:space:]]*<[[:space:]]*5\.0\.0-17$' "$BODY"
-check "spec: provides the old package name" \
-    grep -Eq '^Provides:[[:space:]]*issabel-pbx[[:space:]]*=[[:space:]]*%\{version\}-%\{release\}$' "$BODY"
-check "spec: keeps Obsoletes elastix-pbx" grep -Eq '^Obsoletes:[[:space:]]*elastix-pbx$' "$BODY"
-check "spec: %changelog entry for the rename" grep -Eq '^\* Sat Nov 21 2026 .* - 5\.0\.0-17$' "$SPEC"
-
-# --- spec: dependencies ---
-refute "spec: no file requires on /bin or /sbin paths" \
-    grep -Eq '^(Requires|Requires\([a-z,]+\)):[[:space:]]*/(s?bin)/' "$BODY"
-for pkg in festival picotts tlania-my_extension tlania-system; do
-    refute "spec: $pkg is not a hard Requires" \
-        grep -Eq "^Requires(\([a-z,]+\))?:[[:space:]]*$pkg([[:space:]]|$)" "$BODY"
-done
-# ni siquiera dependencias débiles: dnf trae sus builds de el8, cuya clave SHA1 EL10 rechaza
-refute "spec: no dependency on the unported tlania-my_extension" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*tlania-my_extension' "$BODY"
-refute "spec: no dependency on the unported tlania-system" grep -Eq '^(Requires|Recommends|Suggests)(\([a-z]+\))?:.*tlania-system' "$BODY"
-refute "spec: no hard Requires on perl modules" grep -Eq '^Requires:[[:space:]]*perl\(' "$BODY"
-check "spec: perl deps of the AGIs are not auto-required" grep -q '__requires_exclude_from' "$BODY"
-check "spec: requires util-linux (runuser, setsid)" grep -Eq '^Requires(\([a-z,]+\))?:[[:space:]]*util-linux' "$BODY"
-
-# --- spec: SysV, servicio, chown, /tmp ---
-refute "spec: no /etc/init.d" grep -q 'init\.d' "$BODY"
-refute "spec: no chkconfig" grep -q 'chkconfig' "$BODY"
-refute "spec: no 'service' command" grep -Eq '(^|[;&|`[:space:]])service[[:space:]]+[a-z]' "$BODY"
-refute "spec: no chown -R" grep -Eq 'chown[[:space:]]+(-[a-zA-Z]*R|.*[[:space:]]-R)' "$BODY"
-refute "spec: no chown user.group syntax" grep -Eq 'chown[[:space:]].*asterisk\.asterisk' "$BODY"
-refute "spec: no /tmp/ paths" grep -q '/tmp/' "$BODY"
-refute "spec: no sqlite3 CLI in scriptlets" grep -Eq '^[^#]*sqlite3[[:space:]]+\$' "$BODY"
-check "spec: installer.php runs as asterisk without a shell" \
-    grep -Eq 'setsid -w runuser -u asterisk -- /usr/bin/php [^ ]*/setup/installer\.php' "$BODY"
-check "spec: uses systemctl" grep -q 'systemctl' "$BODY"
-
-# --- spec: archivos muertos ---
-refute "spec: no asterisk.reload" grep -q 'asterisk\.reload' "$BODY"
-refute "spec: no migrationFilesMonitor" grep -q 'migrationFilesMonitor' "$BODY"
-refute "spec: no sip_notify_custom" grep -q 'sip_notify_custom' "$BODY"
-refute "spec: nothing installed under /bin" grep -Eq 'BUILD_ROOT/bin|buildroot}/bin' "$BODY"
-
-# --- spec: %files ---
-refute "%files: does not claim /var/www/html/*" grep -Eq '^(%\{_localstatedir\}|/var)/www/html/\*' <<<"$FILES"
-refute "%files: does not claim /var/www/html/admin as a directory" \
-    grep -Eq '^(%dir[[:space:]]+)?(%attr\([^)]*\)[[:space:]]+)?/var/www/html/admin/?$' <<<"$FILES"
-refute "%files: nothing under /var/www/html/admin (rpm would create it root-owned)" grep -q '/var/www/html/admin' <<<"$FILES"
-check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$REPO/setup/installer.php"
-check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$REPO/setup/installer.php"
-refute "spec: the SSO source is not removed before setup/ goes to module_installer" grep -Eq '^rm -rf setup/var([[:space:]]|/www|$)' "$REPO/tlania-pbx.spec"
-check "%files: lists festival.service" grep -q 'festival.service' <<<"$FILES"
-refute "%files: no /var/lib/asterisk/* glob" grep -Eq '^/var/lib/asterisk/\*' <<<"$FILES"
+check "menu.xml: well-formed" php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);' "$REPO/menu.xml"
 
 # --- installer.php ---
 refute "installer: no shell execution functions" \
@@ -89,14 +34,14 @@ refute "installer: no chan_sip config files" grep -Eq 'sip_custom|sip_registrati
 refute "installer: no /tmp paths" grep -q '/tmp' "$INSTALLER"
 check "installer: php -l" php -l "$INSTALLER"
 
-# --- helper privilegiado de festival ---
+# --- festival privileged helper ---
 check "festival helper: uses systemctl" grep -q '/usr/bin/systemctl' "$FESTIVAL"
 refute "festival helper: no chkconfig/service" grep -Eq 'chkconfig|/sbin/service' "$FESTIVAL"
 refute "festival helper: no shell-string execution" \
     grep -Eq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(|`' "$FESTIVAL"
 check "festival helper: php -l" php -l "$FESTIVAL"
 
-# --- unidad systemd / cron ---
+# --- systemd unit / cron ---
 check "festival.service exists" test -f "$UNIT"
 check "festival.service runs as asterisk" grep -q '^User=asterisk' "$UNIT"
 check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
@@ -107,26 +52,101 @@ for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/
     refute "removed: $f" test -e "$REPO/$f"
 done
 refute "removed: setup/etc/asterisk/sip_notify_custom_*.conf" compgen -G "$REPO/setup/etc/asterisk/sip_notify_custom*"
+check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$INSTALLER"
+check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$INSTALLER"
 
-# --- capa de pruebas docker (tlania-distro/docker del workspace, junto al repositorio) ---
-if [[ -d $DOCKER_DIR ]]; then
-    check "docker: pbxmodule Dockerfile builds FROM the tlaniapbx image" \
-        grep -Eq '^ARG BASE_IMAGE=[a-z0-9._-]+/tlaniapbx:alma10$' "$DOCKER_DIR/pbxmodule/Dockerfile"
-    check "docker: Makefile has a pbxmodule target" grep -Eq '^pbxmodule:' "$DOCKER_DIR/Makefile"
-else
-    echo "SKIP: docker test layer ($DOCKER_DIR not present)"
-fi
+# --- the built package -------------------------------------------------------------------------
+P=tlania-pbx
+[ -n "${TLANIA_DEB_DIR:-}" ] || { fail "TLANIA_DEB_DIR names the directory of the built packages"; finish; }
+ver=$(dpkg-parsechangelog -l "$REPO/debian/changelog" -S Version 2>/dev/null)
+deb=$TLANIA_DEB_DIR/${P}_${ver}_all.deb
+[ -f "$deb" ] || { fail "built package $(basename "$deb") in $TLANIA_DEB_DIR"; finish; }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+dpkg-deb -c "$deb" | awk '{ print $1, $2, $6 }' | sed 's| \./| /|' > "$T/list"
+dpkg-deb -e "$deb" "$T/ctl"
+# maintainer scripts without their comments (they explain what was dropped and why)
+for s in preinst postinst prerm postrm; do [ -f "$T/ctl/$s" ] && sed 's/^[[:space:]]*#.*//' "$T/ctl/$s" > "$T/ctl/$s.code"; done
+dpkg-deb -x "$deb" "$T/root"
+has()   { awk '{ print $3 }' "$T/list" | grep -qx "$1"; }
+mode()  { awk -v p="$1" '$3 == p { print $1 }' "$T/list"; }
+field() { dpkg-deb -f "$deb" "$1"; }
+inst=/usr/share/tlania/module_installer/$P
 
-# --- herramientas RPM opcionales ---
-if command -v rpmspec >/dev/null 2>&1; then
-    check "rpmspec -P parses the spec" rpmspec -P "$SPEC"
-else
-    echo "SKIP: rpmspec not installed on this host"
-fi
+# control fields (D24, R1-R3)
+dcheck "version continues the RPM line (5.0.0-19 -> 5.0.0.20 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.20'
+dcheck "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$REPO/debian/changelog" -S Distribution)" = trixie ]'
+dcheck "source format 3.0 (native)" '[ "$(cat "$REPO/debian/source/format")" = "3.0 (native)" ]'
+dcheck "Architecture: all" '[ "$(field Architecture)" = all ]'
+dcheck "Section: comm" '[ "$(field Section)" = comm ]'
+dep=$(field Depends)
+for p in tlania-framework tlania-config-helpers tlaniapbx vsftpd php-cli php8.4-cli php8.4-sqlite3 psmisc sqlite3 procps; do
+    dcheck "Depends names $p" 'tr "," "\n" <<< "$dep" | grep -qE "^ *$p( |\$)"'
+done
+dcheck "Depends: tlania-framework (>= 5.0.0.31) (corrected module trigger)" 'grep -q "tlania-framework (>= 5.0.0.31)" <<< "$dep"'
+dcheck "Depends: tlaniapbx (>= 2.12.0.27)" 'grep -q "tlaniapbx (>= 2.12.0.27)" <<< "$dep"'
+sug=$(field Suggests)
+for p in festival libttspico-utils libasterisk-agi-perl libdate-manip-perl libdata-uuid-perl libmail-imapclient-perl libmime-tools-perl; do
+    dcheck "Suggests names $p" 'tr "," "\n" <<< "$sug" | grep -qE "^ *$p( |\$)"'
+done
+dcheck "festival and pico only suggested (TTS degrades without them)" '! grep -qE "festival|pico" <<< "$dep"'
 
-echo "----"
-if [[ $fails -gt 0 ]]; then
-    echo "$fails check(s) failed"
-    exit 1
-fi
-echo "all checks passed"
+# contents (R7, R9, D25)
+modconf=$(cat "$T/root$inst/module.conf" 2>/dev/null)
+dcheck "installer directory without version: menu.xml, module.conf, installer.php, db.info" \
+    'has "$inst/menu.xml" && has "$inst/module.conf" && has "$inst/setup/installer.php" && has "$inst/setup/db/db.info"'
+dcheck "installer directory: extensions_override and the SSO source installer.php copies" \
+    'has "$inst/setup/extensions_override_tlania.conf" && has "$inst/setup/var/www/html/admin/tlania_tlaniapbx_auth.php"'
+dcheck "module.conf: menu_remove=pbxconfig" 'grep -qx "menu_remove=pbxconfig" <<< "$modconf"'
+dcheck "module.conf: menu_obsolete=endpoints_batch" 'grep -qx "menu_obsolete=endpoints_batch" <<< "$modconf"'
+dcheck "module.conf: installer=always" 'grep -qx "installer=always" <<< "$modconf"'
+dcheck "module.conf: db=setup/db" 'grep -qx "db=setup/db" <<< "$modconf"'
+for m in asterisk_cli conference extensions_batch festival file_editor monitoring qr_batch recordings userlist voicemail; do
+    dcheck "module $m under /var/www/html/modules" 'has /var/www/html/modules/$m/'
+done
+dcheck "nothing under /var/www/html/admin (owned by install_amp as asterisk)" '! awk "{print \$3}" "$T/list" | grep -q "^/var/www/html/admin"'
+dcheck "AGI scripts in /var/lib/asterisk/agi-bin, 0755" '[ "$(mode /var/lib/asterisk/agi-bin/wakeup.php)" = -rwxr-xr-x ] && [ "$(mode /var/lib/asterisk/agi-bin/hangup.agi)" = -rwxr-xr-x ]'
+dcheck "music on hold in /var/lib/asterisk/moh, 0644" '[ "$(mode /var/lib/asterisk/moh/fpm-sunshine.wav)" = -rw-r--r-- ]'
+dcheck "MOH names differ from tlania-asterisk-moh (opsound 2.03: macroform-*, manolo_camp-*, reno_project-*)" \
+    '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/(macroform|manolo_camp|reno_project)-"'
+dcheck "privileged helper festival 0755" '[ "$(mode /usr/share/tlania/privileged/festival)" = -rwxr-xr-x ]'
+dcheck "post-install-amp hook 50-pbx-sso 0755" '[ "$(mode /usr/share/tlania/post-install-amp.d/50-pbx-sso)" = -rwxr-xr-x ]'
+dcheck "hook: the unversioned installer.php path replaced the placeholder at build" \
+    'grep -qx "installer='"'"'$inst/setup/installer.php'"'"'" "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso" && ! grep -q @PBX_INSTALLER@ "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso"'
+dcheck "cron job /etc/cron.daily/asterisk_cleanup 0755" '[ "$(mode /etc/cron.daily/asterisk_cleanup)" = -rwxr-xr-x ]'
+dcheck "Apache conf in conf-available (T14.4)" 'has /etc/apache2/conf-available/wstunnel-asterisk.conf'
+dcheck "festival.service in /usr/lib/systemd/system" 'has /usr/lib/systemd/system/festival.service'
+dcheck "Tlania festival init file /etc/tlania/festival/tlania.scm" 'has /etc/tlania/festival/tlania.scm'
+dcheck "/var/log/festival from tmpfiles.d (asterisk-owned at run time, R7)" 'grep -qE "^d /var/log/festival 0755 asterisk asterisk" "$T/root/usr/lib/tmpfiles.d/$P.conf"'
+dcheck "conffiles: the Apache conf, the cron job and tlania.scm" \
+    'grep -qx /etc/apache2/conf-available/wstunnel-asterisk.conf "$T/ctl/conffiles" && grep -qx /etc/cron.daily/asterisk_cleanup "$T/ctl/conffiles" && grep -qx /etc/tlania/festival/tlania.scm "$T/ctl/conffiles"'
+dcheck "R6: the package ships no vsftpd file (vsftpd.conf belongs to vsftpd)" '! awk "{print \$3}" "$T/list" | grep -q vsftpd'
+dcheck "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$T/list" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
+dcheck "R7: every file root:root in the archive" '! awk "\$2 != \"root/root\"" "$T/list" | grep -q .'
+dcheck "no world-writable file" '! awk "\$1 ~ /^-.......w/" "$T/list" | grep -q .'
+dcheck "PHP QR Code build tools left out (not used at run time)" '! awk "{print \$3}" "$T/list" | grep -q phpqrcode/tools'
+dcheck "module PHP files and data are not executable" '! awk "\$1 ~ /^-..x/ { print \$3 }" "$T/list" | grep -qE "^/(var/www|usr/share/tlania/module_installer|etc/(apache2|tlania))/"'
+dcheck "no triggers file (a module never declares interest, R5)" '[ ! -e "$T/ctl/triggers" ]'
+
+# maintainer scripts (R4-R6, R8)
+for s in preinst postinst prerm postrm; do
+    [ -f "$T/ctl/$s" ] || continue
+    dcheck "$s: shellcheck -s sh clean" 'shellcheck -s sh "$T/ctl/$s"'
+    dcheck "$s: set -e" 'grep -qx "set -e" "$T/ctl/$s"'
+    dcheck "$s: never runs the menu/DB tools (R5)" '! grep -qE "tlania-(menumerge|menuremove|dbprocess)|installer\.php" "$T/ctl/$s.code"'
+    dcheck "$s: R6: never edits vsftpd.conf" '! grep -q vsftpd "$T/ctl/$s.code"'
+    dcheck "$s: R8: no hand-written systemctl enable" '! grep -qE "systemctl (--[a-z-]+ )*enable" "$T/ctl/$s.code"'
+done
+dcheck "postinst: dialplan reload as asterisk, only when asterisk.service is active, non-fatal" \
+    'grep -q "is-active --quiet asterisk.service" "$T/ctl/postinst" && grep -q "runuser -u asterisk -- /usr/sbin/asterisk -rx \"dialplan reload\"" "$T/ctl/postinst"'
+dcheck "postinst: enables wstunnel-asterisk with apache2_invoke enconf" 'grep -q "apache2_invoke enconf wstunnel-asterisk" "$T/ctl/postinst"'
+dcheck "prerm remove: disables wstunnel-asterisk" 'grep -q "apache2_invoke disconf wstunnel-asterisk" "$T/ctl/prerm"'
+dcheck "festival.service: never enabled by the package (only re-enabled when it was enabled, from the Festival page)" \
+    '[ "$(grep -c "deb-systemd-helper enable .festival.service" "$T/ctl/postinst")" = "$(grep -A2 "was-enabled .festival.service" "$T/ctl/postinst" | grep -c "deb-systemd-helper enable")" ]'
+dcheck "festival.service: started only through deb-systemd-invoke (skips a disabled unit)" \
+    '! grep -qE "systemctl (--[a-z-]+ )*(start|restart)" "$T/ctl/postinst.code"'
+dcheck "festival.service: stopped on remove and purged by debhelper" \
+    'grep -q "deb-systemd-invoke stop .*festival.service" "$T/ctl/prerm" && grep -q "deb-systemd-helper purge .*festival.service" "$T/ctl/postrm"'
+dcheck "postrm purge files the purge request and activates the trigger" \
+    'grep -q "$P.purge" "$T/ctl/postrm" && grep -q "dpkg-trigger --no-await /usr/share/tlania/module_installer" "$T/ctl/postrm"'
+dcheck "postrm handles every case of \$1 (R4)" 'grep -qE "remove\|upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|disappear\)" "$T/ctl/postrm"'
+finish

@@ -1,0 +1,14 @@
+modules/* var/www/html/modules
+menu.xml usr/share/tlania/module_installer/tlania-pbx
+module.conf usr/share/tlania/module_installer/tlania-pbx
+setup/installer.php usr/share/tlania/module_installer/tlania-pbx/setup
+setup/db usr/share/tlania/module_installer/tlania-pbx/setup
+setup/extensions_override_tlania.conf usr/share/tlania/module_installer/tlania-pbx/setup
+setup/var usr/share/tlania/module_installer/tlania-pbx/setup
+setup/asterisk/agi-bin/* var/lib/asterisk/agi-bin
+setup/asterisk/moh/* var/lib/asterisk/moh
+setup/usr/share/tlania/privileged/* usr/share/tlania/privileged
+setup/etc/cron.daily/asterisk_cleanup etc/cron.daily
+setup/etc/apache2/conf-available/wstunnel-asterisk.conf etc/apache2/conf-available
+setup/etc/tlania/festival/tlania.scm etc/tlania/festival
+setup/etc/systemd/system/festival.service usr/lib/systemd/system

@@ -1,0 +1,101 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tlania-pbx
+Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Source: https://github.com/tlaniapbx/tlania-pbx
+Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
+ License of the component (RPM License field kept): GPL-2.0-only AND GPL-3.0-or-later.
+ Files with the Elastix "GPL Version 2" header are GPL-2.0-only; files with the
+ "version 3 ... or any later version" header are GPL-3.0-or-later.
+ Nothing was relicensed: every file keeps its original license and copyright header.
+ Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+ endorsed by the Debian project.
+
+Files: *
+Copyright: 2026 Evert Daniel Romero Garrido
+           Issabel Foundation and contributors
+           PaloSanto Solutions S.A.
+License: GPL-2.0-only and GPL-3.0-or-later
+
+Files: modules/qr_batch/libs/phpqrcode/*
+Copyright: 2010 Dominik Dzienia
+           2006-2009 Kentaro Fukuchi
+           2002-2006 Phil Karn, KA9Q
+License: LGPL-3.0
+ On Debian systems, the complete text of the GNU Lesser General Public
+ License version 3 can be found in /usr/share/common-licenses/LGPL-3
+ (also shipped as modules/qr_batch/libs/phpqrcode/LICENSE).
+
+Files: modules/qr_batch/themes/default/js/bootstrap-select.js
+       modules/qr_batch/themes/default/css/bootstrap-select.css
+Copyright: 2012-2020 SnapAppointments, LLC
+License: Expat
+
+Files: modules/monitoring/themes/default/js/3_datatables.min.js
+       modules/monitoring/themes/default/css/1_datatables.min.css
+Copyright: 2008-2021 SpryMedia Ltd.
+License: Expat
+
+Files: modules/monitoring/themes/default/js/1_pdfmake.min.js
+Copyright: pdfmake contributors (pdfmake 0.1.36, http://pdfmake.org)
+License: Expat
+
+Files: modules/monitoring/themes/default/js/2_vfs_fonts.js
+       modules/monitoring/themes/default/js/vfs_fonts.LICENSE.txt
+Copyright: 2014 Google Inc. (Roboto 2.0011)
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache License version 2.0 can be
+ found in /usr/share/common-licenses/Apache-2.0.
+
+Files: modules/monitoring/themes/default/js/4_jquery.mark.min.js
+       modules/monitoring/themes/default/js/5_datatables.mark.js
+Copyright: 2014-2017 Julian Motz
+License: Expat
+
+Files: modules/monitoring/themes/default/js/8_jspdf.min.js
+Copyright: 2010-2020 James Hall <james@parall.ax>
+License: Expat
+
+Files: modules/monitoring/themes/default/js/amplitude.min.js
+       modules/monitoring/themes/default/js/amplitude.LICENSE.txt
+Copyright: 521 Dimensions
+License: Expat
+
+Files: setup/asterisk/agi-bin/nv-weather.php
+Copyright: 2006 Ward Mundy
+License: GPL
+ THIRD_PARTY.md lists Nerd Vittles Weather as GPL; the bundled file states
+ only "(c) Copyright Ward Mundy, 2006. All rights reserved." and names no
+ license version. On Debian systems, the complete texts of the GNU General
+ Public License versions 2 and 3 can be found in /usr/share/common-licenses.
+
+License: GPL-2.0-only
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in /usr/share/common-licenses/GPL-2.
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option)
+ any later version.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.

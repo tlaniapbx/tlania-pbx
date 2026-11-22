@@ -1,0 +1,36 @@
+#!/bin/sh
+# postinst of tlania-pbx (R4, R6, R8; D25, D26). Nothing here edits a file of another
+# package: the old sed on the vsftpd configuration (a repair of Elastix installs) is dropped
+# and /etc/vsftpd.conf stays as vsftpd ships it. Menus, databases and setup/installer.php:
+# tlania-framework trigger (R5). festival.service: debhelper (installed disabled).
+set -e
+
+case "$1" in
+    configure)
+        # the websocket proxy of the Asterisk web phones (T14.4); the helper keeps the
+        # conf disabled when an administrator disabled it
+        if [ -e /usr/share/apache2/apache2-maintscript-helper ]; then
+            # shellcheck source=/dev/null
+            . /usr/share/apache2/apache2-maintscript-helper
+            apache2_invoke enconf wstunnel-asterisk
+        fi
+
+        # load the dialplan files of this package when Asterisk is running (as asterisk, in
+        # its own session; a failure never fails the package)
+        if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet asterisk.service; then
+            setsid -w runuser -u asterisk -- /usr/sbin/asterisk -rx "dialplan reload" >/dev/null 2>&1 || true
+        fi
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure|triggered)
+        ;;
+
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

@@ -1,0 +1,6 @@
+# Tlania is a web application whose document root is /var/www/html by design (D28, S-WEB):
+# every module lives in /var/www/html/modules, where the framework loads it from.
+dir-or-file-in-var-www [var/www/*]
+# Apache conf named after what it does, not after the package: the platform layer test
+# (tests/platform_files_test.sh) and the Debian layout of T14.4 refer to this name.
+non-standard-apache2-configuration-name wstunnel-asterisk.conf != tlania-pbx.conf [etc/apache2/conf-available/wstunnel-asterisk.conf]

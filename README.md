@@ -23,11 +23,23 @@ Modernización (rama `modernization`)
 Este fork porta el módulo a **AlmaLinux 10 + PHP 8.5 (Remi) + MariaDB 11.8 + Asterisk 24**,
 junto con los forks `framework`, `firstboot`, `config_helpers` y `tlaniaPBX`.
 
-**Empaquetado (EL10):**
+**Empaquetado (Debian 13, rama `debian13`):**
 
-- Las dependencias son paquetes, no rutas (`procps-ng` en lugar de `/sbin/pidof`, `util-linux`
-  para `runuser`/`setsid`).
-- Festival: el paquete `festival` de Debian 13 trae `/usr/bin/festival`, pero no el servidor
+- Paquete `tlania-pbx` (`debian/`). Los módulos van a `/var/www/html/modules`, los AGI a
+  `/var/lib/asterisk/agi-bin`, la música en espera a `/var/lib/asterisk/moh` (nombres distintos
+  de los de `tlania-asterisk-moh`) y el instalador a
+  `/usr/share/tlania/module_installer/tlania-pbx/` (`menu.xml`, `module.conf`, `setup/db`,
+  `setup/installer.php`). El paquete no ejecuta `tlania-menumerge`, `tlania-dbprocess` ni
+  `installer.php`: el activador de `tlania-framework` lee `module.conf`, agrega el menú PBX, crea o
+  actualiza las bases `control_panel_design`, `trunk` y `meetme`, borra el id antiguo
+  `endpoints_batch` y ejecuta `setup/installer.php` como `asterisk` en cada aplicación. Al quitar
+  el paquete se quitan los menús y las bases se conservan; solo `purge` las borra.
+- `postinst` habilita `wstunnel-asterisk.conf` con `apache2_invoke enconf` y, si Asterisk está
+  en marcha, recarga el plan de marcado como `asterisk`. Ya no toca la configuración de vsftpd
+  (aquel `sed` solo reparaba instalaciones de Elastix; `/etc/vsftpd.conf` es de vsftpd).
+- El gancho `/usr/share/tlania/post-install-amp.d/50-pbx-sso` (lo ejecuta `tlaniapbx` después de
+  cada `install_amp`) instala el archivo de inicio de sesión único.
+- Festival (sugerido, no requerido): el paquete `festival` de Debian 13 trae `/usr/bin/festival`, pero no el servidor
   `festival_server` ni una unidad. Tlania ejecuta el servidor con su propia unidad
   `festival.service` (deshabilitada por defecto; se habilita desde la página Festival):
   `festival --server /etc/tlania/festival/tlania.scm`, como el usuario `asterisk` y solo para
@@ -35,18 +47,16 @@ junto con los forks `framework`, `firstboot`, `config_helpers` y `tlaniaPBX`.
   `tts_textasterisk` que usa la aplicación `Festival()` de Asterisk; los archivos del paquete
   festival no se modifican. Sin `festival` instalado, el módulo muestra "no instalado" y los AGI
   de voz siguen la llamada sin él; `picotts` es opcional.
-- La configuración de vsftpd va en `/etc/vsftpd.conf` y la del proxy websocket en
-  `/etc/apache2/conf-available/wstunnel-asterisk.conf`.
-- `tlania-my_extension` y `tlania-system` ya están portados en sus propios forks, pero no
-  figuran como dependencias hasta que haya un repositorio EL10 firmado que los publique (los
-  paquetes el8 tienen una firma SHA1 que EL10 rechaza).
+- El proxy websocket está en `/etc/apache2/conf-available/wstunnel-asterisk.conf`. La
+  configuración de vsftpd de Tlania (`setup/etc/vsftpd.conf`) no la instala el paquete: el
+  archivo `/etc/vsftpd.conf` es de vsftpd.
 - Se eliminaron `/bin/asterisk.reload` (secreto de AMI fijo), las migraciones de 1.6 y la
   configuración de chan_sip.
 
-**Lo que ejecuta root:** el `%post` ya no hace `chown -R` de `/var/www/html` ni usa archivos
-fijos en `/tmp`. `setup/installer.php` corre como el usuario `asterisk` (`setsid -w runuser`,
+**Lo que ejecuta root:** los scripts del paquete no hacen `chown -R` de `/var/www/html` ni usan
+archivos fijos en `/tmp`. `setup/installer.php` corre como el usuario `asterisk` (`setsid -w runuser`,
 sin shell), usa PDO para SQLite y escribe con archivo temporal y renombrado. El archivo de SSO
-no viaja en el paquete bajo `/var/www/html/admin` (rpm crearía ese directorio como root antes
+no viaja en el paquete bajo `/var/www/html/admin` (dpkg crearía ese directorio como root antes
 de que tlaniaPBX lo llene): `installer.php` lo copia cuando tlaniaPBX ya está instalado. El
 código de los módulos queda de root, de solo lectura para el servidor web.
 
@@ -74,8 +84,19 @@ código de los módulos queda de root, de solo lectura para el servidor web.
   que muestran secretos (`pjsip show auth`, `database show`).
 
 **Pruebas:** `tests/` tiene scripts PHP y bash (`php tests/<archivo>.php`,
-`bash tests/packaging_test.sh`). La capa de docker `pbxmodule` (repositorio de trabajo) instala
-el RPM sobre la imagen de tlaniaPBX para probarlo en vivo.
+`TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh`). Como root, en un
+contenedor con systemd (`tlania/base:deb13`) y `tlaniapbx` instalado:
+`bash tests/deb_lifecycle_test.sh` (la CI aún no instala `tlaniapbx`, por eso esa prueba está en
+`.github/ci/skip` y el paquete en `.github/ci/noinstall`).
+
+Construcción e instalación en Debian 13
+----
+
+```sh
+sudo apt-get build-dep ./
+dpkg-buildpackage -us -uc -b
+sudo apt-get install ../tlania-pbx_*_all.deb
+```
 
 License
 ----
