@@ -1,1 +1,1 @@
-tests/deb_lifecycle_test.sh  # needs tlaniapbx in CI (parent gap) and systemd as PID 1: run in a tlania/base:deb13 container
+tests/deb_lifecycle_test.sh  # needs systemd as PID 1 (festival.service, the Apache conf) and tlaniapbx installed (tlania-asterisk not cloned): run in a tlania/base:deb13 container
