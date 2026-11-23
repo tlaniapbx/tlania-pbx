@@ -51,6 +51,9 @@ for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/
          setup/etc/init.d/festival; do
     refute "removed: $f" test -e "$REPO/$f"
 done
+refute "removed: setup/asterisk/moh/fpm-*.wav (FreePlay Music, licensed for Asterisk only, FX-98)" \
+    compgen -G "$REPO/setup/asterisk/moh/fpm-*"
+check "setup/asterisk/moh still holds music on hold (FX-98)" compgen -G "$REPO/setup/asterisk/moh/*.wav"
 refute "removed: setup/etc/asterisk/sip_notify_custom_*.conf" compgen -G "$REPO/setup/etc/asterisk/sip_notify_custom*"
 check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$INSTALLER"
 check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$INSTALLER"
@@ -105,7 +108,12 @@ for m in asterisk_cli conference extensions_batch festival file_editor monitorin
 done
 dcheck "nothing under /var/www/html/admin (owned by install_amp as asterisk)" '! awk "{print \$3}" "$T/list" | grep -q "^/var/www/html/admin"'
 dcheck "AGI scripts in /var/lib/asterisk/agi-bin, 0755" '[ "$(mode /var/lib/asterisk/agi-bin/wakeup.php)" = -rwxr-xr-x ] && [ "$(mode /var/lib/asterisk/agi-bin/hangup.agi)" = -rwxr-xr-x ]'
-dcheck "music on hold in /var/lib/asterisk/moh, 0644" '[ "$(mode /var/lib/asterisk/moh/fpm-sunshine.wav)" = -rw-r--r-- ]'
+dcheck "music on hold in /var/lib/asterisk/moh, 0644" '[ "$(mode /var/lib/asterisk/moh/little_tlania.wav)" = -rw-r--r-- ]'
+dcheck "default MOH directory /var/lib/asterisk/moh is not empty (FX-98)" \
+    'awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/[^/]+\.wav$"'
+for f in fpm-calm-river.wav fpm-sunshine.wav fpm-world-mix.wav; do
+    dcheck "FreePlay Music track $f not shipped (licensed for Asterisk only, FX-98)" '! has /var/lib/asterisk/moh/$f'
+done
 dcheck "MOH names differ from tlania-asterisk-moh (opsound 2.03: macroform-*, manolo_camp-*, reno_project-*)" \
     '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/(macroform|manolo_camp|reno_project)-"'
 dcheck "privileged helper festival 0755" '[ "$(mode /usr/share/tlania/privileged/festival)" = -rwxr-xr-x ]'

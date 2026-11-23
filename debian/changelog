@@ -1,3 +1,13 @@
+tlania-pbx (5.0.0.23) trixie; urgency=medium
+
+  * Remove the FreePlay Music tracks fpm-calm-river.wav, fpm-sunshine.wav
+    and fpm-world-mix.wav from /var/lib/asterisk/moh (FX-98): they were
+    licensed "for use in conjunction with the Asterisk software only" and
+    Tlania may not redistribute them. The default class keeps the other
+    tracks in the directory; dpkg removes the old files on upgrade.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 18:00:00 +0000
+
 tlania-pbx (5.0.0.22) trixie; urgency=medium
 
   * Remove setup/asterisk/agi-bin/nv-weather.php (FX-72): the file states

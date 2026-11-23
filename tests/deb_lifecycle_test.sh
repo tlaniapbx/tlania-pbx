@@ -56,7 +56,7 @@ check "wstunnel-asterisk conf enabled (a2enconf)" '[ -L /etc/apache2/conf-enable
 check "apache2 configuration valid" 'apache2ctl -t >/dev/null 2>&1'
 check "festival.service installed, neither enabled nor active" '[ -f /usr/lib/systemd/system/festival.service ] && ! systemctl is-enabled --quiet festival.service && ! systemctl is-active --quiet festival.service'
 check "/var/log/festival asterisk:asterisk 0755 (tmpfiles.d)" '[ "$(stat -c "%U:%G %a" /var/log/festival)" = "asterisk:asterisk 755" ]'
-check "AGI scripts executable, music on hold readable" '[ -x /var/lib/asterisk/agi-bin/wakeup.php ] && [ -r /var/lib/asterisk/moh/fpm-sunshine.wav ]'
+check "AGI scripts executable, music on hold readable" '[ -x /var/lib/asterisk/agi-bin/wakeup.php ] && [ -r /var/lib/asterisk/moh/little_tlania.wav ] && ! ls /var/lib/asterisk/moh/fpm-* >/dev/null 2>&1'
 check "post-install-amp hook names the installed installer.php" 'grep -q "^installer=./usr/share/tlania/module_installer/tlania-pbx/setup/installer.php.$" /usr/share/tlania/post-install-amp.d/50-pbx-sso && [ -f /usr/share/tlania/module_installer/tlania-pbx/setup/installer.php ]'
 
 runuser -u asterisk -- sqlite3 $DB/trunk.db "CREATE TABLE IF NOT EXISTS trunk_lifecycle_probe (v TEXT); DELETE FROM trunk_lifecycle_probe; INSERT INTO trunk_lifecycle_probe VALUES ('user data');"
