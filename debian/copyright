@@ -3,7 +3,7 @@ Upstream-Name: tlania-pbx
 Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
 Source: https://github.com/tlaniapbx/tlania-pbx
 Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
- License of the component (RPM License field kept): GPL-2.0-only AND GPL-3.0-or-later.
+ License of the component: GPL-2.0-only AND GPL-3.0-or-later.
  Files with the Elastix "GPL Version 2" header are GPL-2.0-only; files with the
  "version 3 ... or any later version" header are GPL-3.0-or-later.
  Nothing was relicensed: every file keeps its original license and copyright header.
@@ -20,7 +20,8 @@ Files: modules/qr_batch/libs/phpqrcode/*
 Copyright: 2010 Dominik Dzienia
            2006-2009 Kentaro Fukuchi
            2002-2006 Phil Karn, KA9Q
-License: LGPL-3.0
+License: LGPL-3.0-or-later
+ The headers say "version 3 of the License, or any later version".
  On Debian systems, the complete text of the GNU Lesser General Public
  License version 3 can be found in /usr/share/common-licenses/LGPL-3
  (also shipped as modules/qr_batch/libs/phpqrcode/LICENSE).
@@ -62,10 +63,10 @@ License: Expat
 
 Files: setup/asterisk/agi-bin/nv-weather.php
 Copyright: 2006 Ward Mundy
-License: GPL
+License: GPL-1.0-or-later
  THIRD_PARTY.md lists Nerd Vittles Weather as GPL; the bundled file states
  only "(c) Copyright Ward Mundy, 2006. All rights reserved." and names no
- license version. On Debian systems, the complete texts of the GNU General
+ license version (a GPL without a version number allows any version). On Debian systems, the complete texts of the GNU General
  Public License versions 2 and 3 can be found in /usr/share/common-licenses.
 
 License: GPL-2.0-only
