@@ -61,14 +61,6 @@ Files: modules/monitoring/themes/default/js/amplitude.min.js
 Copyright: 521 Dimensions
 License: Expat
 
-Files: setup/asterisk/agi-bin/nv-weather.php
-Copyright: 2006 Ward Mundy
-License: GPL-1.0-or-later
- THIRD_PARTY.md lists Nerd Vittles Weather as GPL; the bundled file states
- only "(c) Copyright Ward Mundy, 2006. All rights reserved." and names no
- license version (a GPL without a version number allows any version). On Debian systems, the complete texts of the GNU General
- Public License versions 2 and 3 can be found in /usr/share/common-licenses.
-
 License: GPL-2.0-only
  On Debian systems, the complete text of the GNU General Public License
  version 2 can be found in /usr/share/common-licenses/GPL-2.

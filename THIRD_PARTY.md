@@ -15,7 +15,6 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | datatables.mark.js (Julian Motz) | 2.0.0 | MIT (header) | `modules/monitoring/themes/default/js/5_datatables.mark.js` |
 | jsPDF (James Hall) | 2.3.1 | MIT (header) | `modules/monitoring/themes/default/js/8_jspdf.min.js` |
 | AmplitudeJS (521 Dimensions) | 5.3.1 | MIT (upstream `LICENSE` of tag v5.3.1; `amplitude.LICENSE.txt` next to it) | `modules/monitoring/themes/default/js/amplitude.min.js` |
-| Nerd Vittles Weather (Ward Mundy) | not stated | GPL (header) | `setup/asterisk/agi-bin/nv-weather.php` |
 
 ## Notes for review
 

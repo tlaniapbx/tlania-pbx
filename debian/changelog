@@ -1,3 +1,11 @@
+tlania-pbx (5.0.0.22) trixie; urgency=medium
+
+  * Remove setup/asterisk/agi-bin/nv-weather.php (FX-72): the file states
+    only "All rights reserved" and no Tlania dialplan uses it; its
+    THIRD_PARTY.md row and debian/copyright paragraph go with it.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 12:00:00 +0000
+
 tlania-pbx (5.0.0.21) trixie; urgency=medium
 
   * Maintainer is the official project identity (FX-51); Homepage, Vcs and
