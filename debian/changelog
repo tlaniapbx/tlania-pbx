@@ -1,3 +1,12 @@
+tlania-pbx (5.0.0.25) trixie; urgency=medium
+
+  * Spanish translations for the Asterisk CLI, conference, festival, file
+    editor, monitoring, QR batch and recordings pages: 26 strings that
+    showed in English. These pages and the user list extension plugin join
+    tests/lang_es_coverage_test.php.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 09:27:14 +0000
+
 tlania-pbx (5.0.0.24) trixie; urgency=medium
 
   * Spanish translations for 9 messages of the voicemail and extensions

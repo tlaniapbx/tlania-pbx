@@ -21,6 +21,11 @@ error_reporting(E_ALL);
 $PAGES = array(
     // voicemail and extensions batch pages
     array('scan' => 'modules/{voicemail,extensions_batch}', 'catalogs' => array('{SCAN}')),
+    // Asterisk CLI, conference, festival, file editor, monitoring, QR batch and recordings pages
+    array('scan' => 'modules/{asterisk_cli,conference,festival,file_editor,monitoring,qr_batch,recordings}',
+          'catalogs' => array('{SCAN}')),
+    // extension plugin of the user list page (framework userlist loads the plugin catalog)
+    array('scan' => 'modules/userlist/plugins/*/', 'catalogs' => array('{SCAN}')),
 );
 
 $fails = 0; $skips = 0; $checked = 0;

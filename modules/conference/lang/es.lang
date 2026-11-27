@@ -79,5 +79,16 @@ $arrLangModule = array(
     "Unselected" => "No seleccionado",
     "Period" => "Periodo",
     "Enable Web Conference" => "Habilitar Conferencia Web",
+    "List guests" => "Listar invitados",
+    "Chatlog" => "Registro de chat",
+    "Topic" => "Tema",
+    "# Guests" => "Nº de invitados",
+    "# Docs" => "Nº de documentos",
+    "Unable to create conference" => "No se pudo crear la conferencia",
+    "Id" => "Id",
+    "Invalid date start" => "Fecha de inicio inválida",
+    "Invalid date end" => "Fecha de fin inválida",
+    "Invalid text field" => "Campo de texto inválido",
+    "Asterisk Manager request failed" => "Falló la solicitud al Asterisk Manager",
 );
 ?>

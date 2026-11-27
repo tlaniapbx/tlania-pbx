@@ -7,5 +7,6 @@ $arrLangModule=array(
     "Phone Brand" => "Modelo de Teléfono",
     "Close" => "Cerrar",
     "Add Hostname" => "Añadir Nombre de Host",
+    "Display List of QR Configuration codes" => "Mostrar la lista de códigos QR de configuración",
 );
 ?>
