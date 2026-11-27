@@ -66,5 +66,12 @@ $arrLangModule = array(
     "Extensions saved, but retrieve_conf failed: apply the configuration from the PBX menu" => "Extensiones guardadas, pero retrieve_conf falló: aplique la configuración desde el menú PBX",
     "Extensions saved, but Asterisk could not be reloaded: apply the configuration from the PBX menu" => "Extensiones guardadas, pero no se pudo recargar Asterisk: aplique la configuración desde el menú PBX",
     "The secret must be minimum" => "El Secret debe tener como mínimo 6 caracteres alfanuméricos, incluído mayúsculas y minúsculas.",
+    "Line" => "Línea",
+    "(unavailable)" => "(no disponible)",
+    "Newlines not allowed for field" => "No se permiten saltos de línea en el campo",
+    "Invalid extension, must be numeric" => "Extensión no válida, debe ser numérica",
+    "Voicemail password must be numeric" => "La contraseña del buzón de voz debe ser numérica",
+    "Invalid IP/mask for field" => "IP/máscara no válida en el campo",
+    "Failed to open voicemail config" => "No se pudo abrir la configuración del buzón de voz",
 );
 ?>
