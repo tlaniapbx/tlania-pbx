@@ -19,6 +19,8 @@ from the files themselves; "not stated" means the bundled file does not say it.
 ## Notes for review
 
 - **Upstream licenses confirmed (T6.11):** AmplitudeJS 5.3.1 is MIT (upstream `LICENSE` at tag v5.3.1) and the Roboto fonts inside `2_vfs_fonts.js` say "Licensed under the Apache License, Version 2.0" in their name table. The upstream license texts ship next to the files.
+- **Apache-2.0 obligations (legal review flag):** the Roboto data is Apache-2.0 (`LICENSES/Apache-2.0.txt`; `vfs_fonts.LICENSE.txt` next to the file). Apache-2.0 section 4(d) requires keeping the NOTICE text of a component that ships one; no separate NOTICE file ships with the Roboto data here, and one added later must be kept. Compatibility with the GPL-2.0-only files of this repository is open and flagged for legal review (`compatibility-issues.csv`).
+- **Grants of unspecified GPL version (flagged for legal review):** JSZip 2.5.0 (embedded in DataTables) is offered as "MIT or GPLv3"; its notice names no GPL version (NOASSERTION on the version). Nothing was relicensed. No PHP-3.0 file is bundled in this repository (checked: PHP-3.0 PEAR files are in `tlaniaPBX`).
 
 ## Files without license information
 
