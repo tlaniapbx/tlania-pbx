@@ -126,8 +126,9 @@ section('voicemail', function () use ($repo, $scratch, $docroot, $specialPass) {
             var_export($parsed, TRUE));
 
         $src = file_get_contents("$repo/modules/voicemail/scenarios/SOAP_Voicemail.class.php");
-        check('voicemail: SOAP_Voicemail uses __construct and parent::__construct()',
-            strpos($src, 'function __construct(') !== FALSE && strpos($src, 'parent::__construct()') !== FALSE
+        // SOAP_Voicemail envuelve un core_Voicemail (tests/soap_voicemail_test.php prueba las operaciones)
+        check('voicemail: SOAP_Voicemail uses __construct and builds its core_Voicemail',
+            strpos($src, 'function __construct(') !== FALSE && strpos($src, 'new core_Voicemail()') !== FALSE
             && strpos($src, 'function SOAP_Voicemail(') === FALSE);
     }
 });

@@ -1,3 +1,14 @@
+tlania-pbx (5.0.0.26) trixie; urgency=medium
+
+  * Voicemail SOAP service: every call (WSDL included) failed with HTTP 500
+    because SOAP_Voicemail overrode core_Voicemail methods with a different
+    signature, a fatal error on PHP 8. SOAP_Voicemail now wraps a
+    core_Voicemail object; operations, WSDL and responses are unchanged.
+    Omitted optional fields (pagerEmail) no longer raise warnings. New
+    tests/soap_voicemail_test.php.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sat, 28 Nov 2026 02:37:48 +0000
+
 tlania-pbx (5.0.0.25) trixie; urgency=medium
 
   * Spanish translations for the Asterisk CLI, conference, festival, file

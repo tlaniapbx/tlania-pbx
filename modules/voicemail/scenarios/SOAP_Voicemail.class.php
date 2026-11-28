@@ -24,8 +24,20 @@
 $root = $_SERVER["DOCUMENT_ROOT"];
 require_once("$root/modules/voicemail/lib/core.class.php");
 
-class SOAP_Voicemail extends core_Voicemail
+/*
+ * Las operaciones SOAP reciben un objeto $request, mientras que core_Voicemail recibe los
+ * parámetros uno por uno. PHP 8 rechaza sobrescrituras con firmas incompatibles, por lo que
+ * esta clase envuelve un core_Voicemail en lugar de extenderlo; las operaciones SOAP no cambian.
+ */
+class SOAP_Voicemail
 {
+    /**
+     * Implementación del voicemail
+     *
+     * @var core_Voicemail
+     */
+    private $core;
+
     /**
      * Objeto del servidor SOAP
      *
@@ -40,18 +52,35 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function __construct($objSOAPServer)
     {
-        parent::__construct();
+        $this->core = new core_Voicemail();
         $this->objSOAPServer = $objSOAPServer;
     }
 
     /**
-     * Función estática que llama a la función getFP de su clase padre
+     * Valor de un campo de la petición SOAP, NULL si se omitió (campos opcionales)
+     */
+    private static function _param($request, $name)
+    {
+        return (is_object($request) && isset($request->$name)) ? $request->$name : NULL;
+    }
+
+    /**
+     * Lanza el SOAP fault con el error de core_Voicemail
+     */
+    private function _fault()
+    {
+        $eMSG = $this->core->getError();
+        $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+    }
+
+    /**
+     * Función estática que llama a core_Voicemail::getFP()
      *
      * @return  array     Arreglo con la definición de los puntos de función.
      */
     public static function getFP()
     {
-        return parent::getFP();
+        return core_Voicemail::getFP();
     }
 
     /**
@@ -65,10 +94,9 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function listVoicemail($request)
     {
-        $return = parent::listVoicemail($request->startdate, $request->enddate);
+        $return = $this->core->listVoicemail(self::_param($request, 'startdate'), self::_param($request, 'enddate'));
         if(!$return){
-            $eMSG = parent::getError();
-            $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+            $this->_fault();
         }
         return $return;
     }
@@ -83,10 +111,9 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function delVoicemail($request)
     {
-        $return = parent::delVoicemail($request->file);
+        $return = $this->core->delVoicemail(self::_param($request, 'file'));
         if(!$return){
-            $eMSG = parent::getError();
-            $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+            $this->_fault();
         }
         return array("return" => $return);
     }
@@ -109,10 +136,18 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function setConfiguration($request)
     {
-        $return = parent::setConfiguration($request->enable, $request->email, $request->pagerEmail, $request->password, $request->confirmPassword, $request->emailAttachment, $request->playCID, $request->playEnvelope, $request->deleteVmail);
+        $return = $this->core->setConfiguration(
+            self::_param($request, 'enable'),
+            self::_param($request, 'email'),
+            self::_param($request, 'pagerEmail'),
+            self::_param($request, 'password'),
+            self::_param($request, 'confirmPassword'),
+            self::_param($request, 'emailAttachment'),
+            self::_param($request, 'playCID'),
+            self::_param($request, 'playEnvelope'),
+            self::_param($request, 'deleteVmail'));
         if(!$return){
-            $eMSG = parent::getError();
-            $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+            $this->_fault();
         }
         return array("return" => $return);
     }
@@ -127,10 +162,9 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function downloadVoicemail($request)
     {
-        $return = parent::downloadVoicemail($request->file);
+        $return = $this->core->downloadVoicemail(self::_param($request, 'file'));
         if(!$return){
-            $eMSG = parent::getError();
-            $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+            $this->_fault();
         }
         return $return;
     }
@@ -145,10 +179,9 @@ class SOAP_Voicemail extends core_Voicemail
      */
     public function listenVoicemail($request)
     {
-        $return = parent::listenVoicemail($request->file);
+        $return = $this->core->listenVoicemail(self::_param($request, 'file'));
         if(!$return){
-            $eMSG = parent::getError();
-            $this->objSOAPServer->fault($eMSG['fc'],$eMSG['fm'],$eMSG['cn'],$eMSG['fd'],'fault');
+            $this->_fault();
         }
         return array("return" => $return);
     }
