@@ -7,7 +7,7 @@ tlania-pbx (5.0.0.26) trixie; urgency=medium
     Omitted optional fields (pagerEmail) no longer raise warnings. New
     tests/soap_voicemail_test.php.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sat, 28 Nov 2026 02:37:48 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Sat, 28 Nov 2026 02:37:48 +0000
 
 tlania-pbx (5.0.0.25) trixie; urgency=medium
 
@@ -16,7 +16,7 @@ tlania-pbx (5.0.0.25) trixie; urgency=medium
     showed in English. These pages and the user list extension plugin join
     tests/lang_es_coverage_test.php.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 09:27:14 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 27 Nov 2026 09:27:14 +0000
 
 tlania-pbx (5.0.0.24) trixie; urgency=medium
 
@@ -24,7 +24,7 @@ tlania-pbx (5.0.0.24) trixie; urgency=medium
     batch pages. New test tests/lang_es_coverage_test.php fails when a
     string these pages pass to _tr() has no Spanish entry.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 07:17:22 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 27 Nov 2026 07:17:22 +0000
 
 tlania-pbx (5.0.0.23) trixie; urgency=medium
 
@@ -34,7 +34,7 @@ tlania-pbx (5.0.0.23) trixie; urgency=medium
     Tlania may not redistribute them. The default class keeps the other
     tracks in the directory; dpkg removes the old files on upgrade.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 18:00:00 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Mon, 23 Nov 2026 18:00:00 +0000
 
 tlania-pbx (5.0.0.22) trixie; urgency=medium
 
@@ -42,14 +42,14 @@ tlania-pbx (5.0.0.22) trixie; urgency=medium
     only "All rights reserved" and no Tlania dialplan uses it; its
     THIRD_PARTY.md row and debian/copyright paragraph go with it.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 12:00:00 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Mon, 23 Nov 2026 12:00:00 +0000
 
 tlania-pbx (5.0.0.21) trixie; urgency=medium
 
   * Maintainer is the official project identity (FX-51); Homepage, Vcs and
     Source fields point at github.com/tlaniapbx.
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 04:13:19 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Mon, 23 Nov 2026 04:13:19 +0000
 
 tlania-pbx (5.0.0.20) trixie; urgency=medium
 
@@ -70,4 +70,4 @@ tlania-pbx (5.0.0.20) trixie; urgency=medium
     installs of old Elastix packages; /etc/vsftpd.conf belongs to vsftpd.
   * The Obsoletes/Provides of the old package names are dropped (R3).
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 05:49:20 -0600
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Sun, 22 Nov 2026 05:49:20 -0600
