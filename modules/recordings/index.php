@@ -45,7 +45,7 @@ function _moduleContent(&$smarty, $module_name)
     //include module files
     include_once "modules/$module_name/configs/default.conf.php";
     include_once "modules/$module_name/libs/paloSantoRecordings.class.php";
-    //include file language agree to elastix configuration
+    //incluye el archivo de idioma según la configuración de Elastix
     //si el archivo de idioma no existe, se incluye el idioma por defecto (en)
     $base_dir=dirname($_SERVER['SCRIPT_FILENAME']);
 

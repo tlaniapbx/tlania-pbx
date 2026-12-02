@@ -1,16 +1,16 @@
 #!/bin/sh
-# postrm of tlania-pbx (R4, R5, D40). remove and upgrade keep every database and file (the
-# framework pass takes the menus out on remove). purge asks the framework pass to delete the
-# databases of db.info (control_panel_design, trunk, meetme) and the module record, and deletes
-# what this package created outside db.info: the festival log directory (tmpfiles.d). User
-# data stays: recordings, voicemail, the TTS cache and music on hold uploaded by users belong
-# to tlania-asterisk's directories. Nothing else is assumed installed here (R4).
+# postrm de tlania-pbx. remove y upgrade conservan todas las bases de datos y archivos (la
+# fase del framework retira los menús al remover). purge solicita a la fase del framework eliminar las
+# bases de datos de db.info (control_panel_design, trunk, meetme) y el registro del módulo, y elimina
+# lo que este paquete creó fuera de db.info: el directorio de registros de festival (tmpfiles.d). Los datos
+# de los usuarios permanecen: las grabaciones, el buzón de voz, el caché de TTS y la música en espera cargada por los usuarios pertenecen
+# a los directorios de tlania-asterisk. No se supone que nada más esté instalado aquí.
 set -e
 
 case "$1" in
     purge)
-        # the log directory belongs to asterisk: its contents are deleted as asterisk, never
-        # by root following what asterisk may have planted there (root-safety rule 1)
+        # el directorio de registros pertenece a asterisk: su contenido lo elimina asterisk, nunca
+        # root siguiendo lo que asterisk haya plantado allí (regla de seguridad como root)
         if [ -d /var/log/festival ] && [ ! -L /var/log/festival ]; then
             if id asterisk >/dev/null 2>&1; then
                 runuser -u asterisk -- find -P /var/log/festival -mindepth 1 -delete 2>/dev/null || true
@@ -22,7 +22,7 @@ case "$1" in
             . /usr/share/apache2/apache2-maintscript-helper
             apache2_invoke disconf wstunnel-asterisk || true
         fi
-        # T15.2b: purge request for the tlania-framework pass (D40: data only on purge)
+        # solicitud de purga para la fase del framework tlania-framework (los datos se eliminan solo al purgar)
         if [ -d /var/lib/tlania/modules ]; then
             : > /var/lib/tlania/modules/tlania-pbx.purge
             if command -v dpkg-trigger >/dev/null; then

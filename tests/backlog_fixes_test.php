@@ -21,21 +21,21 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 /*
- * Pruebas de regresión de las correcciones diferidas del backlog (pbx-el10.md "Deferred fixes"):
- *  - N52 monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
+ * Pruebas de regresión de correcciones pendientes de aplicar a los módulos:
+ *  - monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
  *    se escapan como HTML antes de llegar a la tabla de DataTables (XSS almacenado).
- *  - N51 extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de tlaniaPBX omite
+ *  - extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de tlaniaPBX omite
  *    las filas con `flags <> 1` al generar iax_additional.conf, por lo que la primera palabra
  *    clave se perdía), tanto al insertar como al actualizar.
  *  - descarga de extensions_batch: las celdas con comillas o comas se entrecomillan según RFC 4180,
  *    de modo que el archivo se sube de nuevo sin cambios.
- *  - N59 extensions_batch: "Delete All" también elimina de voicemail.conf los buzones de las
+ *  - extensions_batch: "Delete All" también elimina de voicemail.conf los buzones de las
  *    extensiones eliminadas, conservando todas las demás líneas.
  *
  * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
  * por lo que no hace falta una instalación de Tlania/tlaniaPBX, ni base de datos ni Asterisk.
  *
- * Usage: php -d error_reporting=-1 tests/backlog_fixes_test.php
+ * Uso: php -d error_reporting=-1 tests/backlog_fixes_test.php
  *        PBX_ROOT=<otro checkout> php tests/backlog_fixes_test.php   (probar otro árbol)
  * Imprime una línea PASS/FAIL por aserción; termina con 1 cuando alguna aserción falla.
  */
@@ -104,7 +104,7 @@ register_shutdown_function(function () use ($scratch) {
 });
 
 // ---------------------------------------------------------------------------
-// N52 monitoring: escape de la tabla
+// monitoring: escape de la tabla
 // ---------------------------------------------------------------------------
 
 $have = load_function($monitoring, 'escapeMonitoringGridRow');
@@ -189,7 +189,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     chmod("$scratch/retrieve_conf", 0700);
     $amp = array('AMPBIN' => array('valor' => $scratch));
 
-    // N51: IAX2 insert
+    // extensions_batch: inserción IAX2
     $db = new StubDB();
     $b = new paloSantoExtensionsBatch($db, array(), $amp);
     check('iax row accepted', $b->addExtension(array('name' => 'B', 'extension' => '1003',
@@ -211,7 +211,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('N51: IAX2 flags are distinct', count(array_unique($flags)) === count($flags));
     check('IAX2 batch still writes every keyword of the batch set', $keys === $want);
 
-    // N51: la actualización IAX2 de filas existentes también las saca de flags = 1
+    // actualización IAX2 de filas existentes: también las saca de flags = 1
     $db->queries = array();
     $db->existing = 1;
     call_private($b, '_updateTechDevices', array($e));
@@ -231,7 +231,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     check('N51: updated IAX2 rows set flags >= 2', $okUpd && !empty($uflags) && min($uflags) >= 2,
         var_export(array_slice($upd, 0, 2), true));
 
-    // N59: Delete All elimina los buzones de las extensiones eliminadas
+    // Delete All elimina los buzones de las extensiones eliminadas
     $vm = "[general]\nformat=wav49|wav\nattach=yes\n\n[zonemessages]\neastern=America/New_York|'vm-received' Q 'digits/at' IMp\n\n[default]\n"
         ."1001 => 1234,Front Desk,fd@example.com,,attach=no|saycid=no|envelope=no|delete=no\n"
         ."1002 => 4321,Back Office,,,attach=no|saycid=no|envelope=no|delete=no\n"

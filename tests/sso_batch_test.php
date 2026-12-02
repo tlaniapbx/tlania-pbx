@@ -101,7 +101,7 @@ function load_function($file, $name, $as = NULL) {
 }
 
 // ---------------------------------------------------------------------------
-// Ida y vuelta del DSN (D6): usuario/contraseña con @ : / % sobreviven a paloDB::parseDSN()
+// Ida y vuelta del DSN: usuario/contraseña con @ : / % sobreviven a paloDB::parseDSN()
 // ---------------------------------------------------------------------------
 
 $palodb_file = getenv('PALODB_FILE') ? getenv('PALODB_FILE')
@@ -228,7 +228,7 @@ check('SSO: audit lines go through the sanitizer', preg_match_all('/writeLOG\("a
 check('SSO: password fields are never logged', !preg_match("/'(confirm_)?password'\s*=>/", $sso_src));
 
 // ---------------------------------------------------------------------------
-// extensions_batch (D4): PJSIP rows
+// extensions_batch: filas PJSIP
 // ---------------------------------------------------------------------------
 
 if (!function_exists('_tr')) {

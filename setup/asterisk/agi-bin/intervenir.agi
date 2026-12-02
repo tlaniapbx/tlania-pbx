@@ -26,7 +26,7 @@ define('BARGE_OPTIONS', 'qBES');
 $agi = new AGI();
 $agi->answer();
 
-// "Please enter the number of the channel you wish to intervene, followed by #"
+// "Ingrese el número del canal en el que desea intervenir, seguido de #"
 $input = $agi->get_data('conf-getchannel', 20000, 10);
 $extension = isset($input['result']) ? trim((string)$input['result']) : '';
 

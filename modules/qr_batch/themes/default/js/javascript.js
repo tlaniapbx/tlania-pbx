@@ -7,8 +7,8 @@ $(document).ready(function(){
     if($('.selectpickeradd option[value="'+window.location.host+'"]').length==0) {
         $('.selectpickeradd').append(hostoption);
     }
-    // bootstrap-select >= 1.13 sanitizes data-content; the add-hostname row is
-    // static markup of this module (input + inline handlers), so keep it as is.
+    // bootstrap-select >= 1.13 sanea data-content; la fila de agregar nombre de host es
+    // marcado estático de este módulo (input + manejadores en línea), así que se conserva tal cual.
     $('.selectpickeradd').append(divider).append(addoption).selectpicker({ sanitize: false });
 });
 
@@ -30,10 +30,10 @@ function addSelectItem(t,ev) {
 function addSelectInpKeyPress(t,ev) {
    ev.stopPropagation();
 
-   // do not allow pipe character
+   // no se permite el carácter de barra vertical (|)
    if (ev.which==124) ev.preventDefault();
 
-   // enter character adds the option
+   // la tecla Enter agrega la opción
    if (ev.which==13)
    {
       ev.preventDefault();

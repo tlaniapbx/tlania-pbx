@@ -116,7 +116,7 @@ my $SOUNDDIR = '/var/lib/asterisk/sounds';
 my $SOUNDTMP = $SOUNDDIR . '/tts';
 
 my $ZERO =   ord('0');                 # ASCII codes?
-my $ONE =    ord('1');                 # Give me a break!
+my $ONE =    ord('1');                 # ¡Un respiro!
 my $TWO =    ord('2');
 my $THREE =  ord('3');
 my $FOUR =   ord('4');
@@ -795,7 +795,7 @@ my $subj = $IMAP->get_header($msg, 'Subject');
 if ($from =~ m|\W+\"*\w+\<|)
   {
   $from =~ s|^\w*\"*([^\<]+)\<*.*$|$1|;
-  $from =~ s|"||sg;                    # " Fixup colorizers
+  $from =~ s|"||sg;                    # " Corrige el resaltado de los editores
   }
 else
   {

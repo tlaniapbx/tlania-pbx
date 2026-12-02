@@ -37,24 +37,24 @@
   $Id: hangup.agi,v 1.1 2012-08-21 05:07:46 Alberto Santos asantos@palosanto.com Exp $ */
 
 /*********************************************************************************
-  This agi script will be executed every time a call is finished (hangup).
-  It will check for any executable script at /usr/local/tlania/addons_scripts
-  the folder addons_scripts does not exist by default it must be created by the
-  package or development that need it.
+  Este script AGI se ejecuta cada vez que termina una llamada (hangup).
+  Busca cualquier script ejecutable en /usr/local/tlania/addons_scripts;
+  la carpeta addons_scripts no existe de forma predeterminada: debe crearla el
+  paquete o el desarrollo que la necesite.
   
-  The executable script will receive all the parameters of the call (asterisk),
-  for example:
+  El script ejecutable recibe todos los parámetros de la llamada (asterisk),
+  por ejemplo:
 
   /usr/local/tlania/addons_scripts/name_script  --uniqueid '1371156228.45' 
   --answer '2013-06-13 15:43:48' --src '301' --dst '1234' --billsec '3'
   --dstchannel '' --disposition 'ANSWERED' --accountcode '' 
   --channel 'SIP/301-0000002d' --dial_trunk ''
 
-  Then the script can handle the parameters and do the tasks it has to do.
+  Entonces el script puede manejar los parámetros y realizar las tareas que le correspondan.
 
-  Here is an example about an script in /usr/local/tlania/addons_scripts
-  it must have executable permissions and root must be the owner and the group
-  it belongs.
+  Aquí hay un ejemplo de un script en /usr/local/tlania/addons_scripts;
+  debe tener permisos de ejecución, y root debe ser el propietario y el grupo
+  al que pertenece.
 
 *******************EXAMPLE**********************
   #!/usr/bin/php
@@ -142,7 +142,7 @@ if(is_dir(ADDONS_SCRIPTS_DIR)){
 						$parameters .= " --$key ".escapeshellarg($value);
 				}
 				/*
-				  Now we proceed to call to the script with all the parameters as the following example:
+				  Ahora se llama al script con todos los parámetros, como en el siguiente ejemplo:
 
 				  /usr/local/tlania/addons_scripts/name_script  --uniqueid '1371156228.45' --answer '2013-06-13 15:43:48' --src '301' --dst '1234' --billsec '3' --dstchannel '' --disposition 'ANSWERED' --accountcode '' --channel 'SIP/301-0000002d' --dial_trunk ''
 

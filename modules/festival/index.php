@@ -165,7 +165,7 @@ function createFieldForm()
 
 function getAction()
 {
-    if(getParameter("action") == "change") //Get parameter by POST (submit)
+    if(getParameter("action") == "change") //Obtener parámetro por POST (envío del formulario)
         return "change";
     else
         return "report";

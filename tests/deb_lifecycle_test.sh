@@ -18,17 +18,17 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# shellcheck disable=SC2016,SC2317,SC2034  # check() evaluates its condition text later, in eval (variables are read there)
-# Installed tlania-pbx and its dpkg lifecycle (T15.4c Verify, D25, D40, R6, R8): the
-# tlania-framework pass created the PBX menu and the module databases (control_panel_design,
-# trunk, meetme) and ran setup/installer.php; the Apache conf is enabled; festival.service is
-# installed but neither enabled nor started; /etc/vsftpd.conf is byte-identical to what vsftpd
-# shipped. remove takes the menus out and keeps the databases; a reinstall runs "update",
-# never "install"; purge deletes the databases and the module record.
-# Runs as root with systemd as PID 1, tlaniapbx installed and the built package in
-# $TLANIA_DEB_DIR (listed in .github/ci/skip until the deb13 workflow installs tlaniapbx);
-# leaves the package installed again.
-# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/deb_lifecycle_test.sh
+# shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
+# tlania-pbx instalado y su ciclo de vida de dpkg: la fase de
+# tlania-framework creó el menú de PBX y las bases de datos del módulo (control_panel_design,
+# trunk, meetme) y ejecutó setup/installer.php; la configuración de Apache está habilitada; festival.service está
+# instalado pero ni habilitado ni iniciado; /etc/vsftpd.conf es idéntico byte por byte a lo que entregó
+# vsftpd. remove retira los menús y conserva las bases de datos; una reinstalación ejecuta "update",
+# nunca "install"; purge elimina las bases de datos y el registro del módulo.
+# Se ejecuta como root con systemd como PID 1, tlaniapbx instalado y el paquete construido en
+# $TLANIA_DEB_DIR (listado en .github/ci/skip hasta que el flujo deb13 instale tlaniapbx);
+# deja el paquete instalado de nuevo.
+# Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/deb_lifecycle_test.sh
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
 pass=0; fail=0
@@ -98,8 +98,8 @@ check "reinstall after remove: menu rows back, data intact" '[ "$(menu pbxconfig
 check "reinstall after remove: wstunnel-asterisk conf enabled again" '[ -L /etc/apache2/conf-enabled/wstunnel-asterisk.conf ]'
 check "R6: /etc/vsftpd.conf still byte-identical" 'vsftpd_pristine'
 
-# root-safety (1): /var/log/festival belongs to asterisk; what asterisk plants there (a link
-# to a root file) is deleted as a name by asterisk, never followed by root on purge
+# seguridad como root: /var/log/festival pertenece a asterisk; lo que asterisk planta allí (un enlace
+# a un archivo de root) lo elimina asterisk como nombre, y root nunca lo sigue en purge
 install -m 0600 /dev/null "$T/victim"; echo keep > "$T/victim"
 runuser -u asterisk -- sh -c 'echo log > /var/log/festival/festival.log; ln -s "$1" /var/log/festival/planted' sh "$T/victim"
 

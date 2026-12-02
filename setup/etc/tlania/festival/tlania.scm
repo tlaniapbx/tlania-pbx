@@ -1,15 +1,15 @@
-;; Tlania festival server settings, loaded by festival.service after festival's own
-;; initialisation (/usr/share/festival/init.scm, which also loads Debian's /etc/festival.scm):
+;; Ajustes del servidor festival de Tlania, cargados por festival.service después de la
+;; inicialización propia de festival (/usr/share/festival/init.scm, que también carga el /etc/festival.scm de Debian):
 ;;   festival --server /etc/tlania/festival/tlania.scm
-;; This file belongs to Tlania; the Festival page of Tlania (privileged helper "festival")
-;; appends the tts_textasterisk definition below when it is missing.
+;; Este archivo pertenece a Tlania; la página de Festival de Tlania (helper privilegiado "festival")
+;; agrega la definición de tts_textasterisk de abajo cuando falta.
 
-;; Clients are matched by the host name their address resolves to: loopback only.
-;; festival.service also allows only loopback addresses (IPAddressAllow=localhost).
+;; Los clientes se identifican por el nombre de host al que resuelve su dirección: solo loopback.
+;; festival.service también permite únicamente direcciones de loopback (IPAddressAllow=localhost).
 (set! server_access_list '("localhost" "localhost\\.localdomain"))
-;; Asterisk's Festival() application connects to port 1314 (festival.conf "port").
+;; La aplicación Festival() de Asterisk se conecta al puerto 1314 ("port" de festival.conf).
 (set! server_port 1314)
-;; Server log on standard output (the journal of festival.service).
+;; Registro del servidor en la salida estándar (el journal de festival.service).
 (set! server_log_file t)
 
 (define (tts_textasterisk string mode)

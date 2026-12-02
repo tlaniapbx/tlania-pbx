@@ -18,15 +18,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# F1: on a fresh install the %post of tlania-pbx runs before install_amp of tlaniaPBX created
-# /var/www/html/admin, so installer.php skips the single sign-on file. tlaniaPBX runs the hooks
-# of /usr/share/tlania/post-install-amp.d after every successful install_amp (its %posttrans
-# and the deferred one of tlania-firstboot); tlania-pbx ships 50-pbx-sso there, which runs
+# En una instalación nueva el %post de tlania-pbx se ejecuta antes de que install_amp de tlaniaPBX cree
+# /var/www/html/admin, por lo que installer.php omite el archivo de inicio de sesión único. tlaniaPBX ejecuta los hooks
+# de /usr/share/tlania/post-install-amp.d después de cada install_amp exitoso (su %posttrans
+# y el diferido de tlania-firstboot); tlania-pbx entrega ahí 50-pbx-sso, que ejecuta
 #   setsid -w runuser -u asterisk -- /usr/bin/php <module_installer>/setup/installer.php --sso-only
-# (as the %post does) and installs only the SSO file, idempotently.
-# The admin directory seam (TLANIA_PBX_ADMIN_DIR) is honoured only with TLANIA_SCRIPTLET_TEST=1.
-# Runs installer.php --sso-only and the hook against stubs; any user except root. The hook as
-# built in the .deb of $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh) is checked too.
+# (como lo hace el %post) e instala solo el archivo SSO, de forma idempotente.
+# El punto de inyección del directorio admin (TLANIA_PBX_ADMIN_DIR) solo se respeta con TLANIA_SCRIPTLET_TEST=1.
+# Ejecuta installer.php --sso-only y el hook contra stubs; cualquier usuario excepto root. También se comprueba el hook tal
+# como está construido en el .deb de $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
@@ -40,7 +40,7 @@ bad() { fail=$((fail+1)); echo "FAIL $*"; }
 
 if [ "$(id -u)" = 0 ]; then echo "SKIP: installer.php refuses to run as root"; exit 0; fi
 
-sso() { # [admin dir] [extra args...]: installer.php --sso-only with the test seam
+sso() { # [directorio admin] [argumentos extra...]: installer.php --sso-only con el punto de inyección de prueba
     local dir=$1; shift
     out=$(TLANIA_SCRIPTLET_TEST=1 TLANIA_PBX_ADMIN_DIR="$dir" php "$installer" --sso-only "$@" 2>&1)
     rc=$?
@@ -70,10 +70,10 @@ grep -q 'NOTICE: /var/www/html/admin not present' <<< "$out" || [ -d /var/www/ht
     && [ ! -e "$tmp/admin2" ] && ok "TLANIA_PBX_ADMIN_DIR ignored without TLANIA_SCRIPTLET_TEST=1" \
     || bad "admin dir seam leaks: $out"
 
-# --- the hook ---
+# --- el hook ---
 [ -f "$hook_src" ] && ok "hook 50-pbx-sso exists" || bad "no $hook_src"
 mkdir -p "$tmp/bin"
-# setsid/runuser stubs: record argv, then run the command (as this user)
+# stubs de setsid/runuser: registran argv y luego ejecutan el comando (como este usuario)
 cat > "$tmp/bin/setsid" <<'EOF'
 #!/bin/bash
 printf 'setsid %s\n' "$*" >> "$CALLS"
@@ -109,7 +109,7 @@ hook "$tmp/admin"
 [ "$rc" != 0 ] && grep -q "$tmp/none/installer.php" <<< "$out" && ok "installer missing: hook fails and says so" \
     || bad "installer missing: rc $rc $out"
 
-# --- the hook in the built package ---
+# --- el hook en el paquete construido ---
 ver=$(dpkg-parsechangelog -l "$repo/debian/changelog" -S Version 2>/dev/null)
 deb=${TLANIA_DEB_DIR:-}/tlania-pbx_${ver}_all.deb
 if [ -n "${TLANIA_DEB_DIR:-}" ] && [ -f "$deb" ]; then
