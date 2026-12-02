@@ -87,7 +87,7 @@ function _moduleContent(&$smarty, $module_name)
 
 function listarArchivos($module_name, $smarty, $local_templates_dir, $sDirectorio)
 {
-    // Only editable *.conf files (see paloSantoFileEditor) are listed
+    // Solo se listan los archivos *.conf editables (véase paloSantoFileEditor)
     $listaArchivos = (file_exists($sDirectorio) && is_dir($sDirectorio))
         ? scandir($sDirectorio)
         : FALSE;

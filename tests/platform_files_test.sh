@@ -19,17 +19,17 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # shellcheck disable=SC2015  # pass/fail never fail
-# Files of tlania-pbx that sit where the platform layer says (Phase 14: T14.3b, T14.4, T14.5).
-# - the Apache file of the Asterisk websocket proxy lives in dir.apache_conf (Debian:
-#   conf-available, enabled by packaging with a2enconf), no file is left under /etc/httpd;
-# - the vsftpd configuration lives at file.vsftpd_conf (Debian: /etc/vsftpd.conf) with the
-#   settings it had under /etc/vsftpd/ on EL; how it is installed beside Debian's conffile is
-#   packaging work (D26), not runtime;
-# - the festival helper drives festival.service, the unit this repository ships (the Debian
-#   festival package ships no unit and no init script);
-# - when apache2 is installed, the Apache file parses on its own (with and without
-#   mod_proxy_wstunnel loaded: the IfModule guard keeps it inert without the module).
-# The platform data comes from the sibling checkout ../tlania-config_helpers (required).
+# Archivos de tlania-pbx que se ubican donde indica la capa de plataforma.
+# - el archivo de Apache del proxy websocket de Asterisk vive en dir.apache_conf (Debian:
+#   conf-available, habilitado por el empaquetado con a2enconf), sin dejar ningún archivo bajo /etc/httpd;
+# - la configuración de vsftpd vive en file.vsftpd_conf (Debian: /etc/vsftpd.conf) con los
+#   ajustes que tenía bajo /etc/vsftpd/ en EL; cómo se instala junto al conffile de Debian es
+#   trabajo de empaquetado, no de tiempo de ejecución;
+# - el helper de festival maneja festival.service, la unidad que entrega este repositorio (el paquete
+#   festival de Debian no entrega unidad ni script de inicio);
+# - cuando apache2 está instalado, el archivo de Apache se analiza por sí solo (con y sin
+#   mod_proxy_wstunnel cargado: la guarda IfModule lo mantiene inerte sin el módulo).
+# Los datos de plataforma provienen del clon hermano ../tlania-config_helpers (obligatorio).
 # Usage: sh tests/platform_files_test.sh
 top=$(cd "$(dirname "$0")/.." && pwd)
 layer=$(dirname "$top")/tlania-config_helpers/platform
@@ -49,7 +49,7 @@ if [ ! -f "$layer/platform.sh" ] || [ ! -f "$layer/platform.d/debian13.conf" ]; 
 fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-# a copy owned by whoever runs the test: as root the layer refuses a file root does not own
+# una copia propiedad de quien ejecuta la prueba: como root la capa rechaza un archivo que root no posee
 cp "$layer/platform.d/debian13.conf" "$tmp/debian13.conf"
 chmod 644 "$tmp/debian13.conf"
 TLANIA_PLATFORM_FILE=$tmp/debian13.conf
@@ -58,7 +58,7 @@ export TLANIA_PLATFORM_FILE
 . "$layer/platform.sh"
 get() { platform_get "$1" || { fail "platform key $1"; echo "__missing_$1__"; }; }
 
-# --- Apache: the websocket proxy file in dir.apache_conf ---
+# --- Apache: el archivo del proxy websocket en dir.apache_conf ---
 WS=$top/setup$(get dir.apache_conf)/wstunnel-asterisk.conf
 [ -f "$WS" ] && pass "wstunnel-asterisk.conf in dir.apache_conf (${WS#"$top"/})" \
     || fail "wstunnel-asterisk.conf in dir.apache_conf" "${WS#"$top"/} missing"
@@ -84,7 +84,7 @@ VS=$top/setup$(get file.vsftpd_conf)
 [ ! -e "$top/setup/etc/vsftpd" ] && pass "no EL directory setup/etc/vsftpd/" \
     || fail "no EL directory setup/etc/vsftpd/"
 if [ -f "$VS" ]; then
-    # the settings the EL file had (persisted behaviour of the FTP service does not change)
+    # los ajustes que tenía el archivo de EL (el comportamiento persistido del servicio FTP no cambia)
     for kv in anonymous_enable=NO local_enable=YES write_enable=YES local_umask=022 \
         dirmessage_enable=YES xferlog_enable=YES connect_from_port_20=YES xferlog_std_format=YES \
         pam_service_name=vsftpd userlist_enable=YES userlist_deny=NO listen=YES \
@@ -95,11 +95,11 @@ if [ -f "$VS" ]; then
     [ "$n" = 14 ] && pass "vsftpd: no other active setting" || fail "vsftpd: no other active setting" "$n active lines"
     grep -q '/etc/vsftpd/' "$VS" && fail "vsftpd: no EL path /etc/vsftpd/" || pass "vsftpd: no EL path /etc/vsftpd/"
 fi
-# the user list stays where vsftpd looks for it by default on Debian (userlist_file)
+# la lista de usuarios permanece donde vsftpd la busca de forma predeterminada en Debian (userlist_file)
 [ -f "$top/setup/etc/vsftpd.user_list" ] && pass "vsftpd.user_list kept at /etc/vsftpd.user_list" \
     || fail "vsftpd.user_list kept at /etc/vsftpd.user_list"
 
-# --- festival: the helper drives the unit this repository ships ---
+# --- festival: el helper maneja la unidad que entrega este repositorio ---
 FEST=$top/setup/usr/share/tlania/privileged/festival
 UNIT=$top/setup/etc/systemd/system/festival.service
 grep -Fqx "const FESTIVAL_UNIT = 'festival.service';" "$FEST" \
@@ -111,7 +111,7 @@ grep -Eq 'unit\.festival' "$layer/platform.d/debian13.conf" \
     && fail "festival unit is Tlania's own, not a platform key" \
     || pass "festival unit is Tlania's own, not a platform key"
 
-# --- Apache parse in isolation (only where apache2 is installed, e.g. tlania/base:deb13) ---
+# --- análisis de Apache de forma aislada (solo donde apache2 está instalado, p. ej. tlania/base:deb13) ---
 APACHE2=/usr/sbin/apache2
 MODS=/usr/lib/apache2/modules
 if [ -x "$APACHE2" ] && [ -d "$MODS" ] && [ -f "$WS" ]; then

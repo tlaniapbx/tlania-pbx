@@ -265,7 +265,7 @@ $s = $conf->confbridgeSettings($open, 'user', $now);
 check('plain user settings carry only max_members and timeout',
     $s == array('CONFBRIDGE(bridge,max_members)' => '10', 'TIMEOUT(absolute)' => '1800'), json_encode($s));
 
-/* ---- DSN (D6) ---- */
+/* ---- DSN ---- */
 $cfg = array('AMPDBENGINE' => array('valor' => 'mysql'), 'AMPDBUSER' => array('valor' => 'asteriskuser'),
     'AMPDBPASS' => array('valor' => 'p@ss:w/rd#1%'), 'AMPDBHOST' => array('valor' => 'localhost'));
 $dsn = paloSantoConference::buildDSN($cfg, 'meetme');

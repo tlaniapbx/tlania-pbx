@@ -37,11 +37,11 @@
   $Id: dialerd,v 1.2 2008/09/08 18:29:36 alex Exp $ */
 // Se ejecuta como root mediante tlania-helper: los argumentos se comparan con una
 // lista fija y cada comando se ejecuta como un arreglo argv, nunca mediante una shell.
-// Debian's festival package ships /usr/bin/festival and no server wrapper or unit:
-// festival.service (shipped by tlania-pbx) runs "festival --server FESTIVAL_INIT".
+// El paquete festival de Debian entrega /usr/bin/festival y ningún envoltorio de servidor ni unidad:
+// festival.service (entregada por tlania-pbx) ejecuta "festival --server FESTIVAL_INIT".
 const FESTIVAL_BIN = '/usr/bin/festival';
-// Tlania's own init file of the server; festival's own files (its share directory, the
-// /etc/festival.scm conffile) are never edited
+// Archivo de inicio propio de Tlania para el servidor; los archivos propios de festival (su directorio share, el
+// conffile /etc/festival.scm) nunca se editan
 const FESTIVAL_INIT = '/etc/tlania/festival/tlania.scm';
 const FESTIVAL_UNIT = 'festival.service';
 const SYSTEMCTL = '/usr/bin/systemctl';

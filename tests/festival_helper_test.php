@@ -21,18 +21,18 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 /*
- * Festival on Debian 13 (Phase 14 cleanup): Debian's festival package ships /usr/bin/festival
- * but no festival_server, no unit and no init script, and /usr/share/festival/festival.scm and
- * /etc/festival.scm belong to it. Tlania runs the server itself:
- *  - festival.service (tlania-pbx) runs "festival --server /etc/tlania/festival/tlania.scm";
- *  - the privileged helper "festival" checks /usr/bin/festival, appends the tts_textasterisk
- *    definition only to Tlania's /etc/tlania/festival/tlania.scm and drives festival.service;
- *    its command line, stdout words and exit codes are those it had;
- *  - the Festival module says "installed" for the same binary and "running" when the unit is
- *    active.
- * The helper runs as a copy whose absolute paths are replaced by scratch paths (Sandbox
- * pattern); systemctl is a stub that records its argv. No root, no network.
- * Usage: php tests/festival_helper_test.php   (exit 1 on any failure; scratch path printed)
+ * Festival en Debian 13: el paquete festival de Debian entrega /usr/bin/festival
+ * pero ningún festival_server, ninguna unidad ni ningún script de inicio, y /usr/share/festival/festival.scm y
+ * /etc/festival.scm le pertenecen. Tlania ejecuta el servidor por sí misma:
+ *  - festival.service (tlania-pbx) ejecuta "festival --server /etc/tlania/festival/tlania.scm";
+ *  - el helper privilegiado "festival" revisa /usr/bin/festival, agrega la definición de tts_textasterisk
+ *    solo al /etc/tlania/festival/tlania.scm de Tlania y maneja festival.service;
+ *    su línea de comandos, las palabras de stdout y los códigos de salida son los que tenía;
+ *  - el módulo Festival dice "instalado" para el mismo binario y "en ejecución" cuando la unidad está
+ *    activa.
+ * El helper se ejecuta como una copia cuyas rutas absolutas se reemplazan por rutas temporales (patrón
+ * Sandbox); systemctl es un stub que registra su argv. Sin root, sin red.
+ * Uso: php tests/festival_helper_test.php   (salida 1 ante cualquier fallo; se imprime la ruta temporal)
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -80,7 +80,7 @@ $helper = function ($arg = NULL) use ($S) {
 };
 $calls = function () use ($log) { $c = @file_get_contents($log); @unlink($log); return (string)$c; };
 
-/* --- the files Tlania ships ---------------------------------------------------------- */
+/* --- los archivos que entrega Tlania ------------------------------------------------------ */
 check('helper: no festival_server, no file of the festival package',
     strpos($src, 'festival_server') === FALSE && strpos($src, '/usr/share/festival') === FALSE
     && strpos($src, "'/etc/festival.scm'") === FALSE);
@@ -112,7 +112,7 @@ foreach (array(NULL, '--status', array('--enable', 'x'), '--enable;id') as $a) {
         $rc == 1 && $out === '' && $err === "Usage: festival --enable | --disable\n" && $calls() === '');
 }
 
-/* --- festival not installed -------------------------------------------------------- */
+/* --- festival no instalado --------------------------------------------------------------- */
 file_put_contents($init, $shipped);
 list($rc, $out, $err) = $helper('--enable');
 check('not installed: --enable exits 1 with "festival is not installed", nothing run',
@@ -163,7 +163,7 @@ unlink($init);
 list($rc, $out, $err) = $helper('--enable');
 check('init file missing: FATAL, exit 1, nothing run', $rc == 1 && $err === "FATAL: $init not found\n" && $calls() === '');
 
-/* --- the module agrees with the helper --------------------------------------------- */
+/* --- el módulo coincide con el helper ----------------------------------------------------- */
 if (!function_exists('_tr')) { function _tr($s) { return $s; } }
 require_once "$repo/modules/festival/libs/paloSantoFestival.class.php";
 $rp = (new ReflectionClass('paloSantoFestival'))->getProperty('_festivalBinaries');

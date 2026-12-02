@@ -1,14 +1,14 @@
-# Tlania is a web application whose document root is /var/www/html by design (D28, S-WEB):
-# every module lives in /var/www/html/modules, where the framework loads it from.
+# Tlania es una aplicación web cuya raíz de documentos es /var/www/html por diseño:
+# cada módulo reside en /var/www/html/modules, desde donde el framework lo carga.
 dir-or-file-in-var-www [var/www/*]
-# Apache conf named after what it does, not after the package: the platform layer test
-# (tests/platform_files_test.sh) and the Debian layout of T14.4 refer to this name.
+# Configuración de Apache con el nombre de lo que hace, no del paquete: la prueba de la capa de plataforma
+# (tests/platform_files_test.sh) y la distribución de Debian se refieren a este nombre.
 non-standard-apache2-configuration-name wstunnel-asterisk.conf != tlania-pbx.conf [etc/apache2/conf-available/wstunnel-asterisk.conf]
-# The French strings of the voicemail module are ISO-8859-1 since the original module and PHP
-# serves them as bytes; converting module sources is outside the packaging phase (the conversion
-# to UTF-8 is reported as a source fix, like summary_by_extension/lang/es.lang of tlania-reports).
+# Las cadenas en francés del módulo voicemail están en ISO-8859-1 desde el módulo original y PHP
+# las entrega como bytes; convertir las fuentes de los módulos queda fuera del empaquetado (la conversión
+# a UTF-8 se reporta como corrección del código fuente, igual que summary_by_extension/lang/es.lang de tlania-reports).
 national-encoding [var/www/html/modules/voicemail/lang/fr.lang]
-# The daily clean-up of the Asterisk TTS cache is inherited from the RPM line and stays a conffile
-# the administrator may edit; cron comes with tlania-framework, a dependency. Moving it to a
-# systemd timer is a behaviour change outside the packaging phase.
+# La limpieza diaria del caché de TTS de Asterisk se hereda de la línea RPM y sigue siendo un conffile
+# que el administrador puede editar; cron viene con tlania-framework, una dependencia. Migrarla a un
+# temporizador de systemd sería un cambio de comportamiento ajeno al empaquetado.
 missing-systemd-timer-for-cron-script [etc/cron.daily/asterisk_cleanup]

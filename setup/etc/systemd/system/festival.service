@@ -22,21 +22,21 @@
 Description=Festival text-to-speech server for Asterisk TTS
 Documentation=man:festival(1)
 After=network.target
-# Debian's festival package ships /usr/bin/festival but no server unit: this one is Tlania's.
-# It does nothing until festival is installed; it is enabled from the Festival page of Tlania.
+# El paquete festival de Debian entrega /usr/bin/festival pero ninguna unidad de servidor: esta es de Tlania.
+# No hace nada hasta que festival esté instalado; se habilita desde la página de Festival de Tlania.
 ConditionPathExists=/usr/bin/festival
 
 [Service]
 Type=simple
 User=asterisk
 Group=asterisk
-# Tlania's init file (server settings and tts_textasterisk); festival's own files are not edited
+# Archivo de inicio de Tlania (ajustes del servidor y tts_textasterisk); los archivos propios de festival no se editan
 ExecStart=/usr/bin/festival --server /etc/tlania/festival/tlania.scm
 Restart=on-failure
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full
-# The festival server evaluates any Scheme a client sends: loopback clients only
+# El servidor festival evalúa cualquier Scheme que le envíe un cliente: solo clientes de loopback
 IPAddressAllow=localhost
 IPAddressDeny=any
 

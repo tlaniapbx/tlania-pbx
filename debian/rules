@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
-# tlania-pbx: PHP modules, AGI scripts, music on hold and configuration files; nothing to
-# compile. The repository tests run in CI (.github/ci/deb13.sh), never during the package build.
+# tlania-pbx: módulos PHP, scripts AGI, música en espera y archivos de configuración; nada que
+# compilar. Las pruebas del repositorio se ejecutan en CI (.github/ci/deb13.sh), nunca durante la construcción del paquete.
 
 PKG := debian/tlania-pbx
 INST := usr/share/tlania/module_installer/tlania-pbx
@@ -11,9 +11,9 @@ INST := usr/share/tlania/module_installer/tlania-pbx
 override_dh_auto_build override_dh_auto_test:
 	:
 
-# the hook names the unversioned installer directory (the spec substituted a versioned one);
-# the build tools of PHP QR Code (merge scripts) are not used at run time (phpqrcode.php is
-# the merged library) and are left out
+# el hook nombra el directorio del instalador sin versión (el spec sustituía uno con versión);
+# las herramientas de construcción de PHP QR Code (scripts de fusión) no se usan en tiempo de ejecución (phpqrcode.php es
+# la biblioteca fusionada) y se omiten
 execute_after_dh_install:
 	rm -rf $(PKG)/var/www/html/modules/qr_batch/libs/phpqrcode/tools
 	install -D -m 0755 setup/usr/share/tlania/post-install-amp.d/50-pbx-sso \
@@ -21,14 +21,14 @@ execute_after_dh_install:
 	sed -i 's|@PBX_INSTALLER@|/$(INST)/setup/installer.php|' \
 		$(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso
 
-# festival.service is installed disabled: the Festival page enables it through the
-# privileged helper. debhelper never enables it, restarts it on upgrade only when enabled
-# (deb-systemd-invoke skips disabled units), stops it on remove and forgets it on purge (R8)
+# festival.service se instala deshabilitado: la página de Festival lo habilita mediante el
+# helper privilegiado. debhelper nunca lo habilita, lo reinicia en una actualización solo cuando está habilitado
+# (deb-systemd-invoke omite las unidades deshabilitadas), lo detiene en remove y lo olvida en purge
 override_dh_installsystemd:
 	dh_installsystemd --no-enable festival.service
 
-# dh_fixperms keeps stray x bits outside /usr/share: module files and data are 0644; the AGI
-# scripts, the cron job, the privileged helper and the hook run
+# dh_fixperms conserva bits x sobrantes fuera de /usr/share: los archivos de módulos y los datos son 0644; los scripts
+# AGI, la tarea cron, el helper privilegiado y el hook se ejecutan
 execute_after_dh_fixperms:
 	find $(PKG)/var/www/html/modules $(PKG)/$(INST) $(PKG)/var/lib/asterisk/moh \
 		$(PKG)/etc/apache2 $(PKG)/etc/tlania -type f -exec chmod 0644 {} +

@@ -51,16 +51,16 @@ class paloSantoFestival{
      *
      */
     /**
-     * Festival binary looked for: the one festival.service runs and the privileged helper
-     * checks (/usr/bin/festival of Debian's festival package), so the page, the helper and
-     * the unit agree on "installed".
+     * Binario de Festival que se busca: el que ejecuta festival.service y el que revisa el helper privilegiado
+     * (/usr/bin/festival del paquete festival de Debian), de modo que la página, el helper y
+     * la unidad coincidan en "instalado".
      *
      * @var array
      */
     private $_festivalBinaries;
 
     /**
-     * systemctl used to ask whether festival.service (the unit the helper drives) is active
+     * systemctl que se usa para preguntar si festival.service (la unidad que maneja el helper) está activa
      *
      * @var string
      */
@@ -135,8 +135,8 @@ class paloSantoFestival{
     {
         if (!$this->isFestivalInstalled()) return FALSE;
 
-        // The server is the unit the helper enables and starts: ask systemd (argv, no shell)
-        // instead of looking for any process named festival.
+        // El servidor es la unidad que el helper habilita e inicia: se pregunta a systemd (argv, sin shell)
+        // en lugar de buscar cualquier proceso llamado festival.
         $null = array('file', '/dev/null', 'r+');
         $pipes = NULL;
         $proc = @proc_open(array($this->_systemctl, 'is-active', '--quiet', 'festival.service'),

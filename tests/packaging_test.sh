@@ -18,12 +18,12 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# shellcheck disable=SC2016,SC2317,SC2034  # dcheck() evaluates its condition text later, in eval (variables are read there)
-# Built .deb of tlania-pbx (R2-R9; T15.4c) plus static checks of setup/installer.php, the
-# festival helper, its unit and the cron job. Package checks read the package itself with
-# dpkg-deb (no spec parsing). Packages: $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh).
-# Fails, never skips, when it is unset.
-# Usage: TLANIA_DEB_DIR=<dir with the .deb> bash tests/packaging_test.sh
+# shellcheck disable=SC2016,SC2317,SC2034  # dcheck() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
+# .deb construido de tlania-pbx más comprobaciones estáticas de setup/installer.php, el
+# helper de festival, su unidad y la tarea cron. Las comprobaciones del paquete leen el propio paquete con
+# dpkg-deb (sin analizar el spec). Paquetes: $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh).
+# Falla, nunca omite, cuando no está definido.
+# Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh
 set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -35,11 +35,11 @@ CRON=$REPO/setup/etc/cron.daily/asterisk_cleanup
 fails=0; passes=0
 pass() { echo "PASS: $*"; passes=$((passes + 1)); }
 fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
-# check "description" command...: PASS when the command succeeds
+# check "descripción" comando...: PASS cuando el comando tiene éxito
 check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then pass "$d"; else fail "$d"; fi; }
-# refute "description" command...: PASS when the command fails (pattern absent)
+# refute "descripción" comando...: PASS cuando el comando falla (patrón ausente)
 refute() { local d=$1; shift; if "$@" >/dev/null 2>&1; then fail "$d"; else pass "$d"; fi; }
-# dcheck "description" 'condition': PASS when the condition text, evaluated, succeeds
+# dcheck "descripción" 'condición': PASS cuando el texto de la condición, evaluado, tiene éxito
 dcheck() { if eval "$2" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
 finish() { echo "tests: pass=$passes fail=$fails"; [ "$fails" -eq 0 ]; exit $?; }
 
@@ -77,7 +77,7 @@ refute "removed: setup/etc/asterisk/sip_notify_custom_*.conf" compgen -G "$REPO/
 check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$INSTALLER"
 check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$INSTALLER"
 
-# --- the built package -------------------------------------------------------------------------
+# --- el paquete construido -------------------------------------------------------------------------
 P=tlania-pbx
 [ -n "${TLANIA_DEB_DIR:-}" ] || { fail "TLANIA_DEB_DIR names the directory of the built packages"; finish; }
 ver=$(dpkg-parsechangelog -l "$REPO/debian/changelog" -S Version 2>/dev/null)
@@ -86,7 +86,7 @@ deb=$TLANIA_DEB_DIR/${P}_${ver}_all.deb
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 dpkg-deb -c "$deb" | awk '{ print $1, $2, $6 }' | sed 's| \./| /|' > "$T/list"
 dpkg-deb -e "$deb" "$T/ctl"
-# maintainer scripts without their comments (they explain what was dropped and why)
+# scripts de mantenedor sin sus comentarios (explican qué se eliminó y por qué)
 for s in preinst postinst prerm postrm; do [ -f "$T/ctl/$s" ] && sed 's/^[[:space:]]*#.*//' "$T/ctl/$s" > "$T/ctl/$s.code"; done
 dpkg-deb -x "$deb" "$T/root"
 has()   { awk '{ print $3 }' "$T/list" | grep -qx "$1"; }
@@ -94,7 +94,7 @@ mode()  { awk -v p="$1" '$3 == p { print $1 }' "$T/list"; }
 field() { dpkg-deb -f "$deb" "$1"; }
 inst=/usr/share/tlania/module_installer/$P
 
-# control fields (D24, R1-R3)
+# campos de control
 dcheck "version continues the RPM line (5.0.0-19 -> 5.0.0.20 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.20'
 dcheck "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$REPO/debian/changelog" -S Distribution)" = trixie ]'
 dcheck "source format 3.0 (native)" '[ "$(cat "$REPO/debian/source/format")" = "3.0 (native)" ]'
@@ -112,7 +112,7 @@ for p in festival libttspico-utils libasterisk-agi-perl libdate-manip-perl libda
 done
 dcheck "festival and pico only suggested (TTS degrades without them)" '! grep -qE "festival|pico" <<< "$dep"'
 
-# contents (R7, R9, D25)
+# contenido
 modconf=$(cat "$T/root$inst/module.conf" 2>/dev/null)
 dcheck "installer directory without version: menu.xml, module.conf, installer.php, db.info" \
     'has "$inst/menu.xml" && has "$inst/module.conf" && has "$inst/setup/installer.php" && has "$inst/setup/db/db.info"'
@@ -154,7 +154,7 @@ dcheck "PHP QR Code build tools left out (not used at run time)" '! awk "{print 
 dcheck "module PHP files and data are not executable" '! awk "\$1 ~ /^-..x/ { print \$3 }" "$T/list" | grep -qE "^/(var/www|usr/share/tlania/module_installer|etc/(apache2|tlania))/"'
 dcheck "no triggers file (a module never declares interest, R5)" '[ ! -e "$T/ctl/triggers" ]'
 
-# maintainer scripts (R4-R6, R8)
+# scripts de mantenedor
 for s in preinst postinst prerm postrm; do
     [ -f "$T/ctl/$s" ] || continue
     dcheck "$s: shellcheck -s sh clean" 'shellcheck -s sh "$T/ctl/$s"'

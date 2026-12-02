@@ -55,7 +55,7 @@ function checkVisibleRecordings(api) {
 
 function playaudio(URL) {
     var xmlHttp = new XMLHttpRequest();
-    xmlHttp.open( "GET", URL, false ); // false for synchronous request
+    xmlHttp.open( "GET", URL, false ); // false para una solicitud síncrona
     xmlHttp.send( null );
     temp_url=xmlHttp.responseText;
     var file = temp_url.replace(/&amp;/g, '&');
@@ -89,17 +89,17 @@ function playaudio(URL) {
 
 $(document).ready( function () {
     //audioplayer
-    // Get the modal
+    // Obtiene el modal
     modal = document.getElementById("myModal");
 
-    // Get the <span> element that closes the modal
+    // Obtiene el elemento <span> que cierra el modal
     span = document.getElementsByClassName("close")[0];
-    // When the user clicks on <span> (x), close the modal
+    // Cuando el usuario hace clic en <span> (x), se cierra el modal
     span.onclick = function() {
         modal.style.display = "none";
         Amplitude.stop()
     }
-    // When the user clicks anywhere outside of the modal, close it
+    // Cuando el usuario hace clic fuera del modal, se cierra
     window.onclick = function(event) {
         if (event.target == modal) {
             modal.style.display = "none";
@@ -297,7 +297,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             labels: labels, // Our labels
         datasets: [
     {
-        label: datalabels[1], // Name the series
+        label: datalabels[1], // Nombre de la serie
         data: incoming, // Our values
         borderColor: "#00cc44",
         backgroundColor: "#00cc44",
@@ -306,7 +306,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
         type: 'line'
     },
         {
-            label: datalabels[2], // Name the series
+            label: datalabels[2], // Nombre de la serie
         data: outgoing, // Our values
         borderColor: "#e68a00",
         backgroundColor: "#e68a00",
@@ -315,7 +315,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
         type: 'line'
         },
         {
-            label: datalabels[3], // Name the series
+            label: datalabels[3], // Nombre de la serie
             data: queue, // Our values
             borderColor: "#03d7fc",
             backgroundColor: "#03d7fc",
@@ -324,7 +324,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             type: 'line'
         },
         {
-            label: datalabels[4], // Name the series
+            label: datalabels[4], // Nombre de la serie
             data: group, // Our values
             borderColor: "#e6e600",
             backgroundColor: "#e6e600",
@@ -333,7 +333,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             type: 'line'
         },
         {
-            label: "Deleted", // Name the series
+            label: "Deleted", // Nombre de la serie
             data: deleted, // Our values
             borderColor: "#e62e00",
             backgroundColor: "#e62e00",
@@ -342,16 +342,16 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             type: 'line'
         },
         {
-            label: datalabels[0], // Name the series
-            data: all, // Our values
+            label: datalabels[0], // Nombre de la serie
+            data: all, // Nuestros valores
             backgroundColor: "#522b76",
             borderWidth: 1
         },
         ]
         },
         options: {
-            responsive: true, // Instruct chart js to respond nicely.
-            maintainAspectRatio: false, // Add to prevent default behavior of full-width/height 
+            responsive: true, // Indica a chart.js que responda adecuadamente.
+            maintainAspectRatio: false, // Se agrega para evitar el comportamiento predeterminado de ancho/alto completo 
             scales: {
                 y: {
                     beginAtZero: true,
