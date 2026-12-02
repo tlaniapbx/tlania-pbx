@@ -1,35 +1,36 @@
-# Third-party components
+# Componentes de terceros
 
-Code written by others and bundled (vendored) in this repository. Each component keeps its own
-license; the license file or header named here is the authority. Versions and licenses are read
-from the files themselves; "not stated" means the bundled file does not say it.
+Código escrito por otros e incluido (vendorizado) en este repositorio. Cada componente conserva su
+propia licencia; la autoridad es el archivo de licencia o la cabecera que se nombra aquí. Las
+versiones y las licencias se leen de los propios archivos; «not stated» significa que el archivo
+incluido no la declara.
 
-| Component | Version | License | Path |
+| Componente | Versión | Licencia | Path |
 |---|---|---|---|
-| PHP QR Code (Dominik Dzienia, 2010, after libqrencode by Kentaro Fukuchi, 2006-2009, LGPL-2.1) | 1.1.4 | LGPL-3.0-or-later (file headers: "version 3 of the License, or any later version"; `modules/qr_batch/libs/phpqrcode/LICENSE`) | `modules/qr_batch/libs/phpqrcode/` |
-| bootstrap-select (SnapAppointments) | 1.13.18 | MIT (header) | `modules/qr_batch/themes/default/js/bootstrap-select.js`, `modules/qr_batch/themes/default/css/bootstrap-select.css` |
-| DataTables (with extensions) | 1.10.24 (Issabel patch) | MIT (header, `datatables.net/license`). Embedded: JSZip 2.5.0 (Stuart Knightley, "MIT or GPLv3", no GPL version stated), FileSaver.js 1.3.3 (Eli Grey, MIT), pako (MIT per the file; the third-party inventory also lists Zlib) | `modules/monitoring/themes/default/js/3_datatables.min.js`, `modules/monitoring/themes/default/css/1_datatables.min.css` |
-| pdfmake | 0.1.36 | MIT (header) | `modules/monitoring/themes/default/js/1_pdfmake.min.js` |
-| pdfmake virtual file system (Roboto fonts, Google) | Roboto 2.0011 (2014) | Apache-2.0 (font name table; `vfs_fonts.LICENSE.txt` next to it) | `modules/monitoring/themes/default/js/2_vfs_fonts.js` |
-| mark.js (Julian Motz) | 8.9.1 | MIT (header) | `modules/monitoring/themes/default/js/4_jquery.mark.min.js` |
-| datatables.mark.js (Julian Motz) | 2.0.0 | MIT (header) | `modules/monitoring/themes/default/js/5_datatables.mark.js` |
-| jsPDF (James Hall, yWorks GmbH and others named in the header) | 2.3.1 | MIT (header); embeds a block "Copyright (c) 2008, Adobe Systems Incorporated" under a BSD-3-Clause text (`8_jspdf.min.js:311`) | `modules/monitoring/themes/default/js/8_jspdf.min.js` |
-| AmplitudeJS (521 Dimensions) | 5.3.1 | MIT (upstream `LICENSE` of tag v5.3.1; `amplitude.LICENSE.txt` next to it) | `modules/monitoring/themes/default/js/amplitude.min.js` |
+| PHP QR Code (Dominik Dzienia, 2010, basado en libqrencode de Kentaro Fukuchi, 2006-2009, LGPL-2.1) | 1.1.4 | LGPL-3.0-or-later (cabeceras de los archivos: «version 3 of the License, or any later version»; `modules/qr_batch/libs/phpqrcode/LICENSE`) | `modules/qr_batch/libs/phpqrcode/` |
+| bootstrap-select (SnapAppointments) | 1.13.18 | MIT (cabecera) | `modules/qr_batch/themes/default/js/bootstrap-select.js`, `modules/qr_batch/themes/default/css/bootstrap-select.css` |
+| DataTables (con extensiones) | 1.10.24 (parche de Issabel) | MIT (cabecera, `datatables.net/license`). Incrustados: JSZip 2.5.0 (Stuart Knightley, «MIT or GPLv3», sin versión de la GPL indicada), FileSaver.js 1.3.3 (Eli Grey, MIT), pako (MIT según el archivo; el inventario de terceros también lista Zlib) | `modules/monitoring/themes/default/js/3_datatables.min.js`, `modules/monitoring/themes/default/css/1_datatables.min.css` |
+| pdfmake | 0.1.36 | MIT (cabecera) | `modules/monitoring/themes/default/js/1_pdfmake.min.js` |
+| sistema de archivos virtual de pdfmake (fuentes Roboto, Google) | Roboto 2.0011 (2014) | Apache-2.0 (tabla de nombres de la fuente; `vfs_fonts.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/2_vfs_fonts.js` |
+| mark.js (Julian Motz) | 8.9.1 | MIT (cabecera) | `modules/monitoring/themes/default/js/4_jquery.mark.min.js` |
+| datatables.mark.js (Julian Motz) | 2.0.0 | MIT (cabecera) | `modules/monitoring/themes/default/js/5_datatables.mark.js` |
+| jsPDF (James Hall, yWorks GmbH y otros nombrados en la cabecera) | 2.3.1 | MIT (cabecera); incrusta un bloque «Copyright (c) 2008, Adobe Systems Incorporated» con texto BSD-3-Clause (`8_jspdf.min.js:311`) | `modules/monitoring/themes/default/js/8_jspdf.min.js` |
+| AmplitudeJS (521 Dimensions) | 5.3.1 | MIT (`LICENSE` original de la etiqueta v5.3.1; `amplitude.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/amplitude.min.js` |
 
-## Notes for review
+## Notas
 
-- **Upstream licenses confirmed (T6.11):** AmplitudeJS 5.3.1 is MIT (upstream `LICENSE` at tag v5.3.1) and the Roboto fonts inside `2_vfs_fonts.js` say "Licensed under the Apache License, Version 2.0" in their name table. The upstream license texts ship next to the files.
-- **Apache-2.0 obligations (legal review flag):** the Roboto data is Apache-2.0 (`LICENSES/Apache-2.0.txt`; `vfs_fonts.LICENSE.txt` next to the file). Apache-2.0 section 4(d) requires keeping the NOTICE text of a component that ships one; no separate NOTICE file ships with the Roboto data here, and one added later must be kept. Compatibility with the GPL-2.0-only files of this repository is open and flagged for legal review (`compatibility-issues.csv`).
-- **Grants of unspecified GPL version (flagged for legal review):** JSZip 2.5.0 (embedded in DataTables) is offered as "MIT or GPLv3"; its notice names no GPL version (NOASSERTION on the version). Nothing was relicensed. No PHP-3.0 file is bundled in this repository (checked: PHP-3.0 PEAR files are in `tlaniaPBX`).
+- **Licencias originales confirmadas:** AmplitudeJS 5.3.1 es MIT (`LICENSE` original de la etiqueta v5.3.1) y las fuentes Roboto dentro de `2_vfs_fonts.js` dicen «Licensed under the Apache License, Version 2.0» en su tabla de nombres. Los textos de las licencias originales se incluyen junto a los archivos.
+- **Obligaciones de Apache-2.0 (señalado para revisión legal):** los datos de la fuente Roboto son Apache-2.0 (`LICENSES/Apache-2.0.txt`; `vfs_fonts.LICENSE.txt` junto al archivo). La sección 4(d) de Apache-2.0 exige conservar el texto NOTICE de un componente que lo incluya; con los datos de Roboto no se distribuye ningún archivo NOTICE y, si se añade uno, debe conservarse. La compatibilidad con los archivos GPL-2.0-only de este repositorio está abierta y señalada para revisión legal (`compatibility-issues.csv`).
+- **Concesiones con versión de GPL no especificada (señaladas para revisión legal):** JSZip 2.5.0 (incrustado en DataTables) se ofrece como «MIT or GPLv3»; su aviso no nombra una versión de la GPL (NOASSERTION sobre la versión). No se relicenció nada. En este repositorio no se incluye ningún archivo PHP-3.0 (verificado: los archivos PEAR con licencia PHP-3.0 están en `tlaniaPBX`).
 
-## Files without license information
+## Archivos sin información de licencia
 
-- `modules/qr_batch/libs/phpqrcode/cache/` (400 generated `.dat` and `.png` files tracked in git): library cache data, license NOASSERTION; mapped to `LicenseRef-Tlania-Unresolved` in `REUSE.toml`.
-- `setup/asterisk/moh/*.wav` (3 music-on-hold tracks): authorship per git log is Nicolas Gudino (2017), no composer or license is recorded; NOASSERTION.
-- Roboto fonts (Apache-2.0) are bundled in a repository whose own files are `GPL-2.0-only`; the compatibility decision is open (see `tlania-distro/reports/license-audit/compatibility-issues.csv`).
+- `modules/qr_batch/libs/phpqrcode/cache/` (400 archivos `.dat` y `.png` generados y rastreados en git): datos de caché de la biblioteca, licencia NOASSERTION; asignados a `LicenseRef-Tlania-Unresolved` en `REUSE.toml`.
+- `setup/asterisk/moh/*.wav` (3 pistas de música en espera): según el registro de git la autoría es de Nicolas Gudino (2017); no se registra ningún compositor ni licencia; NOASSERTION.
+- Las fuentes Roboto (Apache-2.0) están incluidas en un repositorio cuyos archivos propios son `GPL-2.0-only`; la decisión de compatibilidad está abierta (véase `tlania-distro/reports/license-audit/compatibility-issues.csv`).
 
-## Cross-check
+## Verificación cruzada
 
-Every `LICENSE*` and `COPYING*` file of the repository, except the root `LICENSE`, maps to an
-entry above: `modules/qr_batch/libs/phpqrcode/LICENSE` is PHP QR Code; `amplitude.LICENSE.txt` and
-`vfs_fonts.LICENSE.txt` in `modules/monitoring/themes/default/js/` are AmplitudeJS and the Roboto fonts.
+Cada archivo `LICENSE*` y `COPYING*` del repositorio, salvo el `LICENSE` de la raíz, corresponde a una
+entrada de arriba: `modules/qr_batch/libs/phpqrcode/LICENSE` es PHP QR Code; `amplitude.LICENSE.txt` y
+`vfs_fonts.LICENSE.txt` en `modules/monitoring/themes/default/js/` son AmplitudeJS y las fuentes Roboto.
