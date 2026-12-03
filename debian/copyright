@@ -6,9 +6,8 @@ Comment: Generado a partir de LICENSE, NOTICE y THIRD_PARTY.md del repositorio.
  Licencia del componente: GPL-2.0-only AND GPL-3.0-or-later.
  Los archivos con el encabezado "GPL Version 2" de Elastix son GPL-2.0-only; los archivos con el
  encabezado "version 3 ... or any later version" son GPL-3.0-or-later.
- Nothing was relicensed: every file keeps its original license and copyright header.
- Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
- endorsed by the Debian project.
+ No se relicenció nada: cada archivo conserva su licencia y su encabezado de copyright originales.
+ Tlania se distribuye con paquetes de Debian 13. Tlania no es Debian ni está respaldada por el proyecto Debian.
 
 Files: *
 Copyright: 2026 Evert Daniel Romero Garrido
@@ -63,8 +62,8 @@ Copyright: 2010-2020 James Hall <james@parall.ax>
            2008 Adobe Systems Incorporated
            and other contributors named in the file header
 License: Expat and BSD-3-Clause
-Comment: The file embeds a block "Copyright (c) 2008, Adobe Systems Incorporated" under
- the BSD-3-Clause terms (8_jspdf.min.js:311).
+Comment: El archivo incorpora un bloque "Copyright (c) 2008, Adobe Systems Incorporated" bajo
+ los términos de BSD-3-Clause (8_jspdf.min.js:311).
 
 Files: modules/monitoring/themes/default/js/amplitude.min.js
        modules/monitoring/themes/default/js/amplitude.LICENSE.txt
