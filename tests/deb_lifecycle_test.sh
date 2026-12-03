@@ -19,7 +19,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
-# tlania-pbx instalado y su ciclo de vida de dpkg: la fase de
+# tlania-pbx instalado y su ciclo de vida de dpkg: la pasada de
 # tlania-framework creó el menú de PBX y las bases de datos del módulo (control_panel_design,
 # trunk, meetme) y ejecutó setup/installer.php; la configuración de Apache está habilitada; festival.service está
 # instalado pero ni habilitado ni iniciado; /etc/vsftpd.conf es idéntico byte por byte a lo que entregó

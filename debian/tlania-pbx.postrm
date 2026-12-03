@@ -1,6 +1,6 @@
 #!/bin/sh
 # postrm de tlania-pbx. remove y upgrade conservan todas las bases de datos y archivos (la
-# fase del framework retira los menús al remover). purge solicita a la fase del framework eliminar las
+# pasada del framework retira los menús al remover). purge solicita a la pasada del framework eliminar las
 # bases de datos de db.info (control_panel_design, trunk, meetme) y el registro del módulo, y elimina
 # lo que este paquete creó fuera de db.info: el directorio de registros de festival (tmpfiles.d). Los datos
 # de los usuarios permanecen: las grabaciones, el buzón de voz, el caché de TTS y la música en espera cargada por los usuarios pertenecen
@@ -22,7 +22,7 @@ case "$1" in
             . /usr/share/apache2/apache2-maintscript-helper
             apache2_invoke disconf wstunnel-asterisk || true
         fi
-        # solicitud de purga para la fase del framework tlania-framework (los datos se eliminan solo al purgar)
+        # solicitud de purga para la pasada de tlania-framework (los datos se eliminan solo al purgar)
         if [ -d /var/lib/tlania/modules ]; then
             : > /var/lib/tlania/modules/tlania-pbx.purge
             if command -v dpkg-trigger >/dev/null; then
