@@ -86,7 +86,7 @@ dpkg -r $P > "$T/out" 2>&1; rc=$?
 check "remove: dpkg succeeds" '[ "$rc" = 0 ] || { cat "$T/out"; false; }'
 check "remove: the pass logged removed" 'lastlog | grep -q "$P removed ok"'
 check "remove: menu rows gone" '[ "$(menu pbxconfig)" = 0 ] && [ "$(menu voicemail)" = 0 ]'
-check "remove: databases and data kept (D40)" 'trunkrow && [ -f $DB/control_panel_design.db ] && meetme'
+check "remove: databases and data kept" 'trunkrow && [ -f $DB/control_panel_design.db ] && meetme'
 check "remove: wstunnel-asterisk conf disabled, apache2 still valid" '[ ! -e /etc/apache2/conf-enabled/wstunnel-asterisk.conf ] && apache2ctl -t >/dev/null 2>&1'
 check "remove: festival.service stopped" '! systemctl is-active --quiet festival.service'
 check "remove: record kept with state removed" '[ -e "$STATE/$P.version" ] && [ -e "$STATE/$P.removed" ]'
