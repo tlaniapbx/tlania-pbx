@@ -140,7 +140,7 @@ dcheck "post-install-amp hook 50-pbx-sso 0755" '[ "$(mode /usr/share/tlania/post
 dcheck "hook: the unversioned installer.php path replaced the placeholder at build" \
     'grep -qx "installer='"'"'$inst/setup/installer.php'"'"'" "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso" && ! grep -q @PBX_INSTALLER@ "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso"'
 dcheck "cron job /etc/cron.daily/asterisk_cleanup 0755" '[ "$(mode /etc/cron.daily/asterisk_cleanup)" = -rwxr-xr-x ]'
-dcheck "Apache conf in conf-available (T14.4)" 'has /etc/apache2/conf-available/wstunnel-asterisk.conf'
+dcheck "Apache conf in conf-available" 'has /etc/apache2/conf-available/wstunnel-asterisk.conf'
 dcheck "festival.service in /usr/lib/systemd/system" 'has /usr/lib/systemd/system/festival.service'
 dcheck "Tlania festival init file /etc/tlania/festival/tlania.scm" 'has /etc/tlania/festival/tlania.scm'
 dcheck "/var/log/festival from tmpfiles.d (asterisk-owned at run time, R7)" 'grep -qE "^d /var/log/festival 0755 asterisk asterisk" "$T/root/usr/lib/tmpfiles.d/$P.conf"'
