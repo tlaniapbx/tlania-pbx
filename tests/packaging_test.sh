@@ -53,7 +53,7 @@ refute "installer: no chan_sip config files" grep -Eq 'sip_custom|sip_registrati
 refute "installer: no /tmp paths" grep -q '/tmp' "$INSTALLER"
 check "installer: php -l" php -l "$INSTALLER"
 
-# --- festival privileged helper ---
+# --- helper privilegiado de festival ---
 check "festival helper: uses systemctl" grep -q '/usr/bin/systemctl' "$FESTIVAL"
 refute "festival helper: no chkconfig/service" grep -Eq 'chkconfig|/sbin/service' "$FESTIVAL"
 refute "festival helper: no shell-string execution" \

@@ -45,7 +45,7 @@
  *
  * --sso-only: solo instala el archivo SSO. Lo usa el hook post-install-amp.d/50-pbx-sso,
  * que tlaniaPBX ejecuta tras cada install_amp correcto: en una instalación nueva el %post
- * corre antes de que install_amp cree /var/www/html/admin (F1). Las pruebas cambian el
+ * corre antes de que install_amp cree /var/www/html/admin. Las pruebas cambian el
  * directorio admin con TLANIA_PBX_ADMIN_DIR, que solo se respeta con TLANIA_SCRIPTLET_TEST=1.
  */
 
@@ -128,8 +128,8 @@ function columnExists(PDO $db, $table, $column)
  * attribute, provider_account, trunk_bill), conservando las filas de trunk_bill.
  *
  * tlania-dbprocess crea trunk.db solo con trunk_bill, por lo que una instalación nueva
- * replaces it with the full schema. A database from Elastix 1.x/2.0 (provider
- * troncales sin provider_account) se conserva como trunk-old.db: esas troncales eran
+ * lo reemplaza por el esquema completo. Una base de datos de Elastix 1.x/2.0 (con troncales
+ * de proveedor, sin provider_account) se conserva como trunk-old.db: esas troncales eran
  * peers chan_sip/IAX y no se migran, ya que chan_sip no existe en
  * Asterisk 21+; deben recrearse como troncales PJSIP en tlaniaPBX.
  */
