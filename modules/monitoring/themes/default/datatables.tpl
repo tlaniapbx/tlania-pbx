@@ -56,9 +56,6 @@ mark {
       background: purple;
       color: white;
 }
-#myChart{
-               background-color:white; 
-               }
 
 </style>
 
