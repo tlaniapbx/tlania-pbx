@@ -64,8 +64,8 @@ if (ns6) {
                 <td align="left">{$moderator_pin.INPUT}</td>
                 <td align="left"><b>{$moderator_options_1.LABEL}</b></td>
                 <td align="left">
-                    {$moderator_options_1.INPUT}{$announce}&nbsp;&nbsp;&nbsp;
-                    {$moderator_options_2.INPUT}{$record}
+                    <label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$moderator_options_1.INPUT} {$announce}</label>
+                    <label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$moderator_options_2.INPUT} {$record}</label>
                 </td>
             </tr>
             <tr>
@@ -73,9 +73,9 @@ if (ns6) {
                 <td align="left">{$user_pin.INPUT}</td>
                 <td align="left"><b>{$user_options_1.LABEL}: </b></td>
                 <td align="left">
-                    {$user_options_1.INPUT}{$announce}&nbsp;&nbsp;&nbsp;
-                    {$user_options_2.INPUT}{$listen_only}&nbsp;&nbsp;&nbsp;
-                    {$user_options_3.INPUT}{$wait_for_leader}
+                    <label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$user_options_1.INPUT} {$announce}</label>
+                    <label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$user_options_2.INPUT} {$listen_only}</label>
+                    <label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$user_options_3.INPUT} {$wait_for_leader}</label>
                 </td>
             </tr>
             <tr>
