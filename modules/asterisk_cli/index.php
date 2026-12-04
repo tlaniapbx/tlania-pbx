@@ -53,7 +53,8 @@ function _moduleContent(&$smarty, $module_name)
             $result = htmlspecialchars(_tr('Command denied: only read-only commands starting with one of these prefixes are allowed').': '.
                 implode(', ', paloSantoAsteriskCli::allowedPrefixes()));
         } else {
-            exec("/usr/sbin/asterisk -rnx ".escapeshellarg($cleanedCommand), $output, $retval);
+            // -n (sin colores) no aplica en modo remoto: Asterisk 24 lo avisa en stderr (php-fpm.log)
+            exec("/usr/sbin/asterisk -rx ".escapeshellarg($cleanedCommand), $output, $retval);
             writeLOG("audit.log", sprintf('ASTCLI %s: %s from %s.',$user,escapeshellarg($cleanedCommand),$ipaddr));
             $result = implode("\n", array_map('htmlspecialchars', $output));
         }
