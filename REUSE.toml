@@ -71,3 +71,13 @@ SPDX-FileCopyrightText = "2008-2021 SpryMedia Ltd"
 path = ["modules/asterisk_cli/images/es_hlp_asterisk_cli.png", "modules/conference/images/es_hlp_conference_report.png", "modules/extensions_batch/images/es_hlp_extensions_batch.png", "modules/festival/images/es_hlp_festival.png", "modules/file_editor/images/es_hlp_file_editor.png", "modules/monitoring/images/es_hlp_monitoring.png", "modules/recordings/images/es_hlp_recordings_record.png", "modules/voicemail/images/es_hlp_voicemail.png"]
 SPDX-License-Identifier = "GPL-2.0-or-later"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+
+# debian/tlania-pbx.docs (added in f675657): one-line Tlania-original packaging
+# list with no comment syntax; it had no copyright or license information. License decided for
+# Tlania-original files (decided_original_license in tlania-distro
+# tools/license-audit/config.yaml). Incident UL-056.
+[[annotations]]
+path = ["debian/tlania-pbx.docs"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
