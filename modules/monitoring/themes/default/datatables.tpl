@@ -3,6 +3,9 @@
    padding: 0 !important;
    margin: 0 !important;
 }
+/* las columnas "nopadding" ya no compensan el margen de -15px de .row: sin esto los controles
+   sobresalen del contenedor y la primera letra de «Mostrar» queda recortada */
+#CDRreport_wrapper .row { margin-left: 0; margin-right: 0; }
 .table-striped > tbody > tr.selected > td,
 .table-striped > tbody > tr.selected > th {
 background-color: #522b76;
@@ -17,6 +20,8 @@ var lang = "{$LANG}";
 var DELMSG = "{$DELMSG}";
 var module = "{$module_name}";
 var puedeBorrar = "{$puedeBorrar}";
+var chartLabels = {$CHART_LABELS};
+var uiLabels = {$UI_LABELS};
 </script>
 
 <script>
@@ -79,18 +84,7 @@ mark {
       <th>{$COLUMNS[7]}</th>
   </tr>
   </thead>
-  <tbody>
-    <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
+  <tbody></tbody>
 </table>
 <div id="loader" class="center"></div>
 

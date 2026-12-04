@@ -210,7 +210,8 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     );
     $url = array_merge($url, $paramFilter);
 
-    $arrData = null;
+    // arreglo vacío y no null: con null DataTables leía las filas del HTML y contaba una fila vacía
+    $arrData = array();
     $arrColumns = array(_tr("UniqueID"), _tr("Date"), _tr("Time"), _tr("Source"),
             _tr("Destination"),_tr("Duration"),_tr("Type"),_tr("Message"));
 
@@ -296,10 +297,10 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
 
     $MsgFilter = "<b>"._tr("Filter applied: ")."</b>".
     '<span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>'." ".
-    _tr("Start Date")." = ".$paramFilter['date_start'].", "._tr("End Date")." = ".
-    $paramFilter['date_end']." - ".
+    _tr("Start Date")." = ".monitoringFilterDate($paramFilter['date_start']).", "._tr("End Date")." = ".
+    monitoringFilterDate($paramFilter['date_end'])." - ".
     '<span class="glyphicon glyphicon-phone-alt" aria-hidden="true"></span>'." ".
-    $filter_field." = ".htmlspecialchars((string)$paramFilter['filter_value'], ENT_QUOTES, 'UTF-8') .
+    htmlspecialchars($nameFilterField, ENT_QUOTES, 'UTF-8')." = ".htmlspecialchars((string)$paramFilter['filter_value'], ENT_QUOTES, 'UTF-8') .
     htmlspecialchars(_tr(ucfirst((string)$paramFilter['filter_value_recordingfile'])), ENT_QUOTES, 'UTF-8') . " - ".
     $msgLimit;
     $smarty->assign("FILTER_SHOW"  , _tr("Show Filter"));
@@ -307,6 +308,12 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     $smarty->assign("COLUMNS", $arrColumns);
     $smarty->assign("CDR", json_encode($arrData));
     $smarty->assign("DELMSG", _tr("message_alert"));
+    // etiquetas de la leyenda de la gráfica (javascript.js), traducidas
+    $smarty->assign("CHART_LABELS", json_encode(array('all' => _tr('All'), 'deleted' => _tr('Deleted')),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+    // textos de la barra de botones (javascript.js), traducidos
+    $smarty->assign("UI_LABELS", json_encode(array('del' => _tr('Delete'), 'noSelection' => _tr('No row(s) selected')),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
     $smarty->assign("puedeBorrar", json_encode($bPuedeBorrar));
     // Traducción de DataTables: solo los idiomas con un archivo lang/datatables.<lang>.json;
     // cualquier otro recae en inglés en lugar de dar un 404.
@@ -537,6 +544,19 @@ function SecToHHMMSS($sec)
     $SS = $segundos; if($SS < 10) $SS = "0$SS";
 
     return "$HH:$MM:$SS";
+}
+
+/**
+ * Fecha del filtro ("d M Y", como la entrega el selector) para la línea «Filtro aplicado», con el
+ * mes abreviado traducido por el catálogo de idioma (no depende del locale de PHP). Devuelve
+ * HTML escapado; una fecha vacía o que no se puede leer se muestra tal cual, escapada.
+ */
+function monitoringFilterDate($value)
+{
+    $value = trim((string)$value);
+    $ts = ($value === '') ? FALSE : strtotime($value);
+    if ($ts === FALSE) return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(date('d', $ts).' '._tr(date('M', $ts)).' '.date('Y', $ts), ENT_QUOTES, 'UTF-8');
 }
 
 function createFieldFilter(){
