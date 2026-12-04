@@ -17,6 +17,7 @@ var lang = "{$LANG}";
 var DELMSG = "{$DELMSG}";
 var module = "{$module_name}";
 var puedeBorrar = "{$puedeBorrar}";
+var chartLabels = {$CHART_LABELS};
 </script>
 
 <script>
@@ -79,18 +80,7 @@ mark {
       <th>{$COLUMNS[7]}</th>
   </tr>
   </thead>
-  <tbody>
-    <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
+  <tbody></tbody>
 </table>
 <div id="loader" class="center"></div>
 

@@ -260,7 +260,7 @@ $(document).ready( function () {
             dt.column( 6 , { 'search': 'applied' })
         .data()
         .filter( function ( value, index ) {
-            if (value == 'Deleted') {
+            if (value == chartLabels.deleted) {
                 dt.rows(index).deselect();
             }
         });
@@ -368,7 +368,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             type: 'line'
         },
         {
-            label: "Deleted", // Nombre de la serie
+            label: chartLabels.deleted, // Nombre de la serie
             data: deleted, // Our values
             borderColor: "#e62e00",
             backgroundColor: "#e62e00",
@@ -437,8 +437,9 @@ function buildData() {
     var x = document.getElementById('filter_value_recordingfile');
     var calltype = [];
     var descrip = [];
-    descrip.push("ALL");
-    calltype.push("ALL");
+    // etiquetas traducidas por index.php (_tr): la serie total y la de eliminadas
+    descrip.push(chartLabels.all);
+    calltype.push("total");
     for (var i = 0; i < x.length; i++) {
         calltype.push(x[i].value);
         descrip.push(x[i].text);
@@ -467,7 +468,7 @@ function buildData() {
                             window[name+'_count']++;
                         }
                     }
-                    if (data == 'Deleted') {
+                    if (data == chartLabels.deleted) {
                         Deleted_count++;
                     }
                     return true;
