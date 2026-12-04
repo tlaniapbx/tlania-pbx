@@ -307,6 +307,11 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
         }
         check('asterisk_cli: allowlist is documented and non-empty', count(paloSantoAsteriskCli::allowedPrefixes()) > 0);
     }
+    // Asterisk 24 escribe en stderr (php-fpm.log) "'n' option is not compatible with remote
+    // console mode and has no effect" cuando se llama con -rnx; la página usa -rx
+    $index = file_get_contents("$repo/modules/asterisk_cli/index.php");
+    check('asterisk_cli: runs the command with asterisk -rx', strpos($index, 'exec("/usr/sbin/asterisk -rx ".escapeshellarg($cleanedCommand)') !== false);
+    check('asterisk_cli: does not pass the remote-incompatible -n option', preg_match('/asterisk\s+-[a-z]*n[a-z]*x\b/', $index) === 0);
 });
 
 // wakeup.agi: sin log de depuración por defecto (crecía con cada llamada de despertador)
