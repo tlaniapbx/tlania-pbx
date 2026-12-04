@@ -173,13 +173,13 @@ $(document).ready( function () {
           buttons: [
           {
               className: 'btn-danger',
-              text: '<i class="fa fa-eraser"></i> '+'Delete',
+              text: '<i class="fa fa-eraser"></i> '+uiLabels.del,
               name: 'btn_delete',
               action: function () {
                   var data = table.rows( { selected: true } ).data();
                   var uniqueids=[];
                   if (data.length < 1) {
-                      alert('No row(s) selected');
+                      alert(uiLabels.noSelection);
                       return true;
                   }
                   if (!confirm(DELMSG)) {

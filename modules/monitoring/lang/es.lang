@@ -74,5 +74,9 @@ $arrLangModule = array(
     '20.000' => '20.000',
     '10.000' => '10.000',
     '1.000' => '1.000',
+    'No row(s) selected' => 'No hay filas seleccionadas',
+    // meses abreviados de la línea «Filtro aplicado» (monitoringFilterDate)
+    'Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun',
+    'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic',
 );
 ?>
