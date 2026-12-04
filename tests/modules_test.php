@@ -222,6 +222,10 @@ section('festival', function () use ($repo, $scratch, $docroot, $specialPass) {
             check('festival: present binary detected as installed', $f->isFestivalInstalled() === TRUE);
         }
     }
+    // QA-025: el aviso de la página unía «Festival no está instalado» e «Instale el paquete…» sin punto
+    $page = file_get_contents("$repo/modules/festival/index.php");
+    check('festival: the not-installed notice ends its first sentence with a period (page and AJAX)',
+        substr_count($page, '_tr("Festival is not installed").". ".') === 2 && strpos($page, '_tr("Festival is not installed")." ".') === false);
 });
 
 // ---------------------------------------------------------------- file_editor

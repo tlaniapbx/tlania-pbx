@@ -80,7 +80,7 @@ function viewFormFestival($smarty, $module_name, $local_templates_dir, $arrConf)
     if (!$pFestival->isFestivalInstalled()) {
         // Festival es opcional (no está empaquetado para EL10): mostrar un aviso, no errores
         $smarty->assign("mb_title", _tr("Message").":");
-        $smarty->assign("mb_message", _tr("Festival is not installed")." ".
+        $smarty->assign("mb_message", _tr("Festival is not installed").". ".
             _tr("Install the festival package to use text to speech."));
         return '';
     }
@@ -108,7 +108,7 @@ function changeStatusFestival()
     $arrMessage["button_title"] = _tr("Dismiss");
     if (!$pFestival->isFestivalInstalled()) {
         $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
-        $arrMessage["mb_message"] = _tr("Festival is not installed")." ".
+        $arrMessage["mb_message"] = _tr("Festival is not installed").". ".
             _tr("Install the festival package to use text to speech.");
         $jsonObject->set_message($arrMessage);
         return $jsonObject->createJSON();
