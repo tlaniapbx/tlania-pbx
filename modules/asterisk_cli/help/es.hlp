@@ -6,13 +6,19 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p>La opción "Asterisk-Cli" del menú "PBX" permite ejecutar comandos Asterisk desde la interfaz web de Tlania.</p>
+<p>La página "Asterisk-Cli" (menú "PBX", submenú "Herramientas") ejecuta comandos de consulta de Asterisk desde la interfaz web de Tlania y muestra su resultado, sin necesidad de entrar a una consola del servidor. Solo los administradores pueden usarla.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_asterisk_cli.png" border="0" />
 <p>Figura 1</p></div>
 <br />
 
-<p>Para ejecutar un comando escríbalo en la caja de texto y haga click en el botón "Ejecutar".</p>
+<ol>
+  <li><b>Título de la página.</b> Asterisk-Cli.</li>
+  <li><b>Comando.</b> Escriba aquí el comando de Asterisk, por ejemplo <i>core show version</i>.</li>
+  <li><b>Ejecutar.</b> Envía el comando a Asterisk. La respuesta aparece en el recuadro de abajo.</li>
+</ol>
+
+<p>Por seguridad solo se aceptan comandos de lectura que empiecen con prefijos como <i>core show</i>, <i>pjsip show</i>, <i>dialplan show</i>, <i>queue show</i> o <i>confbridge list</i>. Si escribe otro comando, la página lo rechaza y muestra la lista completa de prefijos permitidos.</p>
 
 </body>
 </html>

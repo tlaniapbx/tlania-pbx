@@ -6,94 +6,102 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p>La opción "Lote de Extensiones" del menú "PBX" en Tlania permite crear extensiones mediante la carga de un archivo CSV. También usted puede descargar un archivo con todas las extensiones existentes en el servidor Tlania. Esto hace muy fácil la migración de datos.</p>
+<p>La página "Lote de Extensiones" (menú "PBX", submenú "Configuración por Lotes") de Tlania crea o actualiza muchas extensiones a la vez desde un archivo CSV. También descarga un archivo con todas las extensiones existentes en el servidor, lo que facilita respaldarlas o migrarlas.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_extensions_batch.png" border="0" />
 <p>Figura 1</p></div>
 <br />
-
-<p>Para descargar un archivo con todas las extensiones existentes usted debe hacer click en el enlace "Descargar las extensiones actuales en formato CSV" y guardar el archivo en su disco duro local.</p>
-
-<p>Para cargar un archivo con las extensiones que desea crear haga click en el botón "Examinar" y seleccione el archivo. Luego haga click en el botón "Cargar archivo CSV".</p>
-
-<p><b>Se deben tomar en cuenta las siguientes indicaciones:</b></p>
-<p>
-    <ul>
-        <li>Las extensiones duplicadas no son tomadas en cuenta.</li>
-        <li>La primera línea del archivo CSV debe contener el nombre de las columnas.</li>
-        <li>El archivo debe contener como mínimo las cuatro columnas especificadas anteriormente.</li>
-        <li>Este tipo de archivo puede ser creado y abierto con cualquier editor de texto u hoja de cálculo como por ejemplo OpenOffice Calc, Excel, etc.</li>
-        <li>El separador de las columnas debe ser la coma (,).</li>
-    </ul>
-</p>
+<ol>
+  <li><b>Título de la página.</b> Lote de Extensiones.</li>
+  <li><b>Archivo a cargar (*.csv).</b> Archivo CSV con una extensión por renglón.</li>
+  <li><b>Cargar archivo CSV.</b> Procesa el archivo y crea o actualiza las extensiones.</li>
+  <li><b>Eliminar todas las Extensiones.</b> Borra todas las extensiones del servidor, no solo las creadas por lote. La página pide confirmación; úselo con mucho cuidado.</li>
+</ol>
+<p>Para descargar las extensiones existentes, pulse "Descargar las extensiones actuales en formato CSV" y guarde el archivo en su computadora. Ese archivo sirve también como plantilla para preparar una carga.</p>
+<p>Para cargar extensiones, pulse "Seleccionar archivo", escoja el archivo CSV y pulse "Cargar archivo CSV".</p>
+<p><b>Tome en cuenta lo siguiente:</b></p>
+<ul>
+  <li>Si el archivo trae extensiones que ya existen, esas extensiones se actualizan con los datos del archivo.</li>
+  <li>Una misma extensión no puede repetirse en el archivo; si se repite, la página muestra un error con las líneas repetidas y no carga el archivo.</li>
+  <li>La primera línea del archivo CSV debe contener el nombre de las columnas.</li>
+  <li>El archivo debe tener, como mínimo, las cuatro columnas obligatorias que se describen abajo.</li>
+  <li>El separador de las columnas es la coma (,).</li>
+  <li>Puede crear y abrir el archivo con cualquier editor de texto o con una hoja de cálculo, como LibreOffice Calc.</li>
+  <li>Al terminar, Tlania aplica la configuración y recarga Asterisk. Si esto falla, las extensiones quedan guardadas y basta con aplicar la configuración desde el menú "PBX".</li>
+</ul>
 <br />
 <p>A continuación se muestran las columnas obligatorias para cargar el archivo CSV:</p>
 
 <table class="inline">
   <tr>
-    <th>Nombre</th><th>Tipo de datos</th>
+    <th>Columna</th><th>Tipo de datos</th>
   </tr>
   <tr>
-    <td>Display Name</td><td>Texto</td>
+    <td>Display Name</td><td>Texto: nombre que se muestra de la extensión.</td>
   </tr>
   <tr>
-    <td>User Extension</td><td>Numérico</td>
+    <td>User Extension</td><td>Numérico: número de la extensión.</td>
   </tr>
   <tr>
-    <td>Secret</td><td>Texto</td>
+    <td>Secret</td><td>Texto: contraseña de registro del teléfono; mínimo 6 caracteres, con letras mayúsculas, minúsculas y números.</td>
   </tr>
   <tr>
-    <td>Tech</td><td>Texto</td>
+    <td>Tech</td><td>Texto: tecnología de la extensión, <i>pjsip</i> o <i>iax2</i>. Las extensiones con <i>sip</i> se crean como PJSIP.</td>
   </tr>
 </table>
 
-<p>Los siguientes campos también son soportados:</p>
+<p>También se aceptan columnas opcionales. Las más usadas son las siguientes; además hay columnas de ajustes avanzados de PJSIP (por ejemplo, Transport, Max Contacts, Media Encryption o Direct Media). El archivo que descarga con "Descargar las extensiones actuales en formato CSV" trae la lista completa de columnas en el orden esperado.</p>
 <table class="inline">
-  <th colspan="2">Parámetros</th>  
-  <tr>
-    <td>Direct DID</td><td>Call Waiting</td>
-  </tr>
-  <tr>
-    <td>Voicemail Status</td><td>Voicemail Password</td>
-  </tr>
-  <tr>
-    <td>VM Options</td><td>Outbound CID</td>
-  </tr>
-  <tr>
-    <td>VM Email Address</td><td>VM Pager Email Address</td>
-  </tr>
-  <tr>
-    <td>VM Email Attachment</td><td>VM Play CID</td>
-  </tr>
-  <tr>
-    <td>VM Play Envelope</td><td>VM Delete Vmail</td>
-  </tr>
-  <tr>
-    <td>Context</td><td>Callgroup</td>
-  </tr>
-  <tr>
-    <td>Pickupgroup</td><td>Disallow</td>
-  </tr>
-  <tr>
-    <td>Allow</td><td>Deny</td>
-  </tr>
-  <tr>
-    <td>Permit</td><td>Record Incoming</td>
-  </tr>
-  <tr>
-    <td>Record Outgoing</td><td></td>
-  </tr>
+<tr><th colspan="2">Columnas opcionales</th></tr>
+<tr>
+<td>Direct DID</td><td>Outbound CID</td>
+</tr>
+<tr>
+<td>Call Waiting</td><td>Voicemail Status</td>
+</tr>
+<tr>
+<td>Voicemail Password</td><td>VM Email Address</td>
+</tr>
+<tr>
+<td>VM Pager Email Address</td><td>VM Options</td>
+</tr>
+<tr>
+<td>VM Email Attachment</td><td>VM Play CID</td>
+</tr>
+<tr>
+<td>VM Play Envelope</td><td>VM Delete Vmail</td>
+</tr>
+<tr>
+<td>Context</td><td>Nat</td>
+</tr>
+<tr>
+<td>Port</td><td>Callgroup</td>
+</tr>
+<tr>
+<td>Pickupgroup</td><td>Disallow</td>
+</tr>
+<tr>
+<td>Allow</td><td>Deny</td>
+</tr>
+<tr>
+<td>Permit</td><td>Record Incoming External</td>
+</tr>
+<tr>
+<td>Record Outgoing External</td><td>Record Incoming Internal</td>
+</tr>
+<tr>
+<td>Record Outgoing Internal</td><td>Record On Demand</td>
+</tr>
+<tr>
+<td>Record Priority</td><td></td>
+</tr>
 </table>
 <br />
-<p>A continuación un ejemplo de un archivo CSV listo para ser cargado abierto con un editor de texto.</p>
-<div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_extensions_batch_csv.png" border="0" />
-<p>Figura 2</p></div>
-<br />
-
-<p>El mismo archivo abierto como hoja de cálculo:</p>
-
-<div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_extensions_batch_calc.png" border="0" />
-<p>Figura 3</p></div>
-<br />
-
+<p>Ejemplo de un archivo CSV listo para cargarse, abierto con un editor de texto:</p>
+<pre>
+Display Name,User Extension,Secret,Tech
+Recepción,100,Recepcion2026,pjsip
+Ventas,101,Ventas2026x,pjsip
+Soporte,102,Soporte2026y,iax2
+</pre>
 </body>
 </html>
