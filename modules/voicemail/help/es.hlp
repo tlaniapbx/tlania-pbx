@@ -7,17 +7,22 @@
 
 <h1>{$node_name}</h1>
 
-<p>La opción "Correo de Voz" del menú "PBX" en Tlania permite visualizar una lista de los correos de voz asociados a la extensión del usuario actual.</p>
+<p>La página "Correo de Voz" del menú "PBX" de Tlania muestra los mensajes del buzón de voz de la extensión asociada al usuario actual. Si su usuario no tiene una extensión asociada, la página lo avisa en la parte superior y ofrece un enlace para asociarla.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_voicemail.png" border="0" />
 <p>Figura 1</p></div>
 <br />
 
-<p>El resultado del reporte de los correos de voz depende de varios filtros:</p>
+<ol>
+  <li><b>Título de la página.</b> Correo de Voz.</li>
+  <li><b>Lista de mensajes.</b> Un renglón por mensaje: fecha, hora, identificador de llamada, extensión y duración, con los enlaces "Escuchar" y "Descargar".</li>
+</ol>
+
+<p>Con "Mostrar Filtro" se elige el rango de fechas de los mensajes que aparecen en la lista:</p>
 
 <table class="inline">
   <tr>
-    <th>Parámetros</th><th>Descripción</th>
+    <th>Filtro</th><th>Descripción</th>
   </tr>
   <tr>
     <td>Fecha Inicio</td><td>Fecha inicial del rango de búsqueda de correos de voz.</td>
@@ -27,43 +32,39 @@
   </tr>
 </table>
 <br/>
-<p>Aquí el usuario puede escuchar o descargar sus mensajes de voz.</p>
-<p>Para eliminar un correo de voz sólo selecciónelo y haga click en el botón "Eliminar".</p>
+<p>El enlace "Escuchar" reproduce el mensaje en el navegador y "Descargar" guarda el archivo de audio.</p>
+<p>Para borrar mensajes, márquelos en la primera columna y pulse "Eliminar".</p>
 <br />
 <h2>Configuración de correos de voz</h2>
-<p>Los parámetros de correo de voz pueden ser configurados siempre y cuando el usuario actual tenga una extensión asociada a su cuenta en Tlania.</p>
-
-<div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_voicemail_config.png" border="0" />
-<p>Figura 2</p></div>
-<br/>
+<p>Si el usuario actual tiene una extensión asociada, la barra de la lista muestra la acción "Configuración", que abre el formulario con los parámetros del buzón de voz de esa extensión:</p>
 <table class="inline">
   <tr>
     <th>Parámetro</th><th>Descripción</th>
   </tr>
   <tr>
-    <td>Estado</td><td>Habilita o deshabilita la función de correo de voz para la extensión del usuario.</td>
+    <td>Estado</td><td>Habilita o deshabilita el buzón de voz de la extensión.</td>
   </tr>
   <tr>
-    <td>Correo Electrónico</td><td>La dirección de correo electrónico en donde los correos de voz son enviados.</td>
+    <td>Correo Electrónico</td><td>Dirección de correo electrónico a la que se envían los avisos de mensajes nuevos.</td>
   </tr>
   <tr>
-    <td>Localizador de direcciones<br />de correo electrónico</td><td>Dispositivo móvil o paginador en donde las notificaciones de correo de voz son enviadas.</td>
+    <td>Localizador de direcciones<br />de correo electrónico</td><td>Dirección adicional (por ejemplo, la de un teléfono móvil) que recibe un aviso breve de cada mensaje nuevo.</td>
   </tr>
   <tr>
-    <td>Contraseña</td><td>Esta contraseña puede ser utilizada para que el usuario acceda a su correo de voz con más seguridad.</td>
+    <td>Contraseña y Confirmar Contraseña</td><td>Contraseña numérica con la que el usuario entra a su buzón de voz desde el teléfono.</td>
   </tr>
 
   <tr>
-    <td>Correos Adjuntos</td><td>Opción para adjuntar correos de voz a los correos electrónicos.</td>
+    <td>Correos Adjuntos</td><td>Adjunta el audio del mensaje al correo electrónico de aviso.</td>
   </tr>
   <tr>
-  <td>Reproducir CID<td>Anuncia el número de quien dejó el mensaje de voz antes de reproducir el mensaje en sí y luego de anunciar la fecha y hora del mensaje.</td>
+  <td>Reproducir CID</td><td>Anuncia el número de quien dejó el mensaje antes de reproducirlo.</td>
   </tr>
   <tr>
-    <td>Reproducir Encabezado</td><td>Permite la reproducción de la hora y fecha del mensaje de voz. Esta configuración no afecta la operación manejada en el menú de correo de voz avanzado.</td>
+    <td>Reproducir Encabezado</td><td>Anuncia la fecha y la hora del mensaje antes de reproducirlo.</td>
   </tr>
   <tr>
-    <td>Eliminar Vmail</td><td>Si se cambia a "Sí" el mensaje de voz será eliminado del buzón de voz luego de haber sido enviado por correo. De esta manera el usuario sólo revisa el mensaje de voz por correo en lugar de hacerlo desde la interfaz web o desde su extensión.</td>
+    <td>Eliminar Vmail</td><td>Si se elige "Sí", el mensaje se borra del buzón después de enviarse por correo electrónico. Así el usuario solo lo consulta en su correo y no desde la interfaz web ni desde su extensión. Para usarlo, active también "Correos Adjuntos".</td>
   </tr>
 </table>
 <br />
