@@ -282,7 +282,23 @@ document.onreadystatechange = function() {
     } 
 }; 
 
+// Colores del tema de Tlania (claro u oscuro) para la gráfica; si una propiedad
+// no existe (otro tema), se usan los valores de Chart.js pensados para fondo blanco
+function chartThemeColors() {
+    var css = getComputedStyle(document.documentElement);
+    function token(name, fallback) {
+        var value = css.getPropertyValue(name).trim();
+        return value !== '' ? value : fallback;
+    }
+    return {
+        text: token('--tl-text', '#666666'),
+        grid: token('--tl-border', 'rgba(0, 0, 0, 0.1)'),
+        surface: token('--tl-surface', '#ffffff')
+    };
+}
+
 function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, deleted) {
+    var theme = chartThemeColors();
     if (
             window.myChart1 !== undefined
             &&
@@ -353,14 +369,38 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             responsive: true, // Indica a chart.js que responda adecuadamente.
             maintainAspectRatio: false, // Se agrega para evitar el comportamiento predeterminado de ancho/alto completo 
             scales: {
+                x: {
+                    ticks: { color: theme.text },
+                    grid: { color: theme.grid },
+                    border: { color: theme.grid }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        precision: 2,
-                    }
+                        precision: 2, color: theme.text
+                    },
+                    grid: { color: theme.grid },
+                    border: { color: theme.grid }
                 },
             },
-        }
+            plugins: {
+                legend: {
+                    labels: { color: theme.text }
+                }
+            }
+        },
+        // Fondo del lienzo con la superficie del tema: también queda en la imagen del PDF
+        plugins: [{
+            id: 'tlaniaThemeBackground',
+            beforeDraw: function(chart) {
+                var c = chart.ctx;
+                c.save();
+                c.globalCompositeOperation = 'destination-over';
+                c.fillStyle = theme.surface;
+                c.fillRect(0, 0, chart.width, chart.height);
+                c.restore();
+            }
+        }]
     });
     return myChart1;
 }
