@@ -297,6 +297,25 @@ function chartThemeColors() {
     };
 }
 
+// el conmutador claro/oscuro cambia data-tlania-theme sin recargar la página:
+// la gráfica vuelve a leer los colores del tema y se redibuja
+function applyChartTheme(chart) {
+  var theme = chartThemeColors();
+  ['x', 'y'].forEach(function(axis) {
+    var scale = chart.options.scales[axis];
+    scale.ticks.color = theme.text;
+    scale.grid.color = theme.grid;
+    scale.border.color = theme.grid;
+  });
+  chart.options.plugins.legend.labels.color = theme.text;
+  chart.update('none');
+}
+if (window.MutationObserver) {
+  new MutationObserver(function() {
+    if (window.myChart1) { applyChartTheme(window.myChart1); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tlania-theme'] });
+}
+
 function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, deleted) {
     var theme = chartThemeColors();
     if (
@@ -383,20 +402,21 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
                     border: { color: theme.grid }
                 },
             },
+            // opciones de los plugins incluidos (leyenda)
             plugins: {
                 legend: {
                     labels: { color: theme.text }
                 }
             }
         },
-        // Fondo del lienzo con la superficie del tema: también queda en la imagen del PDF
+        // plugins propios de esta gráfica (no son las opciones de arriba): fondo del lienzo con la superficie del tema, que también queda en la imagen del PDF
         plugins: [{
             id: 'tlaniaThemeBackground',
             beforeDraw: function(chart) {
                 var c = chart.ctx;
                 c.save();
                 c.globalCompositeOperation = 'destination-over';
-                c.fillStyle = theme.surface;
+                c.fillStyle = chartThemeColors().surface;
                 c.fillRect(0, 0, chart.width, chart.height);
                 c.restore();
             }
