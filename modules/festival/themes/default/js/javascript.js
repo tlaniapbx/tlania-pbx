@@ -1,8 +1,8 @@
 $(document).ready(function () {
 
 	$(":checkbox[name='chkoldstatus']").onOffSwitch({
-        labelOn: "On",
-        labelOff: "Off",
+        labelOn: $('#LBL_SWITCH_ON').val() || 'On',
+        labelOff: $('#LBL_SWITCH_OFF').val() || 'Off',
         change: function ($input) {
         	var festival_activate = $input.is(":checked") ? "activate" : "deactivate";
         	$("#status").val(festival_activate);
