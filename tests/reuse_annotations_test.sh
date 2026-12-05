@@ -103,21 +103,8 @@ UPSTREAM = "Is" + "sabel Foundation and contributors"  # el nombre se arma para 
 TLANIA = "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 # archivos que siguen sin licencia decidible y el motivo
 REMAINING = {
-    "modules/monitoring/lang/datatables.br.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.ca.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.cn.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.da.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.de.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.es.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.fa.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.fr.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.it.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.ja.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.ru.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.sr.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
-    "modules/monitoring/lang/datatables.uk.json": "tercero: traducciones de DataTables (SpryMedia y colaboradores)",
+    "modules/monitoring/lang/datatables.uk.json": "no coincide con ninguna versión de i18n/ de DataTables/Plugins (agregado por el origen en 2024); origen sin determinar",
     "modules/monitoring/themes/default/css/audioplayer.css": "tercero: CSS de ejemplo de AmplitudeJS (521dimensions)",
-    "modules/monitoring/themes/default/js/7_time-elapsed-dhms.js": "tercero: complemento de ordenamiento de DataTables («Created by caochenghua»)",
     "setup/asterisk/agi-bin/festival-script.pl": "origen dudoso: script AGI comunitario de Festival sin aviso",
     "setup/asterisk/agi-bin/festival-weather-script.pl": "origen dudoso: script AGI comunitario de clima sin aviso",
     "setup/asterisk/agi-bin/imap.agi": "tercero: aviso propio «(c) Copyright 2005, theKid Enterprises, LLC» sin licencia",
@@ -128,6 +115,24 @@ REMAINING = {
     "setup/asterisk/moh/la_terminal.wav": "audio: música en espera sin crédito ni licencia (R-014); no se asigna sin evidencia del autor",
     "setup/asterisk/moh/little_tlania.wav": "audio: música en espera sin crédito ni licencia (R-014); no se asigna sin evidencia del autor",
     "setup/etc/vsftpd.conf": "tercero: traducción del archivo de ejemplo de vsftpd (Chris Evans)",
+}
+
+# UL-058, terceros incluidos (2026-12-04): archivos idénticos a una publicación del origen, o con su propio aviso
+# más el texto de licencia del origen; cada patrón debe resolver a la licencia del origen.
+VENDORED = {
+    "modules/monitoring/lang/datatables.br.json": "MIT",
+    "modules/monitoring/lang/datatables.ca.json": "MIT",
+    "modules/monitoring/lang/datatables.cn.json": "MIT",
+    "modules/monitoring/lang/datatables.da.json": "MIT",
+    "modules/monitoring/lang/datatables.de.json": "MIT",
+    "modules/monitoring/lang/datatables.es.json": "MIT",
+    "modules/monitoring/lang/datatables.fa.json": "MIT",
+    "modules/monitoring/lang/datatables.fr.json": "MIT",
+    "modules/monitoring/lang/datatables.it.json": "MIT",
+    "modules/monitoring/lang/datatables.ja.json": "MIT",
+    "modules/monitoring/lang/datatables.ru.json": "MIT",
+    "modules/monitoring/lang/datatables.sr.json": "MIT",
+    "modules/monitoring/themes/default/js/7_time-elapsed-dhms.js": "MIT",
 }
 
 files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
@@ -189,6 +194,16 @@ if REPO_LICENSE:
     bad = [f for f in deb if resolved(f)[0] != REPO_LICENSE or not any(TLANIA in c for c in resolved(f)[1])]
     check(f"D-B: {len(deb)} Debian packaging files resolve to {REPO_LICENSE} held by Tlania", deb and not bad,
           [f"{f}: {resolved(f)}" for f in bad])
+
+vend, missing = [], []
+for k, lic in VENDORED.items():
+    rx = glob_re(k)
+    hit = [f for f in untagged if rx.match(f) and not any(glob_re(r).match(f) for r in REMAINING)]
+    if not hit: missing.append(k)
+    vend += [(f, lic) for f in hit]
+bad = [f"{f}: {resolved(f)[0]} (expected {lic})" for f, lic in vend if resolved(f)[0] != lic]
+check(f"vendored: {len(vend)} third-party files resolve to their upstream license", not bad and not missing,
+      bad + [f"no file matches {k}" for k in missing])
 
 ids = set()
 for rxs, l, c in rules:

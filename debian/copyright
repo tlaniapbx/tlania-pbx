@@ -56,6 +56,30 @@ Files: modules/monitoring/themes/default/js/4_jquery.mark.min.js
 Copyright: 2014-2017 Julian Motz
 License: Expat
 
+Files: modules/monitoring/themes/default/js/7_time-elapsed-dhms.js
+Copyright: 2010-2015 SpryMedia Limited
+           2016 caochenghua
+License: Expat
+Comment: Idéntico byte a byte a sorting/time-elapsed-dhms.js de github.com/DataTables/Plugins (7c6bfd5).
+
+Files: modules/monitoring/lang/datatables.br.json
+       modules/monitoring/lang/datatables.ca.json
+       modules/monitoring/lang/datatables.cn.json
+       modules/monitoring/lang/datatables.da.json
+       modules/monitoring/lang/datatables.de.json
+       modules/monitoring/lang/datatables.es.json
+       modules/monitoring/lang/datatables.fa.json
+       modules/monitoring/lang/datatables.fr.json
+       modules/monitoring/lang/datatables.it.json
+       modules/monitoring/lang/datatables.ja.json
+       modules/monitoring/lang/datatables.ru.json
+       modules/monitoring/lang/datatables.sr.json
+Copyright: 2010-2015 SpryMedia Limited
+           DataTables translators (named per file in REUSE.toml)
+License: Expat
+Comment: Traducciones de i18n/*.lang de github.com/DataTables/Plugins, idénticas salvo el comentario de
+ cabecera, que JSON no admite.
+
 Files: modules/monitoring/themes/default/js/8_jspdf.min.js
 Copyright: 2010-2020 James Hall <james@parall.ax>
            2015-2020 yWorks GmbH

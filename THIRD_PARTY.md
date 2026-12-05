@@ -14,6 +14,8 @@ incluido no la declara.
 | sistema de archivos virtual de pdfmake (fuentes Roboto, Google) | Roboto 2.0011 (2014) | Apache-2.0 (tabla de nombres de la fuente; `vfs_fonts.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/2_vfs_fonts.js` |
 | mark.js (Julian Motz) | 8.9.1 | MIT (cabecera) | `modules/monitoring/themes/default/js/4_jquery.mark.min.js` |
 | datatables.mark.js (Julian Motz) | 2.0.0 | MIT (cabecera) | `modules/monitoring/themes/default/js/5_datatables.mark.js` |
+| Complemento de ordenamiento time-elapsed-dhms de DataTables (caochenghua) | commit 7c6bfd5 de DataTables/Plugins (idéntico byte a byte) | MIT (`License.txt` de github.com/DataTables/Plugins, SpryMedia Limited) | `modules/monitoring/themes/default/js/7_time-elapsed-dhms.js` |
+| Traducciones de DataTables (br, ca, cn, da, de, es, fa, fr, it, ja, ru, sr) | `i18n/*.lang` de DataTables/Plugins, 2012-2020 (idénticas byte a byte salvo el comentario de cabecera, que JSON no admite) | MIT (`License.txt` de DataTables/Plugins); los traductores que nombra cada cabecera figuran en `REUSE.toml`. `datatables.uk.json` no coincide con el origen y sigue sin licencia | `modules/monitoring/lang/datatables.*.json` |
 | jsPDF (James Hall, yWorks GmbH y otros nombrados en la cabecera) | 2.3.1 | MIT (cabecera); incrusta un bloque «Copyright (c) 2008, Adobe Systems Incorporated» con texto BSD-3-Clause (`8_jspdf.min.js:311`) | `modules/monitoring/themes/default/js/8_jspdf.min.js` |
 | AmplitudeJS (521 Dimensions) | 5.3.1 | MIT (`LICENSE` original de la etiqueta v5.3.1; `amplitude.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/amplitude.min.js` |
 
