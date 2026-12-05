@@ -283,3 +283,102 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# --- UL-058, terceros incluidos (2026-12-04); registro: tlania-distro docs/legal/AUDIT-REPORT.md, sección 13.8.
+# Estas anotaciones van al final para prevalecer sobre el marcador LicenseRef-Tlania-Unresolved de las anteriores.
+
+# Complemento de ordenamiento time-elapsed-dhms de DataTables: idéntico byte a byte a sorting/time-elapsed-dhms.js del
+# commit 7c6bfd5 (2016-12-22, caochenghua) de github.com/DataTables/Plugins, cuyo License.txt es MIT (SpryMedia Limited).
+[[annotations]]
+path = ["modules/monitoring/themes/default/js/7_time-elapsed-dhms.js"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "2016 caochenghua"]
+SPDX-License-Identifier = "MIT"
+
+# Traducciones de DataTables: cada archivo es idéntico byte a byte a i18n/<Idioma>.lang de github.com/DataTables/Plugins
+# (commit citado) sin el comentario de cabecera, que JSON no admite; el repositorio es MIT (License.txt, SpryMedia
+# Limited). Los titulares incluyen a los traductores que nombra esa cabecera (@author). datatables.uk.json no coincide
+# con ninguna versión del origen y conserva el marcador.
+# i18n/Portuguese-Brasil.lang, 4efbcad
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.br.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Julio Cesar Viana Palma (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Catalan.lang, 93c6119
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.ca.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Sergi, Oriol Roselló Castells (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Chinese.lang, 0c4b953
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.cn.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Chi Cheng (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Danish.lang, 6868a03
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.da.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Werner Knudsen (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/German.lang, f1f0dfd
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.de.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Joerg Holz, DJmRek - Markus Bergt, OSWorX (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Spanish.lang, c2978fc
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.es.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Giovanni Ariza, Aristobulo Gomez and Roberto Poo (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Persian.lang, f3b0675
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.fa.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Ehsan Chavoshi, Mohammad Babazadeh (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/French.lang, e72ba80
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.fr.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "schizophrene (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Italian.lang, 142a4c4
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.it.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Nicola Zecchin & Giulio Quaresima (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Japanese.lang, 322d0ee
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.ja.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "yusuke and Seigo ISHINO (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Russian.lang, 9a6286d
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.ru.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "Tjoma (traducción)"]
+SPDX-License-Identifier = "MIT"
+
+# i18n/Serbian.lang, 5bfac4b
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.sr.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "duleorlovic (traducción)"]
+SPDX-License-Identifier = "MIT"
