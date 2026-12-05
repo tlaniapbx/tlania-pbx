@@ -80,6 +80,12 @@ License: Expat
 Comment: Traducciones de i18n/*.lang de github.com/DataTables/Plugins, idénticas salvo el comentario de
  cabecera, que JSON no admite.
 
+Files: modules/monitoring/lang/datatables.uk.json
+Copyright: 2010-2015 SpryMedia Limited
+           DataTables/Plugins contributors
+License: Expat
+Comment: Idéntico byte a byte a i18n/uk.json de github.com/DataTables/Plugins (7d5b0c7, 2023-02-03).
+
 Files: modules/monitoring/themes/default/js/8_jspdf.min.js
 Copyright: 2010-2020 James Hall <james@parall.ax>
            2015-2020 yWorks GmbH
