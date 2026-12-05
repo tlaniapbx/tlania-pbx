@@ -103,7 +103,6 @@ UPSTREAM = "Is" + "sabel Foundation and contributors"  # el nombre se arma para 
 TLANIA = "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 # archivos que siguen sin licencia decidible y el motivo
 REMAINING = {
-    "modules/monitoring/lang/datatables.uk.json": "no coincide con ninguna versión de i18n/ de DataTables/Plugins (agregado por el origen en 2024); origen sin determinar",
     "modules/monitoring/themes/default/css/audioplayer.css": "tercero: CSS de ejemplo de AmplitudeJS (521dimensions)",
     "setup/etc/vsftpd.conf": "tercero: traducción del archivo de ejemplo de vsftpd (Chris Evans)",
 }
@@ -123,6 +122,7 @@ VENDORED = {
     "modules/monitoring/lang/datatables.ja.json": "MIT",
     "modules/monitoring/lang/datatables.ru.json": "MIT",
     "modules/monitoring/lang/datatables.sr.json": "MIT",
+    "modules/monitoring/lang/datatables.uk.json": "MIT",
     "modules/monitoring/themes/default/js/7_time-elapsed-dhms.js": "MIT",
 }
 
@@ -132,6 +132,13 @@ MOH = ["setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav", "setup/asteri
 # E-6: scripts AGI de terceros sin licencia que ningún plan de marcado usa
 AGI_REMOVED = ["setup/asterisk/agi-bin/" + f for f in ("festival-script.pl", "festival-weather-script.pl", "imap.agi",
                "wakeconfirm.agi", "wakeup.php", "weather.agi")]
+
+# E-8 (2026-12-04, «Reemplazar o reescribir (Recomendado)»): archivos reemplazados por la publicación oficial del
+# origen; su contenido debe seguir idéntico byte a byte (sha256) a ese archivo.
+UPSTREAM_SHA256 = {
+    # i18n/uk.json de github.com/DataTables/Plugins, commit 7d5b0c7 (2023-02-03)
+    "modules/monitoring/lang/datatables.uk.json": "85e5aa8b9e3ed085db0cf604dcb0770a7d98c2c904729730255f51b054cda179",
+}
 
 files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
 files = [f for f in files if f and os.path.isfile(f) and not os.path.islink(f)]
@@ -208,6 +215,10 @@ for k, lic in VENDORED.items():
 bad = [f"{f}: {resolved(f)[0]} (expected {lic})" for f, lic in vend if resolved(f)[0] != lic]
 check(f"vendored: {len(vend)} third-party files resolve to their upstream license", not bad and not missing,
       bad + [f"no file matches {k}" for k in missing])
+
+import hashlib
+bad = [f for f, h in UPSTREAM_SHA256.items() if hashlib.sha256(open(f, "rb").read()).hexdigest() != h]
+check(f"E-8: {len(UPSTREAM_SHA256)} replaced file(s) are byte-identical to the upstream release", not bad, bad)
 
 ids = set()
 for rxs, l, c in rules:

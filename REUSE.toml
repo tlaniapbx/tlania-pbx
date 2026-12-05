@@ -297,8 +297,8 @@ SPDX-License-Identifier = "MIT"
 
 # Traducciones de DataTables: cada archivo es idéntico byte a byte a i18n/<Idioma>.lang de github.com/DataTables/Plugins
 # (commit citado) sin el comentario de cabecera, que JSON no admite; el repositorio es MIT (License.txt, SpryMedia
-# Limited). Los titulares incluyen a los traductores que nombra esa cabecera (@author). datatables.uk.json no coincide
-# con ninguna versión del origen y conserva el marcador.
+# Limited). Los titulares incluyen a los traductores que nombra esa cabecera (@author). datatables.uk.json se trata
+# aparte, al final (E-8).
 # i18n/Portuguese-Brasil.lang, 4efbcad
 [[annotations]]
 path = ["modules/monitoring/lang/datatables.br.json"]
@@ -402,3 +402,15 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "Kevin MacLeod (incompetech.com)"
 SPDX-License-Identifier = "CC-BY-3.0"
+
+# --- UL-058, decisión E-8 del propietario (2026-12-04, «Reemplazar o reescribir (Recomendado)»); registro:
+# tlania-distro docs/legal/LICENSE-POLICY.md, sección 6, y AUDIT-REPORT.md, sección 13.11.
+# datatables.uk.json se reemplazó por i18n/uk.json de github.com/DataTables/Plugins, commit 7d5b0c7 (2023-02-03),
+# idéntico byte a byte (sha256 85e5aa8b…54cda179; lo comprueba tests/reuse_annotations_test.sh). Es JSON puro, en la
+# notación camelCase que DataTables 1.10.24 convierte al cargar language.url; License.txt del origen: MIT (SpryMedia
+# Limited).
+[[annotations]]
+path = ["modules/monitoring/lang/datatables.uk.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2015 SpryMedia Limited", "DataTables/Plugins contributors (traducción)"]
+SPDX-License-Identifier = "MIT"
