@@ -91,3 +91,195 @@ path = ["modules/qr_batch/libs/phpqrcode/**"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2010 Dominik Dzienia"
 SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+# --- UL-058, decisión del propietario D-A (2026-12-04): texto heredado de IssabelFoundation/pbx (master, 253809d)
+# sin aviso propio, idénticos a un archivo del historial del origen. Concesión del origen: README.md:22, «GPLv2 or
+# Later» («either version 2 of the License, or (at your option) any later version»). Registro: tlania-distro
+# docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  "menu.xml",
+  "modules/asterisk_cli/themes/default/new.tpl",
+  "modules/conference/themes/default/conference.tpl",
+  "modules/conference/themes/default/wrapper.tpl",
+  "modules/extensions_batch/themes/default/extension.tpl",
+  "modules/festival/themes/default/form.tpl",
+  "modules/file_editor/help/uk.hlp",
+  "modules/file_editor/themes/default/file_editor.tpl",
+  "modules/file_editor/themes/default/new.tpl",
+  "modules/monitoring/themes/default/css/style.css",
+  "modules/monitoring/themes/default/filter.tpl",
+  "modules/qr_batch/langmenu/es.lang",
+  "modules/qr_batch/themes/default/css/custom.css",
+  "modules/qr_batch/themes/default/qrlist.tpl",
+  "modules/recordings/themes/default/form.tpl",
+  "modules/userlist/plugins/extension/tpl/new_extension.tpl",
+  "modules/voicemail/scenarios/soap.php",
+  "modules/voicemail/themes/default/configuration.tpl",
+  "modules/voicemail/themes/default/filter.tpl",
+  "setup/db/db.info",
+  "setup/db/delete/meetme/1_meetme.sql",
+  "setup/db/install/control_panel_design/1_schema.sql",
+  "setup/db/install/trunk/1_schema.sql",
+  "setup/db/update/control_panel_design/version_sql/1_2.0.0-1_2.0.4-10.sql",
+  "setup/db/update/control_panel_design/version_sql/2_2.2.0-4_2.2.0-5.sql",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Issabel Foundation and contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-A (2026-12-04): texto heredado de IssabelFoundation/pbx (master, 253809d)
+# sin aviso propio, con cambios de Tlania (titular adicional con los años de sus commits). Concesión del origen:
+# README.md:22, «GPLv2 or Later» («either version 2 of the License, or (at your option) any later version»).
+# Registro: tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  "README.md",
+  "modules/asterisk_cli/help/en.hlp",
+  "modules/asterisk_cli/help/es.hlp",
+  "modules/asterisk_cli/help/uk.hlp",
+  "modules/asterisk_cli/index.php",
+  "modules/conference/help/en.hlp",
+  "modules/conference/help/es.hlp",
+  "modules/conference/help/uk.hlp",
+  "modules/conference/themes/default/new_conference.tpl",
+  "modules/extensions_batch/help/en.hlp",
+  "modules/extensions_batch/help/es.hlp",
+  "modules/extensions_batch/help/uk.hlp",
+  "modules/festival/help/en.hlp",
+  "modules/festival/help/es.hlp",
+  "modules/festival/help/uk.hlp",
+  "modules/festival/themes/default/js/javascript.js",
+  "modules/file_editor/help/en.hlp",
+  "modules/file_editor/help/es.hlp",
+  "modules/monitoring/help/en.hlp",
+  "modules/monitoring/help/es.hlp",
+  "modules/monitoring/help/uk.hlp",
+  "modules/monitoring/themes/default/css/modal.css",
+  "modules/monitoring/themes/default/datatables.tpl",
+  "modules/monitoring/themes/default/js/javascript.js",
+  "modules/qr_batch/lang/en.lang",
+  "modules/qr_batch/lang/es.lang",
+  "modules/qr_batch/themes/default/js/javascript.js",
+  "modules/qr_batch/themes/default/qrbatch.tpl",
+  "modules/recordings/help/en.hlp",
+  "modules/recordings/help/es.hlp",
+  "modules/recordings/help/uk.hlp",
+  "modules/voicemail/help/en.hlp",
+  "modules/voicemail/help/es.hlp",
+  "modules/voicemail/help/uk.hlp",
+  "setup/asterisk/agi-bin/intervenir.agi",
+  "setup/db/install/meetme/1_schema.sql",
+  "setup/etc/apache2/conf-available/wstunnel-asterisk.conf",
+  "setup/etc/cron.daily/asterisk_cleanup",
+  "setup/etc/vsftpd.user_list",
+  "setup/extensions_override_tlania.conf",
+  "setup/var/www/html/admin/tlania_tlaniapbx_auth.php",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["Issabel Foundation and contributors", "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-C (2026-12-04): medios heredados de IssabelFoundation/pbx (master,
+# 253809d) sin aviso propio, idénticos a un archivo del historial del origen. Concesión del origen: README.md:22,
+# «GPLv2 or Later» («either version 2 of the License, or (at your option) any later version»). Registro:
+# tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  "modules/asterisk_cli/images/hlp_asterisk_cli.png",
+  "modules/asterisk_cli/images/pbx_tools_asterisk_cli.png",
+  "modules/asterisk_cli/images/uk_hlp_asterisk_cli.png",
+  "modules/conference/images/hlp_conference_callers.png",
+  "modules/conference/images/hlp_conference_new.png",
+  "modules/conference/images/hlp_conference_report.png",
+  "modules/conference/images/hlp_conference_view.png",
+  "modules/conference/images/pbx_conference.png",
+  "modules/conference/images/uk_hlp_conference_callers.png",
+  "modules/conference/images/uk_hlp_conference_new.png",
+  "modules/conference/images/uk_hlp_conference_report.png",
+  "modules/conference/images/uk_hlp_conference_view.png",
+  "modules/extensions_batch/images/hlp_extensions_batch.png",
+  "modules/extensions_batch/images/hlp_extensions_batch_calc.png",
+  "modules/extensions_batch/images/hlp_extensions_batch_csv.png",
+  "modules/extensions_batch/images/pbx_batch_of_extensions.png",
+  "modules/extensions_batch/images/uk_hlp_extensions_batch.png",
+  "modules/festival/images/hlp_festival.png",
+  "modules/festival/images/pbx_tools_festival.png",
+  "modules/festival/images/text-to-speech-icon-large.png",
+  "modules/festival/images/uk_hlp_festival.png",
+  "modules/file_editor/images/hlp_file_editor.png",
+  "modules/file_editor/images/hlp_file_editor_new.png",
+  "modules/file_editor/images/hlp_file_editor_sip.png",
+  "modules/file_editor/images/pbx_tools_asterisk_file_editor.png",
+  "modules/file_editor/images/uk_hlp_file_editor.png",
+  "modules/file_editor/images/uk_hlp_file_editor_new.png",
+  "modules/file_editor/images/uk_hlp_file_editor_sip.png",
+  "modules/monitoring/images/hlp_monitoring.png",
+  "modules/monitoring/images/pbx_monitoring.png",
+  "modules/monitoring/images/uk_hlp_monitoring.png",
+  "modules/recordings/images/hlp_recordings_record.png",
+  "modules/recordings/images/hlp_recordings_record_2.png",
+  "modules/recordings/images/hlp_recordings_upload.png",
+  "modules/recordings/images/pbx_tools_recordings.png",
+  "modules/recordings/images/recording.png",
+  "modules/recordings/images/uk_hlp_recordings_record_1.png",
+  "modules/recordings/images/uk_hlp_recordings_record_2.png",
+  "modules/recordings/images/uk_hlp_recordings_record_3.png",
+  "modules/recordings/images/uk_hlp_recordings_upload.png",
+  "modules/voicemail/images/hlp_voicemail.png",
+  "modules/voicemail/images/hlp_voicemail_config.png",
+  "modules/voicemail/images/pbx_voicemail.png",
+  "modules/voicemail/images/uk_hlp_voicemail_config.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Issabel Foundation and contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-B (2026-12-04): historial solo de Tlania. Cada archivo se comparó con
+# todo el historial de IssabelFoundation/pbx (master, 253809d) por contenido, ruta, nombre y similitud de texto >=
+# 0.6 sin encontrar contraparte. Licencia del repositorio y titular de Tlania. Registro: tlania-distro
+# docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  ".github/ci/deb13.sh",
+  ".github/ci/deps",
+  ".github/ci/siblings",
+  ".github/ci/skip",
+  ".github/ci/standins",
+  ".github/workflows/deb13.yml",
+  ".gitignore",
+  ".gitleaks.toml",
+  "CONTRIBUTING.md",
+  "COPYRIGHT.md",
+  "NOTICE",
+  "SECURITY.md",
+  "THIRD_PARTY.md",
+  "debian/changelog",
+  "debian/control",
+  "debian/copyright",
+  "debian/rules",
+  "debian/source/format",
+  "debian/tlania-pbx.install",
+  "debian/tlania-pbx.lintian-overrides",
+  "debian/tlania-pbx.postinst",
+  "debian/tlania-pbx.postrm",
+  "debian/tlania-pbx.prerm",
+  "debian/tlania-pbx.tmpfiles",
+  "docs/legal/PROVENANCE.md",
+  "tests/no_issabel/keep.txt",
+  "tests/third_party_licenses_test.sh",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-D (2026-12-04): logotipo y arte de grecas de Tlania (MED-01). Registro:
+# tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
+  "docs/images/cenefa-greca-escalonada-01.webp",
+  "docs/images/tlania-logo.webp",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
