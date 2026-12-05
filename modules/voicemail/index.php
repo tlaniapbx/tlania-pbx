@@ -169,7 +169,7 @@ function reportVoicemails($smarty, $module_name, $local_templates_dir, $user, $e
 
     $oGrid  = new paloSantoGrid($smarty);
     if ($report){
-        $oGrid->addFilterControl(_tr("Filter applied ")._tr("Start Date")." = ".$arrDate['date_start'].", "._tr("End Date")." = ".$arrDate['date_end'], $arrDate, array('date_start' => date("d M Y"),'date_end' => date("d M Y")),true);
+        $oGrid->addFilterControl(_tr("Filter applied ")._tr("Start Date")." = ".voicemailFilterDate($arrDate['date_start']).", "._tr("End Date")." = ".voicemailFilterDate($arrDate['date_end']), $arrDate, array('date_start' => date("d M Y"),'date_end' => date("d M Y")),true);
     }
 
     $url = array('menu' => $module_name);
@@ -441,6 +441,19 @@ function borrarVoicemails($smarty, $module_name, $local_templates_dir, $user, $e
         }
     }
     return TRUE;
+}
+
+/**
+ * Fecha del filtro ("d M Y", como la entrega el selector) para la línea «Filtro aplicado», con el
+ * mes abreviado traducido por el catálogo de idioma (no depende del locale de PHP). Devuelve
+ * HTML escapado; una fecha vacía o que no se puede leer se muestra tal cual, escapada.
+ */
+function voicemailFilterDate($value)
+{
+    $value = trim((string)$value);
+    $ts = ($value === '') ? FALSE : strtotime($value);
+    if ($ts === FALSE) return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return htmlspecialchars(date('d', $ts).' '._tr(date('M', $ts)).' '.date('Y', $ts), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function createFieldFormVoiceList()
