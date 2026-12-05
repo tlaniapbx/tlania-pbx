@@ -81,3 +81,13 @@ path = ["debian/tlania-pbx.docs"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# UL-058: PHP QR Code 1.1.4, files without an in-file SPDX tag (generated cache/ that upstream ships in
+# lib/full/cache, CHANGELOG, INSTALL, VERSION, qrconfig.php, tools/). The library's own README grants
+# "GNU Lesser General Public License ... either version 3 of the License, or any later version",
+# "Copyright (C) 2010 by Dominik Dzienia"; license text in modules/qr_batch/libs/phpqrcode/LICENSE.
+[[annotations]]
+path = ["modules/qr_batch/libs/phpqrcode/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2010 Dominik Dzienia"
+SPDX-License-Identifier = "LGPL-3.0-or-later"
