@@ -105,15 +105,6 @@ TLANIA = "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 REMAINING = {
     "modules/monitoring/lang/datatables.uk.json": "no coincide con ninguna versión de i18n/ de DataTables/Plugins (agregado por el origen en 2024); origen sin determinar",
     "modules/monitoring/themes/default/css/audioplayer.css": "tercero: CSS de ejemplo de AmplitudeJS (521dimensions)",
-    "setup/asterisk/agi-bin/festival-script.pl": "origen dudoso: script AGI comunitario de Festival sin aviso",
-    "setup/asterisk/agi-bin/festival-weather-script.pl": "origen dudoso: script AGI comunitario de clima sin aviso",
-    "setup/asterisk/agi-bin/imap.agi": "tercero: aviso propio «(c) Copyright 2005, theKid Enterprises, LLC» sin licencia",
-    "setup/asterisk/agi-bin/wakeconfirm.agi": "tercero: «YAWA - Yet another wakeup agi», script comunitario sin aviso",
-    "setup/asterisk/agi-bin/wakeup.php": "tercero: script de despertador comunitario («Version 2.0 2008-Jun-25») sin aviso",
-    "setup/asterisk/agi-bin/weather.agi": "origen dudoso: script AGI comunitario de clima sin aviso",
-    "setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav": "audio: música en espera sin crédito ni licencia (R-014); no se asigna sin evidencia del autor",
-    "setup/asterisk/moh/la_terminal.wav": "audio: música en espera sin crédito ni licencia (R-014); no se asigna sin evidencia del autor",
-    "setup/asterisk/moh/little_tlania.wav": "audio: música en espera sin crédito ni licencia (R-014); no se asigna sin evidencia del autor",
     "setup/etc/vsftpd.conf": "tercero: traducción del archivo de ejemplo de vsftpd (Chris Evans)",
 }
 
@@ -134,6 +125,13 @@ VENDORED = {
     "modules/monitoring/lang/datatables.sr.json": "MIT",
     "modules/monitoring/themes/default/js/7_time-elapsed-dhms.js": "MIT",
 }
+
+# E-5 (LICENSE-POLICY.md, sección 6): la música en espera es de Kevin MacLeod, CC-BY-3.0 (Wikimedia Commons)
+MOH = ["setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav", "setup/asterisk/moh/la_terminal.wav",
+       "setup/asterisk/moh/little_tlania.wav"]
+# E-6: scripts AGI de terceros sin licencia que ningún plan de marcado usa
+AGI_REMOVED = ["setup/asterisk/agi-bin/" + f for f in ("festival-script.pl", "festival-weather-script.pl", "imap.agi",
+               "wakeconfirm.agi", "wakeup.php", "weather.agi")]
 
 files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
 files = [f for f in files if f and os.path.isfile(f) and not os.path.islink(f)]
@@ -179,6 +177,12 @@ extra = [f for f in marker if f not in REMAINING]
 gone = [f for f in REMAINING if f not in marker]
 check(f"only the {len(REMAINING)} listed files keep the {MARKER} placeholder ({len(marker)} found)",
       not extra and not gone, [f"unexpected: {f}" for f in extra] + [f"no longer a placeholder: {f}" for f in gone])
+
+bad = [f"{f}: {resolved(f)}" for f in MOH if resolved(f)[0] != "CC-BY-3.0"
+       or not any("Kevin MacLeod" in c for c in resolved(f)[1])]
+check("E-5: the 3 music on hold tracks are CC-BY-3.0 by Kevin MacLeod", not bad, bad)
+left = [f for f in AGI_REMOVED if os.path.exists(f) or f in files]
+check("E-6: the unlicensed third-party AGI scripts are gone", not left, left)
 
 art = [f for f in untagged if re.fullmatch(r"docs/images/[^/]+\.webp", f)]
 bad = [f for f in art if resolved(f)[0] != "CC-BY-SA-4.0" or not any(TLANIA in c for c in resolved(f)[1])]
