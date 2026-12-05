@@ -44,6 +44,11 @@ dcheck() { if eval "$2" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
 finish() { echo "tests: pass=$passes fail=$fails"; [ "$fails" -eq 0 ]; exit $?; }
 
 check "menu.xml: well-formed" php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);' "$REPO/menu.xml"
+# endpoints_batch ya no existe (lo retira menu_obsolete); endpoint_configurator y control_panel son
+# de tlania-endpointconfig2 y tlania-control-panel: aquí no se declaran, ni siquiera en comentarios
+for id in endpoints_batch endpoint_configurator control_panel; do
+    refute "menu.xml: no stale declaration of $id" grep -q "menuid=\"$id\"" "$REPO/menu.xml"
+done
 
 # --- installer.php ---
 refute "installer: no shell execution functions" \

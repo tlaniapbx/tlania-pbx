@@ -7,14 +7,6 @@
             <group id="1" name="administrator" desc="total access"></group>
         </permissions>
     </menuitem>
-<!--
-    <menuitem menuid="control_panel"          desc="Operator Panel"          parent="pbxconfig" module="yes" link=""      order="2">
-        <permissions>
-            <group id="1" name="administrator" desc="total access"></group>
-            <group id="2" name="Operator" desc="Operator"></group>
-        </permissions>
-    </menuitem>
--->
     <menuitem menuid="voicemail"              desc="Voicemail"               parent="pbxconfig" module="yes" link=""      order="3">
         <permissions>
             <group id="1" name="administrator" desc="total access"></group>
@@ -52,18 +44,6 @@
             <group id="1" name="administrator" desc="total access"></group>
         </permissions>
     </menuitem>
-<!--
-    <menuitem menuid="endpoint_configurator"  desc="Endpoint Configurator"   parent="endpoints" module="yes" link=""      order="51">
-        <permissions>
-            <group id="1" name="administrator" desc="total access"></group>
-        </permissions>
-    </menuitem>
-    <menuitem menuid="endpoints_batch"        desc="Batch of Endpoints"      parent="endpoints" module="yes" link=""      order="52">
-        <permissions>
-            <group id="1" name="administrator" desc="total access"></group>
-        </permissions>
-    </menuitem>
- -->
     <menuitem menuid="extensions_batch"       desc="Batch of Extensions"     parent="endpoints" module="yes" link=""      order="53">
         <permissions>
             <group id="1" name="administrator" desc="total access"></group>
