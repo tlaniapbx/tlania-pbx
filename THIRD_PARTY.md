@@ -25,7 +25,8 @@ incluido no la declara.
 
 ## Archivos sin información de licencia
 
-- `modules/qr_batch/libs/phpqrcode/cache/` (400 archivos `.dat` y `.png` generados y rastreados en git): datos de caché de la biblioteca, licencia NOASSERTION; asignados a `LicenseRef-Tlania-Unresolved` en `REUSE.toml`.
+- Resuelto (UL-058): `modules/qr_batch/libs/phpqrcode/cache/` (400 archivos `.dat` y `.png` generados) y los demás archivos sin etiqueta de la biblioteca (`CHANGELOG`, `INSTALL`, `VERSION`, `qrconfig.php`, `tools/`) forman parte de la distribución de PHP QR Code 1.1.4 (el origen incluye la caché en `lib/full/cache`); el README de la biblioteca concede la LGPL «version 3 of the License, or any later version» (Copyright (C) 2010 Dominik Dzienia). `REUSE.toml` los asigna a `LGPL-3.0-or-later`.
+
 - `setup/asterisk/moh/*.wav` (3 pistas de música en espera): según el registro de git la autoría es de Nicolas Gudino (2017); no se registra ningún compositor ni licencia; NOASSERTION.
 - Las fuentes Roboto (Apache-2.0) están incluidas en un repositorio cuyos archivos propios son `GPL-2.0-only`; la decisión de compatibilidad está abierta (véase `tlania-distro/reports/license-audit/compatibility-issues.csv`).
 
