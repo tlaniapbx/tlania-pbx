@@ -50,8 +50,8 @@ $arrLangModule = array(
     "for" => "para",
     "days" => "días",
     "Daily" => "Diariamente",
-    "Weekly" => "Semanalmete",
-    "Bi-weekly" => "Bi-semanalmete",
+    "Weekly" => "Semanalmente",
+    "Bi-weekly" => "Cada dos semanas",
     "Moderator and user PINs must not be equal" => "Moderador y usuario PINs no deben se iguales",
     "Are you sure you wish to delete conference (es)?" => "Estás seguro de eliminar la/las conferencia (as)?",
     "CallerId" => "Id de llamada",
@@ -90,5 +90,7 @@ $arrLangModule = array(
     "Invalid date end" => "Fecha de fin inválida",
     "Invalid text field" => "Campo de texto inválido",
     "Asterisk Manager request failed" => "Falló la solicitud al Asterisk Manager",
+    "Recurs" => "Recurrente",
+    "Reoccurs" => "Se repite",
 );
 ?>
