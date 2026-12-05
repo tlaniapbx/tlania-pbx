@@ -66,13 +66,27 @@ check "festival.service runs as asterisk" grep -q '^User=asterisk' "$UNIT"
 check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
 
 # --- dead files ---
+# UL-058 E-6: scripts AGI de terceros sin licencia que ningún plan de marcado usa
 for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/bin/asterisk.reload \
-         setup/etc/init.d/festival; do
+         setup/etc/init.d/festival setup/asterisk/agi-bin/festival-script.pl \
+         setup/asterisk/agi-bin/festival-weather-script.pl setup/asterisk/agi-bin/weather.agi \
+         setup/asterisk/agi-bin/wakeconfirm.agi setup/asterisk/agi-bin/wakeup.php setup/asterisk/agi-bin/imap.agi; do
     refute "removed: $f" test -e "$REPO/$f"
 done
 refute "removed: setup/asterisk/moh/fpm-*.wav (FreePlay Music, licensed for Asterisk only, FX-98)" \
     compgen -G "$REPO/setup/asterisk/moh/fpm-*"
 check "setup/asterisk/moh still holds music on hold (FX-98)" compgen -G "$REPO/setup/asterisk/moh/*.wav"
+# UL-058 E-5: la música en espera es de Kevin MacLeod (CC-BY-3.0), con los nombres y el formato de antes:
+# WAV PCM de 16 bits, mono, 8000 Hz (el formato nativo de la telefonía, sin transcodificar en Asterisk)
+for f in do_tlania_dream_of_electric_sheep.wav la_terminal.wav little_tlania.wav; do
+    check "music on hold $f: PCM 16-bit mono 8000 Hz WAV" python3 -I -c '
+import sys, wave
+w = wave.open(sys.argv[1], "rb")
+sys.exit(0 if (w.getcomptype(), w.getnchannels(), w.getsampwidth(), w.getframerate()) == ("NONE", 1, 2, 8000) else 1)' \
+        "$REPO/setup/asterisk/moh/$f"
+done
+check "music on hold: the three tracks of Kevin MacLeod replace the uncredited ones (UL-058 E-5)" \
+    test "$(cd "$REPO/setup/asterisk/moh" && sha256sum do_tlania_dream_of_electric_sheep.wav la_terminal.wav little_tlania.wav | cut -c1-64 | paste -sd' ')" = "6dcb8a381980c84122318fb8239f2aa4e09cd03af1da7921779df3fc57b74b09 b879eee66f1922a57c47b974088818c1f997caa627b1b261cbb386eb716a95a6 f6a6217a7c9b5b334f30924eeeb4fc0af59cd42706c43b59e16e4cfdbcbe39e6"
 refute "removed: setup/etc/asterisk/sip_notify_custom_*.conf" compgen -G "$REPO/setup/etc/asterisk/sip_notify_custom*"
 check "installer.php: installs the SSO file as asterisk" grep -q "installSSO(\$SetupDir, \$AdminDir)" "$INSTALLER"
 check "installer.php: the SSO file goes to /var/www/html/admin" grep -q "^\$AdminDir     = '/var/www/html/admin';" "$INSTALLER"
@@ -126,7 +140,9 @@ for m in asterisk_cli conference extensions_batch festival file_editor monitorin
     dcheck "module $m under /var/www/html/modules" 'has /var/www/html/modules/$m/'
 done
 dcheck "nothing under /var/www/html/admin (owned by install_amp as asterisk)" '! awk "{print \$3}" "$T/list" | grep -q "^/var/www/html/admin"'
-dcheck "AGI scripts in /var/lib/asterisk/agi-bin, 0755" '[ "$(mode /var/lib/asterisk/agi-bin/wakeup.php)" = -rwxr-xr-x ] && [ "$(mode /var/lib/asterisk/agi-bin/hangup.agi)" = -rwxr-xr-x ]'
+dcheck "AGI scripts in /var/lib/asterisk/agi-bin, 0755" '[ "$(mode /var/lib/asterisk/agi-bin/intervenir.agi)" = -rwxr-xr-x ] && [ "$(mode /var/lib/asterisk/agi-bin/hangup.agi)" = -rwxr-xr-x ]'
+dcheck "UL-058 E-6: no third-party AGI script without a license shipped" \
+    '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/agi-bin/(festival-script\.pl|festival-weather-script\.pl|weather\.agi|wakeconfirm\.agi|wakeup\.php|imap\.agi)$"'
 dcheck "music on hold in /var/lib/asterisk/moh, 0644" '[ "$(mode /var/lib/asterisk/moh/little_tlania.wav)" = -rw-r--r-- ]'
 dcheck "default MOH directory /var/lib/asterisk/moh is not empty (FX-98)" \
     'awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/[^/]+\.wav$"'

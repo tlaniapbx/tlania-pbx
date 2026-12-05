@@ -61,4 +61,4 @@ derechos de autor.
 
 ## Medios
 
-Los iconos de los módulos y las capturas de la ayuda (arte heredado de Issabel/Elastix), los tres archivos WAV de música en espera de `setup/asterisk/moh/` y la caché de phpqrcode no tienen ninguna declaración de licencia: NOASSERTION. Según el registro de git, la autoría de la música en espera es de Nicolas Gudino (2017); no se registra ningún compositor ni licencia. Véase `tlania-distro/docs/legal/MEDIA-LICENSE-COMPLIANCE.md`.
+Los iconos de los módulos y las capturas de la ayuda (arte heredado de Issabel/Elastix) y la caché de phpqrcode no tienen ninguna declaración de licencia: NOASSERTION. La música en espera de `setup/asterisk/moh/` es de Kevin MacLeod (incompetech.com), con licencia CC BY 3.0 (decisión E-5; atribución en `THIRD_PARTY.md`). Véase `tlania-distro/docs/legal/MEDIA-LICENSE-COMPLIANCE.md`.

@@ -94,6 +94,20 @@ Files: modules/monitoring/themes/default/js/amplitude.min.js
 Copyright: 521 Dimensions
 License: Expat
 
+Files: setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav
+       setup/asterisk/moh/la_terminal.wav
+       setup/asterisk/moh/little_tlania.wav
+Copyright: Kevin MacLeod (incompetech.com)
+License: CC-BY-3.0
+Comment: Música en espera: «Dream Catcher», «Backed Vibes Clean» y «Clean Soul» de
+ Kevin MacLeod (incompetech.com), con licencia Creative Commons Attribution 3.0
+ (https://creativecommons.org/licenses/by/3.0/). Fuente: Wikimedia Commons,
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Dream_Catcher_(cc-by)_(incompetech).ogg,
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Backed_Vibes_Clean.ogg y
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Clean_Soul.ogg. Cambios:
+ convertidas de Ogg Vorbis estéreo a WAV PCM de 16 bits, mono, 8000 Hz.
+ Decisión del propietario E-5 (tlania-distro docs/legal/LICENSE-POLICY.md, sección 6).
+
 License: GPL-2.0-only
  On Debian systems, the complete text of the GNU General Public License
  version 2 can be found in /usr/share/common-licenses/GPL-2.
@@ -138,3 +152,8 @@ License: BSD-3-Clause
  3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
  .
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: CC-BY-3.0
+ Creative Commons Attribution 3.0 Unported. The complete text is in
+ LICENSES/CC-BY-3.0.txt of the source package and at
+ https://creativecommons.org/licenses/by/3.0/legalcode.

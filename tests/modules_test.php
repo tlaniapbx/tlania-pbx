@@ -318,7 +318,5 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
     check('asterisk_cli: does not pass the remote-incompatible -n option', preg_match('/asterisk\s+-[a-z]*n[a-z]*x\b/', $index) === 0);
 });
 
-// wakeup.agi: sin log de depuración por defecto (crecía con cada llamada de despertador)
-check('wakeup: debug log off by default', preg_match('/^\s*\$parm_debug_on = 0;/m', file_get_contents(dirname(__DIR__).'/setup/asterisk/agi-bin/wakeup.php')) === 1);
 echo ($failures == 0) ? "ALL PASS\n" : "$failures FAILED\n";
 exit($failures == 0 ? 0 : 1);
