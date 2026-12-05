@@ -126,6 +126,14 @@ for p in festival libttspico-utils libasterisk-agi-perl libdate-manip-perl libda
 done
 dcheck "festival and pico only suggested (TTS degrades without them)" '! grep -qE "festival|pico" <<< "$dep"'
 
+# PEAR: todo archivo del paquete que carga una biblioteca de php-pear (por ejemplo, hangup.agi carga
+# Console/Getopt.php) obliga a declarar php-pear en Depends; no basta con que llegue por otro paquete
+pear_users=$(grep -rlE "(require|include)(_once)?[[:space:]]*\(?[[:space:]]*['\"](PEAR|System|Console/Getopt|Archive/Tar|Structures/Graph|XML/Util|OS/Guess)\.php['\"]" "$T/root" 2>/dev/null)
+dcheck "the package ships files that load PEAR libraries (hangup.agi: Console/Getopt.php)" \
+    'grep -q "/var/lib/asterisk/agi-bin/hangup.agi$" <<< "$pear_users"'
+dcheck "Depends names php-pear when a shipped file loads a PEAR library" \
+    '[ -z "$pear_users" ] || tr "," "\n" <<< "$dep" | grep -qE "^ *php-pear( |\$)"'
+
 # contenido
 modconf=$(cat "$T/root$inst/module.conf" 2>/dev/null)
 dcheck "installer directory without version: menu.xml, module.conf, installer.php, db.info" \
