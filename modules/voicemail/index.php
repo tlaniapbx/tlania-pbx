@@ -293,15 +293,15 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
     $password = isset($_POST['password']) ? $_POST['password'] : '';
     $passwordConfirm = isset($_POST['password_confir']) ? $_POST['password_confir'] : '';
     if(!$oForm->validateForm($_POST) || $password != $passwordConfirm){
-        $smarty->assign("mb_title", "Validation Error");
+        $smarty->assign("mb_title", _tr("Validation Error"));
         $arrErrores = $oForm->arrErroresValidacion;
-        $strErrorMsg = "<b>'The following fields contain errors':</b><br/>";
+        $strErrorMsg = "<b>"._tr("The following fields contain errors").":</b><br/>";
         if(is_array($arrErrores) && count($arrErrores) > 0){
             foreach($arrErrores as $k=>$v)
                 $strErrorMsg .= "$k, ";
         }
 
-        if($password != $passwordConfirm) $strErrorMsg .= "Confirm Password";
+        if($password != $passwordConfirm) $strErrorMsg .= _tr("Confirm Password");
 
         $smarty->assign("mb_message", $strErrorMsg);
         return false;
@@ -327,7 +327,7 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
     if( $bandera == true )
         return true;
     else{
-        $smarty->assign("mb_title", "Error");
+        $smarty->assign("mb_title", _tr("Error"));
         $smarty->assign("mb_message", $paloVoice->errMsg);
         return false;
     }
