@@ -173,13 +173,13 @@ $(document).ready( function () {
           buttons: [
           {
               className: 'btn-danger',
-              text: '<i class="fa fa-eraser"></i> '+'Delete',
+              text: '<i class="fa fa-eraser"></i> '+uiLabels.del,
               name: 'btn_delete',
               action: function () {
                   var data = table.rows( { selected: true } ).data();
                   var uniqueids=[];
                   if (data.length < 1) {
-                      alert('No row(s) selected');
+                      alert(uiLabels.noSelection);
                       return true;
                   }
                   if (!confirm(DELMSG)) {
@@ -260,7 +260,7 @@ $(document).ready( function () {
             dt.column( 6 , { 'search': 'applied' })
         .data()
         .filter( function ( value, index ) {
-            if (value == 'Deleted') {
+            if (value == chartLabels.deleted) {
                 dt.rows(index).deselect();
             }
         });
@@ -282,7 +282,42 @@ document.onreadystatechange = function() {
     } 
 }; 
 
+// Colores del tema de Tlania (claro u oscuro) para la gráfica; si una propiedad
+// no existe (otro tema), se usan los valores de Chart.js pensados para fondo blanco
+function chartThemeColors() {
+    var css = getComputedStyle(document.documentElement);
+    function token(name, fallback) {
+        var value = css.getPropertyValue(name).trim();
+        return value !== '' ? value : fallback;
+    }
+    return {
+        text: token('--tl-text', '#666666'),
+        grid: token('--tl-border', 'rgba(0, 0, 0, 0.1)'),
+        surface: token('--tl-surface', '#ffffff')
+    };
+}
+
+// el conmutador claro/oscuro cambia data-tlania-theme sin recargar la página:
+// la gráfica vuelve a leer los colores del tema y se redibuja
+function applyChartTheme(chart) {
+  var theme = chartThemeColors();
+  ['x', 'y'].forEach(function(axis) {
+    var scale = chart.options.scales[axis];
+    scale.ticks.color = theme.text;
+    scale.grid.color = theme.grid;
+    scale.border.color = theme.grid;
+  });
+  chart.options.plugins.legend.labels.color = theme.text;
+  chart.update('none');
+}
+if (window.MutationObserver) {
+  new MutationObserver(function() {
+    if (window.myChart1) { applyChartTheme(window.myChart1); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tlania-theme'] });
+}
+
 function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, deleted) {
+    var theme = chartThemeColors();
     if (
             window.myChart1 !== undefined
             &&
@@ -333,7 +368,7 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             type: 'line'
         },
         {
-            label: "Deleted", // Nombre de la serie
+            label: chartLabels.deleted, // Nombre de la serie
             data: deleted, // Our values
             borderColor: "#e62e00",
             backgroundColor: "#e62e00",
@@ -353,14 +388,39 @@ function BuildChart(labels, datalabels, all, incoming, outgoing, queue, group, d
             responsive: true, // Indica a chart.js que responda adecuadamente.
             maintainAspectRatio: false, // Se agrega para evitar el comportamiento predeterminado de ancho/alto completo 
             scales: {
+                x: {
+                    ticks: { color: theme.text },
+                    grid: { color: theme.grid },
+                    border: { color: theme.grid }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        precision: 2,
-                    }
+                        precision: 2, color: theme.text
+                    },
+                    grid: { color: theme.grid },
+                    border: { color: theme.grid }
                 },
             },
-        }
+            // opciones de los plugins incluidos (leyenda)
+            plugins: {
+                legend: {
+                    labels: { color: theme.text }
+                }
+            }
+        },
+        // plugins propios de esta gráfica (no son las opciones de arriba): fondo del lienzo con la superficie del tema, que también queda en la imagen del PDF
+        plugins: [{
+            id: 'tlaniaThemeBackground',
+            beforeDraw: function(chart) {
+                var c = chart.ctx;
+                c.save();
+                c.globalCompositeOperation = 'destination-over';
+                c.fillStyle = chartThemeColors().surface;
+                c.fillRect(0, 0, chart.width, chart.height);
+                c.restore();
+            }
+        }]
     });
     return myChart1;
 }
@@ -377,8 +437,9 @@ function buildData() {
     var x = document.getElementById('filter_value_recordingfile');
     var calltype = [];
     var descrip = [];
-    descrip.push("ALL");
-    calltype.push("ALL");
+    // etiquetas traducidas por index.php (_tr): la serie total y la de eliminadas
+    descrip.push(chartLabels.all);
+    calltype.push("total");
     for (var i = 0; i < x.length; i++) {
         calltype.push(x[i].value);
         descrip.push(x[i].text);
@@ -407,7 +468,7 @@ function buildData() {
                             window[name+'_count']++;
                         }
                     }
-                    if (data == 'Deleted') {
+                    if (data == chartLabels.deleted) {
                         Deleted_count++;
                     }
                     return true;

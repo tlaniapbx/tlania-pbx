@@ -222,6 +222,10 @@ section('festival', function () use ($repo, $scratch, $docroot, $specialPass) {
             check('festival: present binary detected as installed', $f->isFestivalInstalled() === TRUE);
         }
     }
+    // QA-025: el aviso de la página unía «Festival no está instalado» e «Instale el paquete…» sin punto
+    $page = file_get_contents("$repo/modules/festival/index.php");
+    check('festival: the not-installed notice ends its first sentence with a period (page and AJAX)',
+        substr_count($page, '_tr("Festival is not installed").". ".') === 2 && strpos($page, '_tr("Festival is not installed")." ".') === false);
 });
 
 // ---------------------------------------------------------------- file_editor
@@ -307,9 +311,12 @@ section('asterisk_cli', function () use ($repo, $scratch, $docroot, $specialPass
         }
         check('asterisk_cli: allowlist is documented and non-empty', count(paloSantoAsteriskCli::allowedPrefixes()) > 0);
     }
+    // Asterisk 24 escribe en stderr (php-fpm.log) "'n' option is not compatible with remote
+    // console mode and has no effect" cuando se llama con -rnx; la página usa -rx
+    $index = file_get_contents("$repo/modules/asterisk_cli/index.php");
+    check('asterisk_cli: runs the command with asterisk -rx', strpos($index, 'exec("/usr/sbin/asterisk -rx ".escapeshellarg($cleanedCommand)') !== false);
+    check('asterisk_cli: does not pass the remote-incompatible -n option', preg_match('/asterisk\s+-[a-z]*n[a-z]*x\b/', $index) === 0);
 });
 
-// wakeup.agi: sin log de depuración por defecto (crecía con cada llamada de despertador)
-check('wakeup: debug log off by default', preg_match('/^\s*\$parm_debug_on = 0;/m', file_get_contents(dirname(__DIR__).'/setup/asterisk/agi-bin/wakeup.php')) === 1);
 echo ($failures == 0) ? "ALL PASS\n" : "$failures FAILED\n";
 exit($failures == 0 ? 0 : 1);

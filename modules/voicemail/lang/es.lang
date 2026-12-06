@@ -1,4 +1,18 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: Spanish month abbreviations for the voicemail filter summary.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
+ * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
 /* vim: set expandtab tabstop=4 softtabstop=4 shiftwidth=4:
   Codificación: UTF-8
   +----------------------------------------------------------------------+
@@ -22,6 +36,9 @@
   $Id: es.lang,v 1.7 2007/09/05 00:36:42 alex Exp $ */
 global $arrLangModule;
 $arrLangModule = array(
+    // meses abreviados de la línea «Filtro aplicado» (voicemailFilterDate)
+    'Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun',
+    'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic',
     "Pager Email Address" => "Localizador de direcciones de Correo Electrónico",
     "Confirm Password" => "Confirmar Contraseña",
     "Email Attachment" => "Correos Adjuntos",
@@ -34,7 +51,7 @@ $arrLangModule = array(
     "Start Date" => "Fecha Inicio",
     "End Date" => "Fecha Fin",
     "Voicemail List" => "Lista de Grabaciones",
-    "Are you sure you wish to delete voicemails?" => "Está seguro que desea eliminar la grabación de voz?",
+    "Are you sure you wish to delete voicemails?" => "¿Está seguro de que desea eliminar la grabación de voz?",
     "Date" => "Fecha",
     "Time" => "Tiempo",
     "Message" => "Mensaje",
@@ -45,7 +62,7 @@ $arrLangModule = array(
     "Enable" => "Habilitar",
     "Disable" => "Deshabilitar",
     "Yes" => "Sí",
-    "no_file" => "Archivo no ha sido encontrado!",
+    "no_file" => "¡No se encontró el archivo!",
     "no_extension" => "Este archivo no está permitido para descargar",
     "Download" => "Descargar",
     "Listen" => "Escuchar",
@@ -53,5 +70,6 @@ $arrLangModule = array(
     "contact_admin" => "No hay número de extensión asociado con el usuario actual. Por favor contáctese con el administrador para que le asigne una extensión",
     "CallerID" => "Identificador de llamada",
     "Voicemail to delete not from current user" => "El mensaje de voz a eliminar no pertenece al usuario actual",
+    "No" => "No",
 );
 ?>

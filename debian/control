@@ -13,6 +13,7 @@ Package: tlania-pbx
 Architecture: all
 Depends: ${misc:Depends},
          php-cli,
+         php-pear,
          php8.4-cli,
          php8.4-sqlite3,
          procps,
@@ -36,8 +37,8 @@ Description: PBX module of the Tlania web interface
  Asterisk CLI, the file editor, batch extensions and QR provisioning, and
  the Festival text-to-speech server page.
  .
- It also ships the AGI scripts (wake-up calls, weather, conference
- booking), the music on hold of Tlania, the websocket proxy of the
+ It also ships the AGI scripts (conference booking, call barge-in and
+ hangup), the music on hold of Tlania (Kevin MacLeod, CC BY 3.0), the websocket proxy of the
  Asterisk web phones for Apache and the single sign-on from the Tlania
  login into the tlaniaPBX administration. Festival and pico are only
  suggested: the text-to-speech page and AGI scripts degrade without them.

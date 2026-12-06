@@ -1,4 +1,18 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: Spanish strings for the monitoring page and its chart legend.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
+ * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
 /* vim: set expandtab tabstop=4 softtabstop=4 shiftwidth=4:
   Codificación: UTF-8
   +----------------------------------------------------------------------+
@@ -36,7 +50,7 @@ $arrLangModule = array(
     "End_Date" => "Fecha final",
     "message_alert" => "¿Está usted seguro de querer borrar las grabaciones?",
     "no_extension" => "El usuario actual no tiene un número de extensión asociado a él. Puede asociar un número de extensión a su usuario haciendo click <a href=\"javascript: openWindow('index.php?menu=userlist&amp;action=edit_userExtension&amp;rawmode=yes');\">aquí</a>",
-    "no_file" => "No se encuentra el archivo!",
+    "no_file" => "¡No se encuentra el archivo!",
     "Outgoing" => "Saliente",
     "Incoming" => "Entrante",
     "Queue" => "Cola",
@@ -54,10 +68,15 @@ $arrLangModule = array(
     'seconds' => 'segundos',
     'Limit' => 'Límite',
     'Deleted' => 'Eliminado',
+    'All' => 'Todos',
     '100.000' => '100.000',
     '50.000' => '50.000',
     '20.000' => '20.000',
     '10.000' => '10.000',
     '1.000' => '1.000',
+    'No row(s) selected' => 'No hay filas seleccionadas',
+    // meses abreviados de la línea «Filtro aplicado» (monitoringFilterDate)
+    'Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun',
+    'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic',
 );
 ?>

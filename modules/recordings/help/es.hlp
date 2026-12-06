@@ -7,21 +7,24 @@
 
 <h1>{$node_name}</h1>
 
-<p>La opción "Grabaciones" del menú "PBX" en Tlania permite crear archivos de audio por medio de grabaciones de voz. También permite subir archivos de audio desde el disco duro u otro dispositivo de almacenamiento. Esta opción está disponible sólamente si el usuario conectado tiene asociada una extensión a su cuenta.</p>
+<p>La página "Grabaciones" (menú "PBX", submenú "Herramientas") de Tlania crea archivos de audio grabando su voz desde el teléfono, o sube archivos de audio ya grabados desde su computadora u otro dispositivo de almacenamiento. Solo está disponible si el usuario conectado tiene una extensión asociada a su cuenta; si no la tiene, la página lo avisa en la parte superior y ofrece un enlace para asociarla.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_recordings_record.png" border="0" />
 <p>Figura 1</p></div>
 <br />
-<p>Para grabar un archivo de audio primero debe escribir un nombre para el archivo y hacer click en el botón "Grabar". Cuando su extensión empiece a sonar descuelgue el teléfono y comienze a grabar su voz luego de escuchar el tono. Cuando haya terminado presione la tecla "#" y cuelgue el teléfono. Luego haga click en el botón "Guardar".</p>
-<div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_recordings_record_2.png" border="0" />
-<p>Figura 2</p></div>
-<br />
-<p>Puede también subir un archivo de audio. Ver Figura 3.</p>
-<div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_recordings_upload.png" border="0" />
-<p>Figura 3</p></div>
-<br />
-<p>Esta opción era utilizada en el módulo Calendario en versiones antiguas de Tlania. Todas las grabaciones y archivos subidos se encuentran almacenados en <b>/var/lib/asterisk/sounds/custom/XXX</b> , donde XXX es el número de extensión del usuario conectado.</p>
+<ol>
+  <li><b>Título de la página.</b> Grabaciones.</li>
+  <li><b>Grabar.</b> Graba el mensaje con el teléfono de su extensión.</li>
+  <li><b>Subir Archivo.</b> Sube un archivo de audio ya grabado.</li>
+  <li><b>Nombre de Grabación.</b> Nombre con el que se guarda el mensaje. No es necesario agregar la extensión del archivo (.gsm o .wav).</li>
+</ol>
+
+<h2>Grabar con el teléfono</h2>
+<p>Elija "Grabar", escriba el nombre de la grabación y pulse el botón "Grabar". Cuando su extensión suene, descuelgue y empiece a hablar después del tono. Al terminar, presione la tecla "#" y cuelgue. Por último, pulse "Guardar".</p>
+
+<h2>Subir un archivo</h2>
+<p>Elija "Subir Archivo", escoja el archivo de audio en su computadora y pulse "Guardar".</p>
+
+<p>Las grabaciones y los archivos subidos se guardan en <b>/var/lib/asterisk/sounds/custom/XXX</b>, donde XXX es el número de extensión del usuario conectado.</p>
 
 </body>
 </html>
-
-

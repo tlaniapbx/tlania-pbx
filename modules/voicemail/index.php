@@ -169,7 +169,7 @@ function reportVoicemails($smarty, $module_name, $local_templates_dir, $user, $e
 
     $oGrid  = new paloSantoGrid($smarty);
     if ($report){
-        $oGrid->addFilterControl(_tr("Filter applied ")._tr("Start Date")." = ".$arrDate['date_start'].", "._tr("End Date")." = ".$arrDate['date_end'], $arrDate, array('date_start' => date("d M Y"),'date_end' => date("d M Y")),true);
+        $oGrid->addFilterControl(_tr("Filter applied ")._tr("Start Date")." = ".voicemailFilterDate($arrDate['date_start']).", "._tr("End Date")." = ".voicemailFilterDate($arrDate['date_end']), $arrDate, array('date_start' => date("d M Y"),'date_end' => date("d M Y")),true);
     }
 
     $url = array('menu' => $module_name);
@@ -293,15 +293,15 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
     $password = isset($_POST['password']) ? $_POST['password'] : '';
     $passwordConfirm = isset($_POST['password_confir']) ? $_POST['password_confir'] : '';
     if(!$oForm->validateForm($_POST) || $password != $passwordConfirm){
-        $smarty->assign("mb_title", "Validation Error");
+        $smarty->assign("mb_title", _tr("Validation Error"));
         $arrErrores = $oForm->arrErroresValidacion;
-        $strErrorMsg = "<b>'The following fields contain errors':</b><br/>";
+        $strErrorMsg = "<b>"._tr("The following fields contain errors").":</b><br/>";
         if(is_array($arrErrores) && count($arrErrores) > 0){
             foreach($arrErrores as $k=>$v)
                 $strErrorMsg .= "$k, ";
         }
 
-        if($password != $passwordConfirm) $strErrorMsg .= "Confirm Password";
+        if($password != $passwordConfirm) $strErrorMsg .= _tr("Confirm Password");
 
         $smarty->assign("mb_message", $strErrorMsg);
         return false;
@@ -327,7 +327,7 @@ function save_config($smarty, $module_name, $local_templates_dir, $ext)
     if( $bandera == true )
         return true;
     else{
-        $smarty->assign("mb_title", "Error");
+        $smarty->assign("mb_title", _tr("Error"));
         $smarty->assign("mb_message", $paloVoice->errMsg);
         return false;
     }
@@ -441,6 +441,19 @@ function borrarVoicemails($smarty, $module_name, $local_templates_dir, $user, $e
         }
     }
     return TRUE;
+}
+
+/**
+ * Fecha del filtro ("d M Y", como la entrega el selector) para la línea «Filtro aplicado», con el
+ * mes abreviado traducido por el catálogo de idioma (no depende del locale de PHP). Devuelve
+ * HTML escapado; una fecha vacía o que no se puede leer se muestra tal cual, escapada.
+ */
+function voicemailFilterDate($value)
+{
+    $value = trim((string)$value);
+    $ts = ($value === '') ? FALSE : strtotime($value);
+    if ($ts === FALSE) return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return htmlspecialchars(date('d', $ts).' '._tr(date('M', $ts)).' '.date('Y', $ts), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function createFieldFormVoiceList()
