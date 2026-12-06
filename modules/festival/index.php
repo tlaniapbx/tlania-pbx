@@ -106,44 +106,44 @@ function changeStatusFestival()
     $pFestival  = new paloSantoFestival();
     $jsonObject = new PaloSantoJSON();
     $status    = getParameter("status");
-    $message   = "";
+    // mb_type ("success" o "error") elige la variante de la alerta del tema en javascript.js
     $arrMessage["button_title"] = _tr("Dismiss");
+    $arrMessage["mb_type"]  = "error";
+    $arrMessage["mb_title"] = _tr("ERROR").":";
+    $arrMessage["mb_message"] = '';
     if (!$pFestival->isFestivalInstalled()) {
-        $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
         $arrMessage["mb_message"] = _tr("Festival is not installed").". ".
             _tr("Install the festival package to use text to speech.");
         $jsonObject->set_message($arrMessage);
         return $jsonObject->createJSON();
     }
     if($status=="activate"){
-        $arrMessage["mb_message"] = '';
-        $arrMessage["mb_title"] = _tr("Message").":<br/>";
         switch ($pFestival->activateFestival()) {
         case 1:     // Servicio iniciado, se modificó archivo
         // cae al siguiente caso
         case 0:     // Servicio iniciado, sin modificación
-            $arrMessage["mb_message"] .= _tr("Festival has been successfully activated");
+            $arrMessage["mb_type"]  = "success";
+            $arrMessage["mb_title"] = _tr("Message").":";
+            $arrMessage["mb_message"] = _tr("Festival has been successfully activated");
             break;
         case -1:    // Error al iniciar servicio
-            $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
             $arrMessage["mb_message"] = $pFestival->getError();
             break;
         }
     }
     elseif($status=="deactivate"){
         if(!$pFestival->isFestivalActivated()){
-	    $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
-	    $arrMessage["mb_message"] = _tr("Festival is already deactivated");
+            $arrMessage["mb_message"] = _tr("Festival is already deactivated");
             $jsonObject->set_message($arrMessage);
-	    return $jsonObject->createJSON();
+            return $jsonObject->createJSON();
         }
         if($pFestival->deactivateFestival()){
-	    $arrMessage["mb_title"] = _tr("Message").":<br/>";
-	    $arrMessage["mb_message"] = _tr("Festival has been successfully deactivated");
+            $arrMessage["mb_type"]  = "success";
+            $arrMessage["mb_title"] = _tr("Message").":";
+            $arrMessage["mb_message"] = _tr("Festival has been successfully deactivated");
         }
         else{
-	    $arrMessage["mb_title"] = _tr("ERROR").":<br/>";
-	    $arrMessage["mb_message"] = _tr("Festival could not be deactivated");
+            $arrMessage["mb_message"] = _tr("Festival could not be deactivated");
         }
     }
     $jsonObject->set_message($arrMessage);
