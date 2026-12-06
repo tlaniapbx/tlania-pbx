@@ -84,7 +84,7 @@ cat > "$tmp/bin/runuser" <<'EOF'
 #!/bin/bash
 printf 'runuser %s\n' "$*" >> "$CALLS"
 [ "$1" = -u ] && [ "$3" = -- ] && shift 3
-# the PHP of this host (not always /usr/bin/php)
+# se usa el PHP de este equipo (no siempre está en /usr/bin/php)
 [ "$1" = /usr/bin/php ] && shift && exec php "$@"
 exec "$@"
 EOF
