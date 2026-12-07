@@ -153,6 +153,7 @@ function delete_extensions($smarty, $module_name)
     if (is_null($pLoadExtension)) return;
     $r = $pLoadExtension->deleteExtensions();
     if ($r) {
+        $smarty->assign("mb_type", 'success');
         $smarty->assign("mb_title", _tr('Message'));
         $smarty->assign("mb_message", _tr('All extensions deletes'));
     } else {
@@ -192,6 +193,7 @@ function upload_csv($smarty, $module_name)
         $msg .= _tr("Extensions with tech 'sip' were created as PJSIP (chan_sip is not available on this Asterisk)").
             ": ".$pLoadExtension->getNumSipTranslated()."<br />";
     }
+    $smarty->assign('mb_type', 'success');
     $smarty->assign('mb_message', $msg);
 }
 
