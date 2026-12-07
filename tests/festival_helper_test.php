@@ -65,7 +65,12 @@ $src = file_get_contents($HELPER);
 $bin = "$S/bin/festival";
 $init = "$S/etc/tlania/festival/tlania.scm";
 $log = "$S/systemctl.log";
+$aconf = "$S/etc/asterisk/festival.conf";
+$alog = "$S/asterisk.log";
 mkdir("$S/bin", 0755, TRUE);
+mkdir(dirname($aconf), 0770, TRUE);
+file_put_contents("$S/asterisk", "#!/bin/sh\necho \"\$*\" >> '$alog'\nexit 0\n");
+chmod("$S/asterisk", 0755);
 mkdir(dirname($init), 0755, TRUE);
 file_put_contents("$S/systemctl", "#!/bin/sh\necho \"\$*\" >> '$log'\nexit \$(cat '$S/systemctl.rc' 2>/dev/null || echo 0)\n");
 chmod("$S/systemctl", 0755);
@@ -73,6 +78,8 @@ $copy = strtr($src, array(
     "'/usr/bin/festival'" => "'$bin'",
     "'/etc/tlania/festival/tlania.scm'" => "'$init'",
     "'/usr/bin/systemctl'" => "'$S/systemctl'",
+    "'/etc/asterisk/festival.conf'" => "'$aconf'",
+    "'/usr/sbin/asterisk'" => "'$S/asterisk'",
 ));
 file_put_contents("$S/festival", $copy);
 $helper = function ($arg = NULL) use ($S) {
@@ -162,6 +169,38 @@ check('init file as a symlink: refused (FATAL, exit 1), target untouched, nothin
 unlink($init);
 list($rc, $out, $err) = $helper('--enable');
 check('init file missing: FATAL, exit 1, nothing run', $rc == 1 && $err === "FATAL: $init not found\n" && $calls() === '');
+
+/* --- app_festival de Asterisk necesita festival.conf (si no existe el módulo queda "Not Running") ---- */
+check('helper: writes /etc/asterisk/festival.conf and loads app_festival through /usr/sbin/asterisk',
+    strpos($src, "const ASTERISK_FESTIVAL_CONF = '/etc/asterisk/festival.conf';") !== FALSE
+    && strpos($src, "const ASTERISK_BIN = '/usr/sbin/asterisk';") !== FALSE);
+file_put_contents($init, "; stock\n");
+@unlink($aconf); @unlink($alog); $calls();
+list($rc, $out, $err) = $helper('--enable');
+$ac = @file_get_contents($aconf);
+check('--enable: creates festival.conf with a [general] section', $rc == 0 && is_string($ac)
+    && preg_match('/^\[general\]$/m', $ac) === 1, json_encode(array($rc, $out, $err, $ac)));
+check('--enable: festival.conf is not world-readable', is_file($aconf) && (fileperms($aconf) & 0007) === 0,
+    sprintf('%o', @fileperms($aconf)));
+check('--enable: asks Asterisk to load app_festival', (string)@file_get_contents($alog) === "-rx module load app_festival.so\n",
+    (string)@file_get_contents($alog));
+file_put_contents($aconf, "[general]\nhost=example\n");
+@unlink($alog);
+list($rc) = $helper('--enable');
+check('--enable: an existing festival.conf is kept as is', $rc == 0
+    && file_get_contents($aconf) === "[general]\nhost=example\n");
+unlink($aconf);
+symlink("$S/other.conf", $aconf);
+file_put_contents("$S/other.conf", "y\n");
+list($rc, $out, $err) = $helper('--enable');
+check('--enable: festival.conf as a symlink is not followed (target untouched)',
+    file_get_contents("$S/other.conf") === "y\n" && is_link($aconf), json_encode(array($rc, $out, $err)));
+unlink($aconf);
+@unlink($alog); $calls();
+list($rc) = $helper('--disable');
+check('--disable: festival.conf untouched (not created), Asterisk not asked', $rc == 0 && !file_exists($aconf)
+    && !file_exists($alog));
+$calls();
 
 /* --- el módulo coincide con el helper ----------------------------------------------------- */
 if (!function_exists('_tr')) { function _tr($s) { return $s; } }

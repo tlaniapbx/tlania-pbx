@@ -45,6 +45,10 @@ const FESTIVAL_BIN = '/usr/bin/festival';
 const FESTIVAL_INIT = '/etc/tlania/festival/tlania.scm';
 const FESTIVAL_UNIT = 'festival.service';
 const SYSTEMCTL = '/usr/bin/systemctl';
+// app_festival de Asterisk no arranca ("Not Running") si falta su archivo de configuración; ningún paquete lo
+// entrega, así que el helper crea uno mínimo (valores por omisión: localhost:1314, el servidor de festival.service)
+const ASTERISK_FESTIVAL_CONF = '/etc/asterisk/festival.conf';
+const ASTERISK_BIN = '/usr/sbin/asterisk';
 
 $action = $argv[1] ?? '';
 if (count($argv) != 2 || !in_array($action, array('--enable', '--disable'), TRUE)) {
@@ -118,7 +122,35 @@ TEMP;
     if ($retval != 0) {
         fwrite(STDERR, "ERR: systemctl enable --now ".FESTIVAL_UNIT." failed (exit $retval)\n");
     }
+    ensure_asterisk_festival_conf();
     return ($retval == 0);
+}
+
+/**
+ * Crea un festival.conf mínimo para app_festival si no existe (nunca sigue un enlace simbólico ni
+ * reemplaza un archivo existente) y pide a Asterisk que cargue el módulo. Un fallo aquí no hace fallar
+ * --enable: festival.service ya quedó activo y el módulo de Asterisk puede cargarse después.
+ */
+function ensure_asterisk_festival_conf()
+{
+    $sConf = ASTERISK_FESTIVAL_CONF;
+    if (is_link($sConf)) {
+        fwrite(STDERR, "WARN: $sConf is a symlink, left untouched\n");
+        return;
+    }
+    if (!file_exists($sConf)) {
+        $fh = @fopen($sConf, 'x');
+        if ($fh === FALSE) {
+            fwrite(STDERR, "WARN: could not create $sConf\n");
+            return;
+        }
+        fwrite($fh, "; Created by Tlania when Festival was enabled. Defaults: host=localhost, port=1314.\n[general]\n");
+        fclose($fh);
+        @chmod($sConf, 0660);
+        @chown($sConf, 'asterisk');
+        @chgrp($sConf, 'asterisk');
+    }
+    run_command(array(ASTERISK_BIN, '-rx', 'module load app_festival.so'));
 }
 
 function action_disableFestival()
