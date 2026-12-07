@@ -71,6 +71,10 @@ mkdir("$S/bin", 0755, TRUE);
 mkdir(dirname($aconf), 0770, TRUE);
 file_put_contents("$S/asterisk", "#!/bin/sh\necho \"\$*\" >> '$alog'\nexit 0\n");
 chmod("$S/asterisk", 0755);
+// runuser stub: records "-u USER --" and runs the rest (the test is not root, so the user is not switched)
+$rlog = "$S/runuser.log";
+file_put_contents("$S/runuser", "#!/bin/sh\necho \"\$1 \$2\" >> '$rlog'\nshift 3\nexec \"\$@\"\n");
+chmod("$S/runuser", 0755);
 mkdir(dirname($init), 0755, TRUE);
 file_put_contents("$S/systemctl", "#!/bin/sh\necho \"\$*\" >> '$log'\nexit \$(cat '$S/systemctl.rc' 2>/dev/null || echo 0)\n");
 chmod("$S/systemctl", 0755);
@@ -80,6 +84,7 @@ $copy = strtr($src, array(
     "'/usr/bin/systemctl'" => "'$S/systemctl'",
     "'/etc/asterisk/festival.conf'" => "'$aconf'",
     "'/usr/sbin/asterisk'" => "'$S/asterisk'",
+    "'/usr/sbin/runuser'" => "'$S/runuser'",
 ));
 file_put_contents("$S/festival", $copy);
 $helper = function ($arg = NULL) use ($S) {
@@ -175,13 +180,16 @@ check('helper: writes /etc/asterisk/festival.conf and loads app_festival through
     strpos($src, "const ASTERISK_FESTIVAL_CONF = '/etc/asterisk/festival.conf';") !== FALSE
     && strpos($src, "const ASTERISK_BIN = '/usr/sbin/asterisk';") !== FALSE);
 file_put_contents($init, "; stock\n");
-@unlink($aconf); @unlink($alog); $calls();
+@unlink($aconf); @unlink($alog); @unlink($rlog); $calls();
 list($rc, $out, $err) = $helper('--enable');
 $ac = @file_get_contents($aconf);
 check('--enable: creates festival.conf with a [general] section', $rc == 0 && is_string($ac)
     && preg_match('/^\[general\]$/m', $ac) === 1, json_encode(array($rc, $out, $err, $ac)));
 check('--enable: festival.conf is not world-readable', is_file($aconf) && (fileperms($aconf) & 0007) === 0,
     sprintf('%o', @fileperms($aconf)));
+check('--enable: the file is written as the asterisk user (runuser -u asterisk), never by root',
+    (string)@file_get_contents($rlog) === "-u asterisk\n" && strpos($src, "fopen(\$sConf") === FALSE
+    && strpos($src, 'file_put_contents($sConf') === FALSE, (string)@file_get_contents($rlog));
 check('--enable: asks Asterisk to load app_festival', (string)@file_get_contents($alog) === "-rx module load app_festival.so\n",
     (string)@file_get_contents($alog));
 file_put_contents($aconf, "[general]\nhost=example\n");
@@ -195,6 +203,11 @@ file_put_contents("$S/other.conf", "y\n");
 list($rc, $out, $err) = $helper('--enable');
 check('--enable: festival.conf as a symlink is not followed (target untouched)',
     file_get_contents("$S/other.conf") === "y\n" && is_link($aconf), json_encode(array($rc, $out, $err)));
+unlink($aconf);
+symlink("$S/dangling-target", $aconf);
+list($rc) = $helper('--enable');
+check('--enable: a dangling symlink is not followed (its target is not created)', !file_exists("$S/dangling-target")
+    && is_link($aconf));
 unlink($aconf);
 @unlink($alog); $calls();
 list($rc) = $helper('--disable');
