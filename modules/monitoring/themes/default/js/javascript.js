@@ -91,6 +91,11 @@ function playaudio(URL) {
 // «...», los enlaces Escuchar/Descargar y el aviso «No se encuentra la grabación», ocultos o no
 // según la página: se exporta solo el nombre del archivo (atributo title del aviso) o vacío.
 // Las demás celdas pasan por el mismo Buttons.stripData() que DataTables aplica por omisión.
+// Texto de la confirmación de «Eliminar» con el número de grabaciones seleccionadas
+function recordingDeleteConfirm(count) {
+    return count == 1 ? deleteLabels.one : deleteLabels.many.replace('%d', count);
+}
+
 var recordingExportStrip = { stripHtml: true, stripNewlines: true, decodeEntities: true, trim: true };
 function recordingExportBody(data, row, column, node) {
     var Buttons = $.fn.dataTable.Buttons;
@@ -197,7 +202,7 @@ $(document).ready( function () {
                       alert(uiLabels.noSelection);
                       return true;
                   }
-                  if (!confirm(DELMSG)) {
+                  if (!confirm(recordingDeleteConfirm(data.length))) {
                       return true;
                   }
                   for (var i=0; i < data.length ;i++){
