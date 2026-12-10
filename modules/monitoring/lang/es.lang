@@ -81,6 +81,9 @@ $arrLangModule = array(
     // confirmación de «Eliminar» con el número de grabaciones seleccionadas (javascript.js)
     'Are you sure you wish to delete 1 recording?' => '¿Está usted seguro de querer borrar 1 grabación?',
     'Are you sure you wish to delete %d recordings?' => '¿Está usted seguro de querer borrar %d grabaciones?',
+    // pie de la tabla con las filas seleccionadas (extensión Select de DataTables)
+    '%d rows selected' => '%d filas seleccionadas',
+    '1 row selected' => '1 fila seleccionada',
     // meses abreviados de la línea «Filtro aplicado» (monitoringFilterDate)
     'Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun',
     'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic',

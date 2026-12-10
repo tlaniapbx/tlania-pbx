@@ -144,9 +144,11 @@ $(document).ready( function () {
             document.getElementById("filter_value_recordingfile").style.display="none";
         }
     });
+    // select.rows: textos de la extensión Select («1 fila seleccionada»), que el archivo JSON no trae
     table = $('#CDRreport').DataTable( {
         "language": {
-            "url": "/modules/"+module+"/lang/datatables."+lang+".json"
+            "url": "/modules/"+module+"/lang/datatables."+lang+".json",
+            select: { rows: selectLabels }
         },
           pagingType: "full_numbers",
           mark: true,

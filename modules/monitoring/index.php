@@ -314,6 +314,11 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     // textos de la barra de botones (javascript.js), traducidos
     $smarty->assign("UI_LABELS", json_encode(array('del' => _tr('Delete'), 'noSelection' => _tr('No row(s) selected')),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+    // pie de la tabla con las filas seleccionadas (extensión Select de DataTables, javascript.js);
+    // con 0 filas no se muestra nada
+    $smarty->assign("SELECT_LABELS", json_encode(array('_' => _tr('%d rows selected'), '0' => '',
+        '1' => _tr('1 row selected')),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
     // confirmación de «Eliminar» con el número de grabaciones seleccionadas (javascript.js)
     $smarty->assign("DELETE_LABELS", json_encode(array('one' => _tr('Are you sure you wish to delete 1 recording?'),
         'many' => _tr('Are you sure you wish to delete %d recordings?')),
