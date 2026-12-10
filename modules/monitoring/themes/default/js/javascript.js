@@ -87,6 +87,21 @@ function playaudio(URL) {
     boton.className="amplitude-play-pause amplitude-playing";
 }
 
+// Exportación a CSV, hoja de cálculo y PDF (falla T5-04). La celda «Mensaje» trae el marcador
+// «...», los enlaces Escuchar/Descargar y el aviso «No se encuentra la grabación», ocultos o no
+// según la página: se exporta solo el nombre del archivo (atributo title del aviso) o vacío.
+// Las demás celdas pasan por el mismo Buttons.stripData() que DataTables aplica por omisión.
+var recordingExportStrip = { stripHtml: true, stripNewlines: true, decodeEntities: true, trim: true };
+function recordingExportBody(data, row, column, node) {
+    var Buttons = $.fn.dataTable.Buttons;
+    if (typeof data === 'string' && data.indexOf('recording-check') !== -1) {
+        var m = /class="recording-missing" title="([^"]*)"/.exec(data);
+        return m ? Buttons.stripData(m[1], recordingExportStrip) : '';
+    }
+    return Buttons.stripData(data, recordingExportStrip);
+}
+var recordingExportOptions = { columns: ':visible', format: { body: recordingExportBody } };
+
 $(document).ready( function () {
     //audioplayer
     // Obtiene el modal
@@ -233,23 +248,17 @@ $(document).ready( function () {
           {
               className: 'btn btn-link',
               extend: 'csvHtml5',
-              exportOptions: {
-                  columns: ':visible',
-              },
+              exportOptions: recordingExportOptions,
           },
           {
               className: 'btn btn-link',
               extend: 'excelHtml5',
-              exportOptions: {
-                  columns: ':visible',
-              },
+              exportOptions: recordingExportOptions,
           },
           {
               className: 'btn btn-link',
               extend: 'pdfHtml5',
-              exportOptions: {
-                  columns: ':visible',
-              },
+              exportOptions: recordingExportOptions,
               orientation: 'landscape',
           },
           ],
