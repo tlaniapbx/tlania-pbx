@@ -304,5 +304,17 @@ $bagi = file_get_contents(__DIR__.'/../setup/asterisk/agi-bin/tlania-conference-
 check('booking AGI compares times in the server zone (load_default_timezone before the lookup)',
     ($p1 = strpos($bagi, 'load_default_timezone();')) !== FALSE && $p1 < strpos($bagi, 'findActiveBooking('));
 
+/* QA-026: en «Nueva Conferencia» las opciones de moderador y de usuario se apiñaban y «Esperar por Líder» se partía
+ * en dos líneas junto a la duración. Cada casilla va con su texto en una etiqueta que no se parte, separada de
+ * la siguiente por un margen (sin &nbsp;), y el texto activa la casilla. */
+$tpl = file_get_contents(__DIR__.'/../modules/conference/themes/default/new_conference.tpl');
+foreach (array('moderator_options_1' => 'announce', 'moderator_options_2' => 'record', 'user_options_1' => 'announce',
+               'user_options_2' => 'listen_only', 'user_options_3' => 'wait_for_leader') as $field => $text) {
+    check("new conference: $field and its text share a label that does not wrap",
+        strpos($tpl, '<label class="conference-option" style="display:inline-block; white-space:nowrap; margin:0 16px 4px 0; font-weight:normal;">{$'.$field.'.INPUT} {$'.$text.'}</label>') !== FALSE);
+}
+check('new conference: no &nbsp; padding between the option checkboxes',
+    !preg_match('/\{\$(moderator|user)_options_\d\.INPUT\}\{\$\w+\}&nbsp;/', $tpl));
+
 echo $failures ? "\n$failures check(s) FAILED\n" : "\nAll checks passed\n";
 exit($failures ? 1 : 0);

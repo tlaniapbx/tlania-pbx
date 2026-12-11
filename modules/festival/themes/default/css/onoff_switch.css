@@ -27,7 +27,9 @@
     height: 26px;
     vertical-align: middle;
 }
-.onoff-switch .onoff-switch-input {
+/* (0,3,1): más específica que ".neo-module-content input[type=checkbox]" del tema (16x16 px), así la
+   casilla transparente cubre todo el interruptor y responde al clic en cualquier punto */
+.onoff-switch > input.onoff-switch-input[type="checkbox"] {
     position: absolute;
     top: 0;
     left: 0;

@@ -22,6 +22,8 @@ var module = "{$module_name}";
 var puedeBorrar = "{$puedeBorrar}";
 var chartLabels = {$CHART_LABELS};
 var uiLabels = {$UI_LABELS};
+var selectLabels = {$SELECT_LABELS};
+var deleteLabels = {$DELETE_LABELS};
 </script>
 
 <script>

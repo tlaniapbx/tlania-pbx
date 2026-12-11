@@ -1,8 +1,8 @@
 $(document).ready(function () {
 
 	$(":checkbox[name='chkoldstatus']").onOffSwitch({
-        labelOn: "On",
-        labelOff: "Off",
+        labelOn: $('#LBL_SWITCH_ON').val() || 'On',
+        labelOff: $('#LBL_SWITCH_OFF').val() || 'Off',
         change: function ($input) {
         	var festival_activate = $input.is(":checked") ? "activate" : "deactivate";
         	$("#status").val(festival_activate);
@@ -18,19 +18,20 @@ $(document).ready(function () {
 			    if (arrData["mb_title"] && arrData["mb_message"]) {
 			    	$("#message_error").remove();
 			    	if (document.getElementById("neo-contentbox-maincolumn")) {
-			    		var message= "<div class='div_msg_errors' id='message_error'>" +
-						      "<div style='float:left;'>" +
-							  "<b style='color:red;'>&nbsp;&nbsp;"+arrData['mb_title']+"</b>" +
-						      "</div>" +
-						      "<div style='text-align:right; padding:5px'>" +
-							  "<input type='button' onclick='hide_message_error();' value='"+arrData['button_title']+"'/>" +
-						      "</div>" +
-						      "<div style='position:relative; top:-12px; padding: 0px 5px'>" +
-							  arrData['mb_message'] +
-						      "</div>" +
-						      "</div>";
-
-			    		$(".neo-module-content").first().prepend(message);
+			    		// la misma alerta que dibuja el tema (index.tpl), en verde si la acción tuvo éxito
+			    		var isError = (arrData['mb_type'] === 'error');
+			    		var $alert = $('<div class="div_msg_errors tl-alert" id="message_error" role="alert"></div>')
+			    			.addClass(isError ? 'tl-alert--danger' : 'tl-alert--success');
+			    		var $body = $('<div class="tl-alert__body"></div>')
+			    			.append($('<div class="div_msg_errors_title tl-alert__title"></div>').text(arrData['mb_title']))
+			    			.append($('<div class="div_msg_errors_content"></div>').text(arrData['mb_message']));
+			    		var $close = $('<button type="button" class="div_msg_errors_dismiss tl-alert__close"><i class="fa fa-times" aria-hidden="true"></i></button>')
+			    			.attr('aria-label', arrData['button_title'] || '')
+			    			.on('click', function () { hide_message_error(); });
+			    		$alert.append($('<i class="fa tl-alert__icon" aria-hidden="true"></i>')
+			    				.addClass(isError ? 'fa-exclamation-circle' : 'fa-check-circle'))
+			    			.append($body).append($close);
+			    		$(".neo-module-content").first().prepend($alert);
 			    	} else if (document.getElementById("elx-blackmin-content")) {
 			    		var message = "<div class='ui-state-highlight ui-corner-all'>" +
 							"<p>" +

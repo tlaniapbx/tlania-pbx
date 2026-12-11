@@ -56,6 +56,36 @@ Files: modules/monitoring/themes/default/js/4_jquery.mark.min.js
 Copyright: 2014-2017 Julian Motz
 License: Expat
 
+Files: modules/monitoring/themes/default/js/7_time-elapsed-dhms.js
+Copyright: 2010-2015 SpryMedia Limited
+           2016 caochenghua
+License: Expat
+Comment: Idéntico byte a byte a sorting/time-elapsed-dhms.js de github.com/DataTables/Plugins (7c6bfd5).
+
+Files: modules/monitoring/lang/datatables.br.json
+       modules/monitoring/lang/datatables.ca.json
+       modules/monitoring/lang/datatables.cn.json
+       modules/monitoring/lang/datatables.da.json
+       modules/monitoring/lang/datatables.de.json
+       modules/monitoring/lang/datatables.es.json
+       modules/monitoring/lang/datatables.fa.json
+       modules/monitoring/lang/datatables.fr.json
+       modules/monitoring/lang/datatables.it.json
+       modules/monitoring/lang/datatables.ja.json
+       modules/monitoring/lang/datatables.ru.json
+       modules/monitoring/lang/datatables.sr.json
+Copyright: 2010-2015 SpryMedia Limited
+           DataTables translators (named per file in REUSE.toml)
+License: Expat
+Comment: Traducciones de i18n/*.lang de github.com/DataTables/Plugins, idénticas salvo el comentario de
+ cabecera, que JSON no admite.
+
+Files: modules/monitoring/lang/datatables.uk.json
+Copyright: 2010-2015 SpryMedia Limited
+           DataTables/Plugins contributors
+License: Expat
+Comment: Idéntico byte a byte a i18n/uk.json de github.com/DataTables/Plugins (7d5b0c7, 2023-02-03).
+
 Files: modules/monitoring/themes/default/js/8_jspdf.min.js
 Copyright: 2010-2020 James Hall <james@parall.ax>
            2015-2020 yWorks GmbH
@@ -69,6 +99,20 @@ Files: modules/monitoring/themes/default/js/amplitude.min.js
        modules/monitoring/themes/default/js/amplitude.LICENSE.txt
 Copyright: 521 Dimensions
 License: Expat
+
+Files: setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav
+       setup/asterisk/moh/la_terminal.wav
+       setup/asterisk/moh/little_tlania.wav
+Copyright: Kevin MacLeod (incompetech.com)
+License: CC-BY-3.0
+Comment: Música en espera: «Dream Catcher», «Backed Vibes Clean» y «Clean Soul» de
+ Kevin MacLeod (incompetech.com), con licencia Creative Commons Attribution 3.0
+ (https://creativecommons.org/licenses/by/3.0/). Fuente: Wikimedia Commons,
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Dream_Catcher_(cc-by)_(incompetech).ogg,
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Backed_Vibes_Clean.ogg y
+ https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Clean_Soul.ogg. Cambios:
+ convertidas de Ogg Vorbis estéreo a WAV PCM de 16 bits, mono, 8000 Hz.
+ Decisión del propietario E-5 (tlania-distro docs/legal/LICENSE-POLICY.md, sección 6).
 
 License: GPL-2.0-only
  On Debian systems, the complete text of the GNU General Public License
@@ -114,3 +158,8 @@ License: BSD-3-Clause
  3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
  .
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: CC-BY-3.0
+ Creative Commons Attribution 3.0 Unported. The complete text is in
+ LICENSES/CC-BY-3.0.txt of the source package and at
+ https://creativecommons.org/licenses/by/3.0/legalcode.

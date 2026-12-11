@@ -73,5 +73,13 @@ $arrLangModule = array(
     "Voicemail password must be numeric" => "La contraseña del buzón de voz debe ser numérica",
     "Invalid IP/mask for field" => "IP/máscara no válida en el campo",
     "Failed to open voicemail config" => "No se pudo abrir la configuración del buzón de voz",
+    "Batch of Extensions" => "Lote de Extensiones",
+    "Error" => "Error",
+    "Unable delete AMPUSER in database astDB" => "No se pudo eliminar AMPUSER en la base de datos astDB",
+    "Unable delete DEVICE in database astDB" => "No se pudo eliminar DEVICE en la base de datos astDB",
+    "Unable delete CW in database astDB" => "No se pudo eliminar CW en la base de datos astDB",
+    "Unable delete CF in database astDB" => "No se pudo eliminar CF en la base de datos astDB",
+    "Unable delete CFB in database astDB" => "No se pudo eliminar CFB en la base de datos astDB",
+    "Unable delete CFU in database astDB" => "No se pudo eliminar CFU en la base de datos astDB",
 );
 ?>

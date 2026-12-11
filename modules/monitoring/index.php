@@ -314,6 +314,15 @@ function reportMonitoring($smarty, $module_name, $local_templates_dir, &$pDB, $p
     // textos de la barra de botones (javascript.js), traducidos
     $smarty->assign("UI_LABELS", json_encode(array('del' => _tr('Delete'), 'noSelection' => _tr('No row(s) selected')),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+    // pie de la tabla con las filas seleccionadas (extensión Select de DataTables, javascript.js);
+    // con 0 filas no se muestra nada
+    $smarty->assign("SELECT_LABELS", json_encode(array('_' => _tr('%d rows selected'), '0' => '',
+        '1' => _tr('1 row selected')),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+    // confirmación de «Eliminar» con el número de grabaciones seleccionadas (javascript.js)
+    $smarty->assign("DELETE_LABELS", json_encode(array('one' => _tr('Are you sure you wish to delete 1 recording?'),
+        'many' => _tr('Are you sure you wish to delete %d recordings?')),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
     $smarty->assign("puedeBorrar", json_encode($bPuedeBorrar));
     // Traducción de DataTables: solo los idiomas con un archivo lang/datatables.<lang>.json;
     // cualquier otro recae en inglés en lugar de dar un 404.
@@ -375,8 +384,16 @@ function escapeMonitoringGridRow(array $row)
 function formatCallRecordingTuple($value)
 {
     $namefile = basename((string)$value['recordingfile']);
+    // Prefijos de sub-record-check: exten-<destino>-<origen>-... graba tanto llamadas internas
+    // como las que llegan por una ruta entrante, y force- igual; solo el CDR distingue el sentido:
+    // la ruta entrante guarda el DID en «did». conf- es una conferencia.
+    $did = isset($value['did']) ? trim((string)$value['did']) : '';
     if ($namefile == 'deleted') {
         $rectype = _tr('Deleted');
+    } elseif (preg_match('/^(exten|force)-/', $namefile)) {
+        $rectype = ($did != '') ? _tr("Incoming") : _tr("Internal");
+    } elseif (strncmp($namefile, 'conf-', 5) == 0) {
+        $rectype = _tr("Conference");
     } else switch(substr($namefile, 0, 1)){
         case 'O':  // FreePBX 2.8.1
         case 'o':  // FreePBX 2.11+

@@ -14,7 +14,11 @@ incluido no la declara.
 | sistema de archivos virtual de pdfmake (fuentes Roboto, Google) | Roboto 2.0011 (2014) | Apache-2.0 (tabla de nombres de la fuente; `vfs_fonts.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/2_vfs_fonts.js` |
 | mark.js (Julian Motz) | 8.9.1 | MIT (cabecera) | `modules/monitoring/themes/default/js/4_jquery.mark.min.js` |
 | datatables.mark.js (Julian Motz) | 2.0.0 | MIT (cabecera) | `modules/monitoring/themes/default/js/5_datatables.mark.js` |
+| Complemento de ordenamiento time-elapsed-dhms de DataTables (caochenghua) | commit 7c6bfd5 de DataTables/Plugins (idéntico byte a byte) | MIT (`License.txt` de github.com/DataTables/Plugins, SpryMedia Limited) | `modules/monitoring/themes/default/js/7_time-elapsed-dhms.js` |
+| Traducciones de DataTables (br, ca, cn, da, de, es, fa, fr, it, ja, ru, sr) | `i18n/*.lang` de DataTables/Plugins, 2012-2020 (idénticas byte a byte salvo el comentario de cabecera, que JSON no admite) | MIT (`License.txt` de DataTables/Plugins); los traductores que nombra cada cabecera figuran en `REUSE.toml`. | `modules/monitoring/lang/datatables.*.json` |
+| Traducción ucraniana de DataTables | `i18n/uk.json` de DataTables/Plugins, commit 7d5b0c7 (2023-02-03), idéntica byte a byte (reemplazo de la decisión E-8) | MIT (`License.txt` de DataTables/Plugins, SpryMedia Limited) | `modules/monitoring/lang/datatables.uk.json` |
 | jsPDF (James Hall, yWorks GmbH y otros nombrados en la cabecera) | 2.3.1 | MIT (cabecera); incrusta un bloque «Copyright (c) 2008, Adobe Systems Incorporated» con texto BSD-3-Clause (`8_jspdf.min.js:311`) | `modules/monitoring/themes/default/js/8_jspdf.min.js` |
+| Música en espera de Kevin MacLeod (incompetech.com): «Dream Catcher», «Backed Vibes Clean» y «Clean Soul» | Archivos de Wikimedia Commons ([Dream Catcher](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Dream_Catcher_(cc-by)_(incompetech).ogg), [Backed Vibes Clean](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Backed_Vibes_Clean.ogg), [Clean Soul](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Clean_Soul.ogg)), convertidos a WAV PCM de 16 bits, mono, 8000 Hz | CC-BY-3.0 (licencia de la página de cada archivo; `LICENSES/CC-BY-3.0.txt`) | `setup/asterisk/moh/do_tlania_dream_of_electric_sheep.wav` («Dream Catcher»), `setup/asterisk/moh/la_terminal.wav` («Backed Vibes Clean»), `setup/asterisk/moh/little_tlania.wav` («Clean Soul») |
 | AmplitudeJS (521 Dimensions) | 5.3.1 | MIT (`LICENSE` original de la etiqueta v5.3.1; `amplitude.LICENSE.txt` junto al archivo) | `modules/monitoring/themes/default/js/amplitude.min.js` |
 
 ## Notas
@@ -25,8 +29,10 @@ incluido no la declara.
 
 ## Archivos sin información de licencia
 
-- `modules/qr_batch/libs/phpqrcode/cache/` (400 archivos `.dat` y `.png` generados y rastreados en git): datos de caché de la biblioteca, licencia NOASSERTION; asignados a `LicenseRef-Tlania-Unresolved` en `REUSE.toml`.
-- `setup/asterisk/moh/*.wav` (3 pistas de música en espera): según el registro de git la autoría es de Nicolas Gudino (2017); no se registra ningún compositor ni licencia; NOASSERTION.
+- Resuelto (UL-058): `modules/qr_batch/libs/phpqrcode/cache/` (400 archivos `.dat` y `.png` generados) y los demás archivos sin etiqueta de la biblioteca (`CHANGELOG`, `INSTALL`, `VERSION`, `qrconfig.php`, `tools/`) forman parte de la distribución de PHP QR Code 1.1.4 (el origen incluye la caché en `lib/full/cache`); el README de la biblioteca concede la LGPL «version 3 of the License, or any later version» (Copyright (C) 2010 Dominik Dzienia). `REUSE.toml` los asigna a `LGPL-3.0-or-later`.
+
+- Resuelto (UL-058, decisión E-5): las 3 pistas de música en espera de `setup/asterisk/moh/`, sin compositor ni licencia, se reemplazaron por música de Kevin MacLeod con licencia CC BY 3.0 (tabla de arriba). Atribución: «Dream Catcher», «Backed Vibes Clean» y «Clean Soul», Kevin MacLeod (incompetech.com), con licencia Creative Commons: By Attribution 3.0, https://creativecommons.org/licenses/by/3.0/.
+- Resuelto (UL-058, decisión E-6): se retiraron los scripts AGI de terceros sin licencia (`festival-script.pl`, `festival-weather-script.pl`, `weather.agi`, `wakeconfirm.agi`, `wakeup.php`, `imap.agi`); ningún plan de marcado los usaba.
 - Las fuentes Roboto (Apache-2.0) están incluidas en un repositorio cuyos archivos propios son `GPL-2.0-only`; la decisión de compatibilidad está abierta (véase `tlania-distro/reports/license-audit/compatibility-issues.csv`).
 
 ## Verificación cruzada

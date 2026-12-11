@@ -50,11 +50,14 @@ $arrLangModule = array(
     "End_Date" => "Fecha final",
     "message_alert" => "¿Está usted seguro de querer borrar las grabaciones?",
     "no_extension" => "El usuario actual no tiene un número de extensión asociado a él. Puede asociar un número de extensión a su usuario haciendo click <a href=\"javascript: openWindow('index.php?menu=userlist&amp;action=edit_userExtension&amp;rawmode=yes');\">aquí</a>",
-    "no_file" => "No se encuentra el archivo!",
+    "no_file" => "¡No se encuentra el archivo!",
     "Outgoing" => "Saliente",
     "Incoming" => "Entrante",
     "Queue" => "Cola",
     "Group" => "Grupo",
+    // tipos de grabación sin sentido entrante/saliente (formatCallRecordingTuple)
+    "Internal" => "Interna",
+    "Conference" => "Conferencia",
     "unknown" => "Desconocido",
     "delete_file_error" => "Al menos uno de los archivos seleccionados no puede ser eliminado debido a que no existe.",
     "contact_admin" => "No hay número de extensión asociado con el usuario actual. Por favor contáctese con el administrador para que le asigne una extensión",
@@ -75,6 +78,12 @@ $arrLangModule = array(
     '10.000' => '10.000',
     '1.000' => '1.000',
     'No row(s) selected' => 'No hay filas seleccionadas',
+    // confirmación de «Eliminar» con el número de grabaciones seleccionadas (javascript.js)
+    'Are you sure you wish to delete 1 recording?' => '¿Está usted seguro de querer borrar 1 grabación?',
+    'Are you sure you wish to delete %d recordings?' => '¿Está usted seguro de querer borrar %d grabaciones?',
+    // pie de la tabla con las filas seleccionadas (extensión Select de DataTables)
+    '%d rows selected' => '%d filas seleccionadas',
+    '1 row selected' => '1 fila seleccionada',
     // meses abreviados de la línea «Filtro aplicado» (monitoringFilterDate)
     'Jan' => 'ene', 'Feb' => 'feb', 'Mar' => 'mar', 'Apr' => 'abr', 'May' => 'may', 'Jun' => 'jun',
     'Jul' => 'jul', 'Aug' => 'ago', 'Sep' => 'sep', 'Oct' => 'oct', 'Nov' => 'nov', 'Dec' => 'dic',
