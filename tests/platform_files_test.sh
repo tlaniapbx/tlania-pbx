@@ -25,8 +25,6 @@
 # - la configuración de vsftpd vive en file.vsftpd_conf (Debian: /etc/vsftpd.conf) con los
 #   ajustes que tenía bajo /etc/vsftpd/ en EL; cómo se instala junto al conffile de Debian es
 #   trabajo de empaquetado, no de tiempo de ejecución;
-# - el helper de festival maneja festival.service, la unidad que entrega este repositorio (el paquete
-#   festival de Debian no entrega unidad ni script de inicio);
 # - cuando apache2 está instalado, el archivo de Apache se analiza por sí solo (con y sin
 #   mod_proxy_wstunnel cargado: la guarda IfModule lo mantiene inerte sin el módulo).
 # Los datos de plataforma provienen del clon hermano ../tlania-config_helpers (obligatorio).
@@ -98,18 +96,6 @@ fi
 # la lista de usuarios permanece donde vsftpd la busca de forma predeterminada en Debian (userlist_file)
 [ -f "$top/setup/etc/vsftpd.user_list" ] && pass "vsftpd.user_list kept at /etc/vsftpd.user_list" \
     || fail "vsftpd.user_list kept at /etc/vsftpd.user_list"
-
-# --- festival: el helper maneja la unidad que entrega este repositorio ---
-FEST=$top/setup/usr/share/tlania/privileged/festival
-UNIT=$top/setup/etc/systemd/system/festival.service
-grep -Fqx "const FESTIVAL_UNIT = 'festival.service';" "$FEST" \
-    && pass "festival helper: drives festival.service" || fail "festival helper: drives festival.service"
-grep -Fqx "const SYSTEMCTL = '/usr/bin/systemctl';" "$FEST" \
-    && pass "festival helper: through /usr/bin/systemctl" || fail "festival helper: through /usr/bin/systemctl"
-[ -f "$UNIT" ] && pass "festival.service shipped by tlania-pbx" || fail "festival.service shipped by tlania-pbx"
-grep -Eq 'unit\.festival' "$layer/platform.d/debian13.conf" \
-    && fail "festival unit is Tlania's own, not a platform key" \
-    || pass "festival unit is Tlania's own, not a platform key"
 
 # --- análisis de Apache de forma aislada (solo donde apache2 está instalado, p. ej. tlania/base:deb13) ---
 APACHE2=/usr/sbin/apache2

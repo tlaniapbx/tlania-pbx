@@ -23,22 +23,23 @@ Depends: ${misc:Depends},
          tlania-framework (>= 5.0.0.31),
          tlaniapbx (>= 2.12.0.27),
          vsftpd
-Recommends: perl
-Suggests: festival,
-          libasterisk-agi-perl,
+Recommends: perl,
+            tlaniapbx-module-ttsprompts
+Suggests: libasterisk-agi-perl,
           libdata-uuid-perl,
           libdate-manip-perl,
           libmail-imapclient-perl,
-          libmime-tools-perl,
-          libttspico-utils
+          libmime-tools-perl
 Description: PBX module of the Tlania web interface
  Adds the PBX menu to the Tlania web interface: the tlaniaPBX
  configuration, voicemail, recordings, monitoring, conferences, the
  Asterisk CLI, the file editor, batch extensions and QR provisioning, and
- the Festival text-to-speech server page.
+ the Text to Speech entry, which opens the Synthesized Voice Messages page of
+ tlaniaPBX (local Piper engine by default).
  .
  It also ships the AGI scripts (conference booking, call barge-in and
  hangup), the music on hold of Tlania (Kevin MacLeod, CC BY 3.0), the websocket proxy of the
  Asterisk web phones for Apache and the single sign-on from the Tlania
- login into the tlaniaPBX administration. Festival and pico are only
- suggested: the text-to-speech page and AGI scripts degrade without them.
+ login into the tlaniaPBX administration. The Synthesized Voice Messages
+ module is only recommended; it brings the Piper engine and its Mexican
+ Spanish voices.

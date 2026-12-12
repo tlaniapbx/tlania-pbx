@@ -2,7 +2,7 @@
 # postinst de tlania-pbx. Nada aquí edita un archivo de otro
 # paquete: el antiguo sed sobre la configuración de vsftpd (una reparación de instalaciones de Elastix) se eliminó
 # y /etc/vsftpd.conf queda como lo entrega vsftpd. Menús, bases de datos y setup/installer.php:
-# disparador de tlania-framework. festival.service: debhelper (se instala deshabilitado).
+# disparador de tlania-framework (module.conf retira con menu_obsolete la entrada vieja de Festival).
 set -e
 
 case "$1" in
@@ -13,6 +13,18 @@ case "$1" in
             # shellcheck source=/dev/null
             . /usr/share/apache2/apache2-maintscript-helper
             apache2_invoke enconf wstunnel-asterisk
+        fi
+
+        # Festival se retiró (hasta 5.0.0.27 este paquete entregaba festival.service): se olvida el
+        # estado de habilitación de la unidad vieja, que preinst ya detuvo. Solo cuando ya no existe
+        # ninguna unidad con ese nombre (la de otro paquete o la de un administrador no se toca).
+        if [ ! -e /usr/lib/systemd/system/festival.service ] && [ ! -e /etc/systemd/system/festival.service ] \
+            && command -v deb-systemd-helper >/dev/null 2>&1; then
+            deb-systemd-helper purge festival.service >/dev/null 2>&1 || true
+            deb-systemd-helper unmask festival.service >/dev/null 2>&1 || true
+            if [ -d /run/systemd/system ]; then
+                systemctl --system daemon-reload >/dev/null 2>&1 || true
+            fi
         fi
 
         # carga los archivos de dialplan de este paquete cuando Asterisk está en ejecución (como asterisk, en
@@ -32,5 +44,11 @@ case "$1" in
 esac
 
 #DEBHELPER#
+
+# después de rm_conffile (sección de debhelper, arriba): el directorio de Festival que quedó vacío
+# se elimina; rmdir no borra un directorio con archivos (los de un administrador se conservan)
+if [ "$1" = configure ] && [ -d /etc/tlania/festival ] && [ ! -L /etc/tlania/festival ]; then
+    rmdir /etc/tlania/festival 2>/dev/null || true
+fi
 
 exit 0

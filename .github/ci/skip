@@ -1,1 +1,1 @@
-tests/deb_lifecycle_test.sh  # needs systemd as PID 1 (festival.service, the Apache conf): run in a tlania/base:deb13-clean container
+tests/deb_lifecycle_test.sh  # needs systemd as PID 1 (the Apache conf): run in a tlania/base:deb13-clean container

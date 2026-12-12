@@ -21,8 +21,8 @@
 # shellcheck disable=SC2016,SC2317,SC2034  # check() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
 # tlania-pbx instalado y su ciclo de vida de dpkg: la pasada de
 # tlania-framework creó el menú de PBX y las bases de datos del módulo (control_panel_design,
-# trunk, meetme) y ejecutó setup/installer.php; la configuración de Apache está habilitada; festival.service está
-# instalado pero ni habilitado ni iniciado; /etc/vsftpd.conf es idéntico byte por byte a lo que entregó
+# trunk, meetme) y ejecutó setup/installer.php; la configuración de Apache está habilitada; el menú tiene
+# «Text to Speech» y no Festival (retirado: ni unidad ni página); /etc/vsftpd.conf es idéntico byte por byte a lo que entregó
 # vsftpd. remove retira los menús y conserva las bases de datos; una reinstalación ejecuta "update",
 # nunca "install"; purge elimina las bases de datos y el registro del módulo.
 # Se ejecuta como root con systemd como PID 1, tlaniapbx instalado y el paquete construido en
@@ -73,14 +73,12 @@ check "installer.php: extensions_override include written as asterisk" 'grep -q 
 check "R6: /etc/vsftpd.conf byte-identical to the vsftpd conffile" 'vsftpd_pristine'
 check "wstunnel-asterisk conf enabled (a2enconf)" '[ -L /etc/apache2/conf-enabled/wstunnel-asterisk.conf ]'
 check "apache2 configuration valid" 'apache2ctl -t >/dev/null 2>&1'
-check "festival.service installed, neither enabled nor active" '[ -f /usr/lib/systemd/system/festival.service ] && ! systemctl is-enabled --quiet festival.service && ! systemctl is-active --quiet festival.service'
-check "/var/log/festival asterisk:asterisk 0755 (tmpfiles.d)" '[ "$(stat -c "%U:%G %a" /var/log/festival)" = "asterisk:asterisk 755" ]'
+check "Festival retired: no festival.service, no Festival menu row, Text to Speech row present" '[ ! -e /usr/lib/systemd/system/festival.service ] && [ "$(menu festival)" = 0 ] && [ "$(menu text_to_speech)" = 1 ]'
 check "AGI scripts executable, music on hold readable" '[ -x /var/lib/asterisk/agi-bin/intervenir.agi ] && [ -r /var/lib/asterisk/moh/little_tlania.wav ] && ! ls /var/lib/asterisk/moh/fpm-* >/dev/null 2>&1'
 check "post-install-amp hook names the installed installer.php" 'grep -q "^installer=./usr/share/tlania/module_installer/tlania-pbx/setup/installer.php.$" /usr/share/tlania/post-install-amp.d/50-pbx-sso && [ -f /usr/share/tlania/module_installer/tlania-pbx/setup/installer.php ]'
 
 runuser -u asterisk -- sqlite3 $DB/trunk.db "CREATE TABLE IF NOT EXISTS trunk_lifecycle_probe (v TEXT); DELETE FROM trunk_lifecycle_probe; INSERT INTO trunk_lifecycle_probe VALUES ('user data');"
 check "seeded a row in trunk.db" 'trunkrow'
-systemctl start festival.service >/dev/null 2>&1 || true
 
 dpkg -r $P > "$T/out" 2>&1; rc=$?
 check "remove: dpkg succeeds" '[ "$rc" = 0 ] || { cat "$T/out"; false; }'
@@ -88,7 +86,6 @@ check "remove: the pass logged removed" 'lastlog | grep -q "$P removed ok"'
 check "remove: menu rows gone" '[ "$(menu pbxconfig)" = 0 ] && [ "$(menu voicemail)" = 0 ]'
 check "remove: databases and data kept" 'trunkrow && [ -f $DB/control_panel_design.db ] && meetme'
 check "remove: wstunnel-asterisk conf disabled, apache2 still valid" '[ ! -e /etc/apache2/conf-enabled/wstunnel-asterisk.conf ] && apache2ctl -t >/dev/null 2>&1'
-check "remove: festival.service stopped" '! systemctl is-active --quiet festival.service'
 check "remove: record kept with state removed" '[ -e "$STATE/$P.version" ] && [ -e "$STATE/$P.removed" ]'
 
 dpkg -i "$deb" > "$T/out" 2>&1; rc=$?
@@ -98,8 +95,10 @@ check "reinstall after remove: menu rows back, data intact" '[ "$(menu pbxconfig
 check "reinstall after remove: wstunnel-asterisk conf enabled again" '[ -L /etc/apache2/conf-enabled/wstunnel-asterisk.conf ]'
 check "R6: /etc/vsftpd.conf still byte-identical" 'vsftpd_pristine'
 
-# seguridad como root: /var/log/festival pertenece a asterisk; lo que asterisk planta allí (un enlace
-# a un archivo de root) lo elimina asterisk como nombre, y root nunca lo sigue en purge
+# seguridad como root: /var/log/festival (de asterisk, lo creaban las versiones con Festival) se elimina en
+# purge; lo que asterisk planta allí (un enlace a un archivo de root) lo elimina asterisk como nombre, y
+# root nunca lo sigue
+install -d -o asterisk -g asterisk -m 0755 /var/log/festival
 install -m 0600 /dev/null "$T/victim"; echo keep > "$T/victim"
 runuser -u asterisk -- sh -c 'echo log > /var/log/festival/festival.log; ln -s "$1" /var/log/festival/planted' sh "$T/victim"
 
@@ -110,7 +109,7 @@ check "purge: sqlite databases deleted" '[ ! -e $DB/trunk.db ] && [ ! -e $DB/con
 check "purge: meetme database dropped" 'db_up && ! meetme'
 check "purge: record and request gone" '[ -z "$(ls "$STATE" | grep "^$P\.")" ]'
 check "purge: menu rows gone" '[ "$(menu pbxconfig)" = 0 ]'
-check "purge: festival log directory and the unit gone" '[ ! -e /var/log/festival ] && [ ! -e /usr/lib/systemd/system/festival.service ]'
+check "purge: the legacy festival log directory gone" '[ ! -e /var/log/festival ]'
 check "purge: conf-available file gone, apache2 still valid" '[ ! -e /etc/apache2/conf-available/wstunnel-asterisk.conf ] && apache2ctl -t >/dev/null 2>&1'
 
 dpkg -i "$deb" > "$T/out" 2>&1; rc=$?
