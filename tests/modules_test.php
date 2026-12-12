@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 /*
- * Prueba de regresión de los módulos voicemail, recordings, monitoring, festival,
+ * Prueba de regresión de los módulos voicemail, recordings, monitoring,
  * file_editor y asterisk_cli (port a PHP 8).
  *
  * Ejecutar: php tests/modules_test.php
@@ -201,31 +201,6 @@ section('monitoring', function () use ($repo, $scratch, $docroot, $specialPass) 
         $r = $pMon->resolveRecordingPath('');
         check('monitoring: empty recordingfile resolves to NULL', is_null($r['fullpath']));
     }
-});
-
-// ---------------------------------------------------------------- festival
-section('festival', function () use ($repo, $scratch, $docroot, $specialPass) {
-    if (load('festival', "$repo/modules/festival/libs/paloSantoFestival.class.php")) {
-        $ok = method_exists('paloSantoFestival', 'isFestivalInstalled');
-        check('festival: isFestivalInstalled() exists', $ok);
-        if ($ok) {
-            $f = new paloSantoFestival(array("$scratch/no/festival"));
-            check('festival: missing binary detected as not installed', $f->isFestivalInstalled() === FALSE);
-            check('festival: missing binary reported as not running', $f->isFestivalActivated() === FALSE);
-            check('festival: activate degrades with a clear error, helper not called',
-                $f->activateFestival() === -1 && $f->getError() === 'Festival is not installed');
-            check('festival: deactivate degrades without calling the helper', $f->deactivateFestival() === FALSE);
-            $bin = "$scratch/festival";
-            file_put_contents($bin, "#!/bin/sh\nexit 0\n");
-            chmod($bin, 0755);
-            $f = new paloSantoFestival(array($bin));
-            check('festival: present binary detected as installed', $f->isFestivalInstalled() === TRUE);
-        }
-    }
-    // QA-025: el aviso de la página unía «Festival no está instalado» e «Instale el paquete…» sin punto
-    $page = file_get_contents("$repo/modules/festival/index.php");
-    check('festival: the not-installed notice ends its first sentence with a period (page and AJAX)',
-        substr_count($page, '_tr("Festival is not installed").". ".') === 2 && strpos($page, '_tr("Festival is not installed")." ".') === false);
 });
 
 // ---------------------------------------------------------------- file_editor

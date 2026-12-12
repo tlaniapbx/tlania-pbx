@@ -1,2 +1,0 @@
-# directorio de registros del servidor festival de Tlania (festival.service se ejecuta como asterisk)
-d /var/log/festival 0755 asterisk asterisk -

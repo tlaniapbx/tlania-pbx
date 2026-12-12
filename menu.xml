@@ -74,7 +74,7 @@
             <group id="1" name="administrator" desc="total access"></group>
         </permissions>
     </menuitem>
-    <menuitem menuid="festival"            desc="Festival"             parent="tools"     module="yes" link=""      order="84">
+    <menuitem menuid="text_to_speech"      desc="Text to Speech"       parent="tools"     module="no"  link="/admin/config.php?display=ttsprompts" order="84">
       <permissions>
         <group id="1" name="administrator" desc="total access"></group>
       </permissions>

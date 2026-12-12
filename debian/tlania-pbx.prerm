@@ -1,6 +1,6 @@
 #!/bin/sh
 # prerm de tlania-pbx: remove deshabilita la configuración de Apache (permanece en disco como conffile
-# hasta purge); una actualización no cambia nada. festival.service: debhelper lo detiene.
+# hasta purge); una actualización no cambia nada.
 set -e
 
 case "$1" in

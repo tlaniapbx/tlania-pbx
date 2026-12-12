@@ -35,7 +35,8 @@ para operar la central, además del acceso directo a TlaniaPBX sin volver a inic
 - **Grabaciones del sistema:** mensajes propios para menús y avisos.
 - **Carga masiva de extensiones** desde una hoja de cálculo (CSV).
 - **Códigos QR** para configurar teléfonos y softphones.
-- **Texto a voz** con Festival (opcional).
+- **Texto a voz:** la entrada «Texto a voz» abre los Mensajes de voz sintetizada de TlaniaPBX
+  (motor local Piper por omisión).
 - **Para el administrador:** consola de Asterisk de solo consulta y editor de archivos de
   configuración.
 - **Música en espera** incluida.
@@ -81,8 +82,8 @@ instalador y su manual ([tlania-distro](https://github.com/tlaniapbx/tlania-dist
 
 ## Sobre este repositorio
 
-Este repositorio contiene los 10 módulos de la consola web de la central (`modules/`), los
-archivos de instalación del sistema (`setup/`: Asterisk, Apache, Festival y el acceso directo
+Este repositorio contiene los 9 módulos de la consola web de la central (`modules/`), los
+archivos de instalación del sistema (`setup/`: Asterisk, Apache y el acceso directo
 a TlaniaPBX), el empaquetado (`debian/`) y las pruebas (`tests/`). Produce un solo paquete
 Debian, `tlania-pbx`. Las pruebas son scripts PHP y bash que no necesitan Asterisk ni base de
 datos; la integración continua las ejecuta con `.github/ci/deb13.sh` sobre Debian 13 y los

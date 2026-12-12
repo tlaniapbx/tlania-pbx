@@ -19,8 +19,8 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 # shellcheck disable=SC2016,SC2317,SC2034  # dcheck() evalúa el texto de su condición más tarde, con eval (ahí se leen las variables)
-# .deb construido de tlania-pbx más comprobaciones estáticas de setup/installer.php, el
-# helper de festival, su unidad y la tarea cron. Las comprobaciones del paquete leen el propio paquete con
+# .deb construido de tlania-pbx más comprobaciones estáticas de setup/installer.php y la
+# tarea cron. Las comprobaciones del paquete leen el propio paquete con
 # dpkg-deb (sin analizar el spec). Paquetes: $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh).
 # Falla, nunca omite, cuando no está definido.
 # Uso: TLANIA_DEB_DIR=<directorio con el .deb> bash tests/packaging_test.sh
@@ -28,8 +28,6 @@ set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 INSTALLER=$REPO/setup/installer.php
-FESTIVAL=$REPO/setup/usr/share/tlania/privileged/festival
-UNIT=$REPO/setup/etc/systemd/system/festival.service
 CRON=$REPO/setup/etc/cron.daily/asterisk_cleanup
 
 fails=0; passes=0
@@ -58,16 +56,7 @@ refute "installer: no chan_sip config files" grep -Eq 'sip_custom|sip_registrati
 refute "installer: no /tmp paths" grep -q '/tmp' "$INSTALLER"
 check "installer: php -l" php -l "$INSTALLER"
 
-# --- helper privilegiado de festival ---
-check "festival helper: uses systemctl" grep -q '/usr/bin/systemctl' "$FESTIVAL"
-refute "festival helper: no chkconfig/service" grep -Eq 'chkconfig|/sbin/service' "$FESTIVAL"
-refute "festival helper: no shell-string execution" \
-    grep -Eq '(^|[^a-zA-Z_>:])(exec|system|passthru|shell_exec|popen)[[:space:]]*\(|`' "$FESTIVAL"
-check "festival helper: php -l" php -l "$FESTIVAL"
-
-# --- systemd unit / cron ---
-check "festival.service exists" test -f "$UNIT"
-check "festival.service runs as asterisk" grep -q '^User=asterisk' "$UNIT"
+# --- cron ---
 check "cron cleanup runs as asterisk" grep -q 'runuser -u asterisk --' "$CRON"
 
 # --- dead files ---
@@ -126,10 +115,14 @@ done
 dcheck "Depends: tlania-framework (>= 5.0.0.31) (corrected module trigger)" 'grep -q "tlania-framework (>= 5.0.0.31)" <<< "$dep"'
 dcheck "Depends: tlaniapbx (>= 2.12.0.27)" 'grep -q "tlaniapbx (>= 2.12.0.27)" <<< "$dep"'
 sug=$(field Suggests)
-for p in festival libttspico-utils libasterisk-agi-perl libdate-manip-perl libdata-uuid-perl libmail-imapclient-perl libmime-tools-perl; do
+for p in libasterisk-agi-perl libdate-manip-perl libdata-uuid-perl libmail-imapclient-perl libmime-tools-perl; do
     dcheck "Suggests names $p" 'tr "," "\n" <<< "$sug" | grep -qE "^ *$p( |\$)"'
 done
-dcheck "festival and pico only suggested (TTS degrades without them)" '! grep -qE "festival|pico" <<< "$dep"'
+rec=$(field Recommends)
+dcheck "Recommends names tlaniapbx-module-ttsprompts (the Text to Speech entry opens its page)" \
+    'tr "," "\n" <<< "$rec" | grep -qE "^ *tlaniapbx-module-ttsprompts( |\$)"'
+dcheck "Festival retired: neither festival nor pico in Depends, Recommends or Suggests" \
+    '! grep -qE "festival|pico" <<< "$dep $rec $sug"'
 
 # PEAR: todo archivo del paquete que carga una biblioteca de php-pear (por ejemplo, hangup.agi carga
 # Console/Getopt.php) obliga a declarar php-pear en Depends; no basta con que llegue por otro paquete
@@ -146,10 +139,10 @@ dcheck "installer directory without version: menu.xml, module.conf, installer.ph
 dcheck "installer directory: extensions_override and the SSO source installer.php copies" \
     'has "$inst/setup/extensions_override_tlania.conf" && has "$inst/setup/var/www/html/admin/tlania_tlaniapbx_auth.php"'
 dcheck "module.conf: menu_remove=pbxconfig" 'grep -qx "menu_remove=pbxconfig" <<< "$modconf"'
-dcheck "module.conf: menu_obsolete=endpoints_batch" 'grep -qx "menu_obsolete=endpoints_batch" <<< "$modconf"'
+dcheck "module.conf: menu_obsolete=endpoints_batch festival" 'grep -qx "menu_obsolete=endpoints_batch festival" <<< "$modconf"'
 dcheck "module.conf: installer=always" 'grep -qx "installer=always" <<< "$modconf"'
 dcheck "module.conf: db=setup/db" 'grep -qx "db=setup/db" <<< "$modconf"'
-for m in asterisk_cli conference extensions_batch festival file_editor monitoring qr_batch recordings userlist voicemail; do
+for m in asterisk_cli conference extensions_batch file_editor monitoring qr_batch recordings userlist voicemail; do
     dcheck "module $m under /var/www/html/modules" 'has /var/www/html/modules/$m/'
 done
 dcheck "nothing under /var/www/html/admin (owned by install_amp as asterisk)" '! awk "{print \$3}" "$T/list" | grep -q "^/var/www/html/admin"'
@@ -164,17 +157,17 @@ for f in fpm-calm-river.wav fpm-sunshine.wav fpm-world-mix.wav; do
 done
 dcheck "MOH names differ from tlania-asterisk-moh (opsound 2.03: macroform-*, manolo_camp-*, reno_project-*)" \
     '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/(macroform|manolo_camp|reno_project)-"'
-dcheck "privileged helper festival 0755" '[ "$(mode /usr/share/tlania/privileged/festival)" = -rwxr-xr-x ]'
+dcheck "Festival retired: no festival module, helper, unit, tlania.scm nor tmpfiles.d entry" \
+    '! awk "{print \$3}" "$T/list" | grep -qiE "festival|/usr/lib/tmpfiles\.d/"'
 dcheck "post-install-amp hook 50-pbx-sso 0755" '[ "$(mode /usr/share/tlania/post-install-amp.d/50-pbx-sso)" = -rwxr-xr-x ]'
 dcheck "hook: the unversioned installer.php path replaced the placeholder at build" \
     'grep -qx "installer='"'"'$inst/setup/installer.php'"'"'" "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso" && ! grep -q @PBX_INSTALLER@ "$T/root/usr/share/tlania/post-install-amp.d/50-pbx-sso"'
 dcheck "cron job /etc/cron.daily/asterisk_cleanup 0755" '[ "$(mode /etc/cron.daily/asterisk_cleanup)" = -rwxr-xr-x ]'
 dcheck "Apache conf in conf-available" 'has /etc/apache2/conf-available/wstunnel-asterisk.conf'
-dcheck "festival.service in /usr/lib/systemd/system" 'has /usr/lib/systemd/system/festival.service'
-dcheck "Tlania festival init file /etc/tlania/festival/tlania.scm" 'has /etc/tlania/festival/tlania.scm'
-dcheck "/var/log/festival from tmpfiles.d (asterisk-owned at run time, R7)" 'grep -qE "^d /var/log/festival 0755 asterisk asterisk" "$T/root/usr/lib/tmpfiles.d/$P.conf"'
-dcheck "conffiles: the Apache conf, the cron job and tlania.scm" \
-    'grep -qx /etc/apache2/conf-available/wstunnel-asterisk.conf "$T/ctl/conffiles" && grep -qx /etc/cron.daily/asterisk_cleanup "$T/ctl/conffiles" && grep -qx /etc/tlania/festival/tlania.scm "$T/ctl/conffiles"'
+dcheck "conffiles: the Apache conf and the cron job, no longer tlania.scm" \
+    'grep -qx /etc/apache2/conf-available/wstunnel-asterisk.conf "$T/ctl/conffiles" && grep -qx /etc/cron.daily/asterisk_cleanup "$T/ctl/conffiles" && ! grep -q festival "$T/ctl/conffiles"'
+dcheck "upgrade: dpkg-maintscript-helper rm_conffile drops the old tlania.scm" \
+    'grep -q "dpkg-maintscript-helper rm_conffile /etc/tlania/festival/tlania.scm" "$T/ctl/preinst" && grep -q "dpkg-maintscript-helper rm_conffile /etc/tlania/festival/tlania.scm" "$T/ctl/postinst"'
 dcheck "R6: the package ships no vsftpd file (vsftpd.conf belongs to vsftpd)" '! awk "{print \$3}" "$T/list" | grep -q vsftpd'
 dcheck "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$T/list" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
 dcheck "R7: every file root:root in the archive" '! awk "\$2 != \"root/root\"" "$T/list" | grep -q .'
@@ -196,12 +189,8 @@ dcheck "postinst: dialplan reload as asterisk, only when asterisk.service is act
     'grep -q "is-active --quiet asterisk.service" "$T/ctl/postinst" && grep -q "runuser -u asterisk -- /usr/sbin/asterisk -rx \"dialplan reload\"" "$T/ctl/postinst"'
 dcheck "postinst: enables wstunnel-asterisk with apache2_invoke enconf" 'grep -q "apache2_invoke enconf wstunnel-asterisk" "$T/ctl/postinst"'
 dcheck "prerm remove: disables wstunnel-asterisk" 'grep -q "apache2_invoke disconf wstunnel-asterisk" "$T/ctl/prerm"'
-dcheck "festival.service: never enabled by the package (only re-enabled when it was enabled, from the Festival page)" \
-    '[ "$(grep -c "deb-systemd-helper enable .festival.service" "$T/ctl/postinst")" = "$(grep -A2 "was-enabled .festival.service" "$T/ctl/postinst" | grep -c "deb-systemd-helper enable")" ]'
-dcheck "festival.service: started only through deb-systemd-invoke (skips a disabled unit)" \
-    '! grep -qE "systemctl (--[a-z-]+ )*(start|restart)" "$T/ctl/postinst.code"'
-dcheck "festival.service: stopped on remove and purged by debhelper" \
-    'grep -q "deb-systemd-invoke stop .*festival.service" "$T/ctl/prerm" && grep -q "deb-systemd-helper purge .*festival.service" "$T/ctl/postrm"'
+dcheck "upgrade: preinst stops the old festival.service, postinst forgets it; nothing enables or starts it" \
+    'grep -q "deb-systemd-invoke stop festival.service" "$T/ctl/preinst.code" && grep -q "deb-systemd-helper purge festival.service" "$T/ctl/postinst.code" && ! grep -qE "enable .?festival|systemctl (--[a-z-]+ )*(start|restart)" "$T/ctl/postinst.code"'
 dcheck "postrm purge files the purge request and activates the trigger" \
     'grep -q "$P.purge" "$T/ctl/postrm" && grep -q "dpkg-trigger --no-await /usr/share/tlania/module_installer" "$T/ctl/postrm"'
 dcheck "postrm handles every case of \$1 (R4)" 'grep -qE "remove\|upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|disappear\)" "$T/ctl/postrm"'

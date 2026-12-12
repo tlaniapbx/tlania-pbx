@@ -1,3 +1,13 @@
+tlania-pbx (5.0.0.28) trixie; urgency=medium
+
+  * Replace the Festival menu entry with a Text to Speech entry that opens the
+    synthesized voice messages page (ttsprompts, Piper or ElevenLabs).
+  * Remove the Festival module, service, configuration and log directory; on
+    upgrade stop and forget the old service and drop its configuration file.
+  * Recommend tlaniapbx-module-ttsprompts instead of suggesting festival.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 11 Dec 2026 20:48:27 -0600
+
 tlania-pbx (5.0.0.27) trixie; urgency=medium
 
   * Rebuild for Tlania 0.1.0 alpha.4: license metadata, comment and documentation

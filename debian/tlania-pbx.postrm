@@ -2,7 +2,8 @@
 # postrm de tlania-pbx. remove y upgrade conservan todas las bases de datos y archivos (la
 # pasada del framework retira los menús al remover). purge solicita a la pasada del framework eliminar las
 # bases de datos de db.info (control_panel_design, trunk, meetme) y el registro del módulo, y elimina
-# lo que este paquete creó fuera de db.info: el directorio de registros de festival (tmpfiles.d). Los datos
+# lo que este paquete creó fuera de db.info: el directorio de registros de festival que las versiones
+# anteriores a 5.0.0.28 creaban con tmpfiles.d (Festival se retiró). Los datos
 # de los usuarios permanecen: las grabaciones, el buzón de voz, el caché de TTS y la música en espera cargada por los usuarios pertenecen
 # a los directorios de tlania-asterisk. No se supone que nada más esté instalado aquí.
 set -e

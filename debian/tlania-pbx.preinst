@@ -1,0 +1,26 @@
+#!/bin/sh
+# preinst de tlania-pbx. Hasta 5.0.0.27 el paquete entregaba festival.service (servidor de texto a voz
+# Festival, instalado deshabilitado y habilitable desde su página). Festival se retiró: el texto a voz es
+# la página Mensajes de voz sintetizada de tlaniaPBX (Piper). En la actualización la unidad vieja se
+# detiene mientras su archivo aún existe (el desempaquetado de esta versión lo elimina); postinst configure
+# olvida después su estado de habilitación.
+set -e
+
+case "$1" in
+    upgrade)
+        if [ -d /run/systemd/system ] && [ -e /usr/lib/systemd/system/festival.service ] \
+            && command -v deb-systemd-invoke >/dev/null 2>&1; then
+            deb-systemd-invoke stop festival.service >/dev/null 2>&1 || true
+        fi
+        ;;
+    install|abort-upgrade)
+        ;;
+    *)
+        echo "preinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

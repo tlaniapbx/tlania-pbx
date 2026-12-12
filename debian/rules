@@ -21,16 +21,10 @@ execute_after_dh_install:
 	sed -i 's|@PBX_INSTALLER@|/$(INST)/setup/installer.php|' \
 		$(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso
 
-# festival.service se instala deshabilitado: la página de Festival lo habilita mediante el
-# helper privilegiado. debhelper nunca lo habilita, lo reinicia en una actualización solo cuando está habilitado
-# (deb-systemd-invoke omite las unidades deshabilitadas), lo detiene en remove y lo olvida en purge
-override_dh_installsystemd:
-	dh_installsystemd --no-enable festival.service
-
 # dh_fixperms conserva bits x sobrantes fuera de /usr/share: los archivos de módulos y los datos son 0644; los scripts
-# AGI, la tarea cron, el helper privilegiado y el hook se ejecutan
+# AGI, la tarea cron y el hook se ejecutan
 execute_after_dh_fixperms:
 	find $(PKG)/var/www/html/modules $(PKG)/$(INST) $(PKG)/var/lib/asterisk/moh \
-		$(PKG)/etc/apache2 $(PKG)/etc/tlania -type f -exec chmod 0644 {} +
+		$(PKG)/etc/apache2 -type f -exec chmod 0644 {} +
 	chmod 0755 $(PKG)/var/lib/asterisk/agi-bin/* $(PKG)/etc/cron.daily/asterisk_cleanup \
-		$(PKG)/usr/share/tlania/privileged/* $(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso
+		$(PKG)/usr/share/tlania/post-install-amp.d/50-pbx-sso

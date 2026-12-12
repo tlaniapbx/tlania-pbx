@@ -42,8 +42,8 @@ error_reporting(E_ALL);
 $PAGES = array(
     // páginas de voicemail y de carga por lotes de extensiones
     array('scan' => 'modules/{voicemail,extensions_batch}', 'catalogs' => array('{SCAN}')),
-    // páginas de CLI de Asterisk, conferencia, festival, editor de archivos, monitoreo, carga por lotes de QR y grabaciones
-    array('scan' => 'modules/{asterisk_cli,conference,festival,file_editor,monitoring,qr_batch,recordings}',
+    // páginas de CLI de Asterisk, conferencia, editor de archivos, monitoreo, carga por lotes de QR y grabaciones
+    array('scan' => 'modules/{asterisk_cli,conference,file_editor,monitoring,qr_batch,recordings}',
           'catalogs' => array('{SCAN}')),
     // plugin de extensiones de la página de lista de usuarios (userlist del framework carga el catálogo de plugins)
     array('scan' => 'modules/userlist/plugins/*/', 'catalogs' => array('{SCAN}')),
