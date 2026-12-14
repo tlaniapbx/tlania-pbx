@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 /*
- * Ayuda en línea en español (falla SIS-009). El visor de ayuda del framework (help/frameRight.php)
+ * Ayuda en línea en español. El visor de ayuda del framework (help/frameRight.php)
  * carga help/<idioma>.hlp del módulo y, si no existe, help/en.hlp; con el idioma «es» el usuario
  * debe ver una ayuda completa en español que describa Tlania. Para cada directorio help/ del
  * repositorio se verifica:

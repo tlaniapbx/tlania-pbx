@@ -18,7 +18,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# PBX › Grabaciones (menu=monitoring), falla R2-04: con grabación «siempre» en 7101, la llamada
+# PBX › Grabaciones (menu=monitoring), con grabación «siempre» en 7101, la llamada
 # interna 7101→7103 salía con Tipo «Entrante». El dialplan de tlaniaPBX (sub-record-check) nombra
 # los archivos <modo>-<destino>-<origen>-<fecha>-<hora>-<uniqueid>: out- (ruta saliente), exten-
 # (extensión, búsqueda o voceo), rg- (grupo de timbrado), q- (cola), force- (grabación forzada) y

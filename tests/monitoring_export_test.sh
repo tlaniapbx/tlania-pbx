@@ -18,7 +18,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# PBX › Grabaciones (menu=monitoring), falla T5-04: al exportar a CSV, hoja de cálculo o PDF
+# PBX › Grabaciones (menu=monitoring), al exportar a CSV, hoja de cálculo o PDF
 # la columna «Mensaje» traía el texto de la interfaz («...Escuchar DescargarNo se encuentra la
 # grabación»). Los tres botones comparten exportOptions.format.body: esa celda exporta el nombre
 # del archivo de la grabación (atributo title del aviso) o una cadena vacía, y las demás columnas

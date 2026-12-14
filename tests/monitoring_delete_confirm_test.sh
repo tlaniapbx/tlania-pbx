@@ -18,7 +18,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# PBX › Grabaciones (menu=monitoring), notas de T5 («Grabaciones: eliminar»): la confirmación de
+# PBX › Grabaciones (menu=monitoring), la confirmación de
 # «Eliminar» no decía cuántas grabaciones se iban a borrar. El botón ya actúa solo sobre las filas
 # seleccionadas (clic en la fila; botones «seleccionar página» y «quitar selección») y sin selección
 # ya se niega con «No hay filas seleccionadas». Ahora la confirmación dice el número:

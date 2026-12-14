@@ -87,7 +87,7 @@ function playaudio(URL) {
     boton.className="amplitude-play-pause amplitude-playing";
 }
 
-// Exportación a CSV, hoja de cálculo y PDF (falla T5-04). La celda «Mensaje» trae el marcador
+// Exportación a CSV, hoja de cálculo y PDF. La celda «Mensaje» trae el marcador
 // «...», los enlaces Escuchar/Descargar y el aviso «No se encuentra la grabación», ocultos o no
 // según la página: se exporta solo el nombre del archivo (atributo title del aviso) o vacío.
 // Las demás celdas pasan por el mismo Buttons.stripData() que DataTables aplica por omisión.

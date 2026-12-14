@@ -67,9 +67,9 @@ for f in setup/migrationFilesMonitor.php setup/migrationFilesMonitor2.php setup/
          setup/asterisk/agi-bin/wakeconfirm.agi setup/asterisk/agi-bin/wakeup.php setup/asterisk/agi-bin/imap.agi; do
     refute "removed: $f" test -e "$REPO/$f"
 done
-refute "removed: setup/asterisk/moh/fpm-*.wav (FreePlay Music, licensed for Asterisk only, FX-98)" \
+refute "removed: setup/asterisk/moh/fpm-*.wav (FreePlay Music, licensed for Asterisk only)" \
     compgen -G "$REPO/setup/asterisk/moh/fpm-*"
-check "setup/asterisk/moh still holds music on hold (FX-98)" compgen -G "$REPO/setup/asterisk/moh/*.wav"
+check "setup/asterisk/moh still holds music on hold" compgen -G "$REPO/setup/asterisk/moh/*.wav"
 # UL-058 E-5: la música en espera es de Kevin MacLeod (CC-BY-3.0), con los nombres y el formato de antes:
 # WAV PCM de 16 bits, mono, 8000 Hz (el formato nativo de la telefonía, sin transcodificar en Asterisk)
 for f in do_tlania_dream_of_electric_sheep.wav la_terminal.wav little_tlania.wav; do
@@ -150,10 +150,10 @@ dcheck "AGI scripts in /var/lib/asterisk/agi-bin, 0755" '[ "$(mode /var/lib/aste
 dcheck "UL-058 E-6: no third-party AGI script without a license shipped" \
     '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/agi-bin/(festival-script\.pl|festival-weather-script\.pl|weather\.agi|wakeconfirm\.agi|wakeup\.php|imap\.agi)$"'
 dcheck "music on hold in /var/lib/asterisk/moh, 0644" '[ "$(mode /var/lib/asterisk/moh/little_tlania.wav)" = -rw-r--r-- ]'
-dcheck "default MOH directory /var/lib/asterisk/moh is not empty (FX-98)" \
+dcheck "default MOH directory /var/lib/asterisk/moh is not empty" \
     'awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/[^/]+\.wav$"'
 for f in fpm-calm-river.wav fpm-sunshine.wav fpm-world-mix.wav; do
-    dcheck "FreePlay Music track $f not shipped (licensed for Asterisk only, FX-98)" '! has /var/lib/asterisk/moh/$f'
+    dcheck "FreePlay Music track $f not shipped (licensed for Asterisk only)" '! has /var/lib/asterisk/moh/$f'
 done
 dcheck "MOH names differ from tlania-asterisk-moh (opsound 2.03: macroform-*, manolo_camp-*, reno_project-*)" \
     '! awk "{print \$3}" "$T/list" | grep -qE "^/var/lib/asterisk/moh/(macroform|manolo_camp|reno_project)-"'

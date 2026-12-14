@@ -18,7 +18,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
-# La gráfica de llamadas de PBX › Grabaciones (PBX-003) sigue el tema claro u oscuro de Tlania:
+# La gráfica de llamadas de PBX › Grabaciones sigue el tema claro u oscuro de Tlania:
 # - la plantilla no fija un fondo blanco para #myChart (rompía el tema oscuro);
 # - el JS del módulo lee de document.documentElement las propiedades del tema
 #   (--tl-text, --tl-border, --tl-surface) y con ellas pinta el fondo del lienzo,

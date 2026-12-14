@@ -22,14 +22,14 @@
  */
 /*
  * Pruebas de regresión de correcciones pendientes de aplicar a los módulos:
- *  - N52 monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
+ *  - monitoring: las celdas de la tabla controladas por quien llama (uniqueid, origen, destino)
  *    se escapan como HTML antes de llegar a la tabla de DataTables (XSS almacenado).
- *  - N51 extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de tlaniaPBX omite
+ *  - extensions_batch: las filas IAX2 nunca usan flags = 1 (el core de tlaniaPBX omite
  *    las filas con `flags <> 1` al generar iax_additional.conf, por lo que la primera palabra
  *    clave se perdía), tanto al insertar como al actualizar.
  *  - descarga de extensions_batch: las celdas con comillas o comas se entrecomillan según RFC 4180,
  *    de modo que el archivo se sube de nuevo sin cambios.
- *  - N59 extensions_batch: "Delete All" también elimina de voicemail.conf los buzones de las
+ *  - extensions_batch: "Delete All" también elimina de voicemail.conf los buzones de las
  *    extensiones eliminadas, conservando todas las demás líneas.
  *
  * Las funciones y clases se extraen con token_get_all() y se evalúan con stubs,
@@ -104,28 +104,28 @@ register_shutdown_function(function () use ($scratch) {
 });
 
 // ---------------------------------------------------------------------------
-// N52 monitoring: escape de la tabla
+// monitoring: escape de la tabla
 // ---------------------------------------------------------------------------
 
 $have = load_function($monitoring, 'escapeMonitoringGridRow');
-check('N52: monitoring has escapeMonitoringGridRow()', $have);
+check('monitoring has escapeMonitoringGridRow()', $have);
 if ($have) {
     $row = array('1700000000.1<b>', '18/11/2026', '10:00:00', '<script>alert(1)</script>',
                  '"><img src=x onerror=alert(2)>', '00:00:05', 'Incoming', 'file.wav');
     $out = escapeMonitoringGridRow($row);
-    check('N52: source cell escaped', $out[3] === '&lt;script&gt;alert(1)&lt;/script&gt;', $out[3]);
-    check('N52: destination cell escaped', $out[4] === '&quot;&gt;&lt;img src=x onerror=alert(2)&gt;', $out[4]);
-    check('N52: uniqueid cell escaped', $out[0] === '1700000000.1&lt;b&gt;', $out[0]);
-    check('N52: other cells untouched', $out[1] === $row[1] && $out[2] === $row[2]
+    check('source cell escaped', $out[3] === '&lt;script&gt;alert(1)&lt;/script&gt;', $out[3]);
+    check('destination cell escaped', $out[4] === '&quot;&gt;&lt;img src=x onerror=alert(2)&gt;', $out[4]);
+    check('uniqueid cell escaped', $out[0] === '1700000000.1&lt;b&gt;', $out[0]);
+    check('other cells untouched', $out[1] === $row[1] && $out[2] === $row[2]
         && $out[5] === $row[5] && $out[6] === $row[6] && $out[7] === $row[7]);
     $plain = escapeMonitoringGridRow(array('1700000000.12', 'd', 't', '1001', '5551234', 'x', 'y', 'z'));
-    check('N52: ordinary numbers and uniqueids unchanged', $plain[0] === '1700000000.12'
+    check('ordinary numbers and uniqueids unchanged', $plain[0] === '1700000000.12'
         && $plain[3] === '1001' && $plain[4] === '5551234');
 }
 $msrc = is_file($monitoring) ? file_get_contents($monitoring) : '';
 $pEsc = strpos($msrc, '$arrTmp = escapeMonitoringGridRow($arrTmp);');
 $pUnknown = strpos($msrc, "if (\$arrTmp[3] == '') \$arrTmp[3] =");
-check('N52: grid rows are escaped before the "unknown" markup is added',
+check('grid rows are escaped before the "unknown" markup is added',
     $pEsc !== false && $pUnknown !== false && $pEsc < $pUnknown);
 
 // Comportamiento existente que comparte el código de filas: formatCallRecordingTuple conserva los valores sin procesar
@@ -189,7 +189,7 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     chmod("$scratch/retrieve_conf", 0700);
     $amp = array('AMPBIN' => array('valor' => $scratch));
 
-    // N51: inserción IAX2
+    // inserción IAX2
     $db = new StubDB();
     $b = new paloSantoExtensionsBatch($db, array(), $amp);
     check('iax row accepted', $b->addExtension(array('name' => 'B', 'extension' => '1003',
@@ -206,12 +206,12 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
             $flags[] = $q[1][3];
         }
     }
-    check('N51: new IAX2 rows never use flags = 1 (skipped by tlaniaPBX)', !empty($flags) && min($flags) >= 2,
+    check('new IAX2 rows never use flags = 1 (skipped by tlaniaPBX)', !empty($flags) && min($flags) >= 2,
         'flags: '.implode(',', $flags));
-    check('N51: IAX2 flags are distinct', count(array_unique($flags)) === count($flags));
+    check('IAX2 flags are distinct', count(array_unique($flags)) === count($flags));
     check('IAX2 batch still writes every keyword of the batch set', $keys === $want);
 
-    // N51: la actualización IAX2 de filas existentes también las saca de flags = 1
+    // la actualización IAX2 de filas existentes también las saca de flags = 1
     $db->queries = array();
     $db->existing = 1;
     call_private($b, '_updateTechDevices', array($e));
@@ -228,10 +228,10 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
         // UPDATE iax SET data = ?, flags = ? WHERE id = ? AND keyword = ?
         $uflags[] = $q[1][1];
     }
-    check('N51: updated IAX2 rows set flags >= 2', $okUpd && !empty($uflags) && min($uflags) >= 2,
+    check('updated IAX2 rows set flags >= 2', $okUpd && !empty($uflags) && min($uflags) >= 2,
         var_export(array_slice($upd, 0, 2), true));
 
-    // N59: Delete All elimina los buzones de las extensiones eliminadas
+    // Delete All elimina los buzones de las extensiones eliminadas
     $vm = "[general]\nformat=wav49|wav\nattach=yes\n\n[zonemessages]\neastern=America/New_York|'vm-received' Q 'digits/at' IMp\n\n[default]\n"
         ."1001 => 1234,Front Desk,fd@example.com,,attach=no|saycid=no|envelope=no|delete=no\n"
         ."1002 => 4321,Back Office,,,attach=no|saycid=no|envelope=no|delete=no\n"
@@ -243,9 +243,9 @@ if (class_exists('paloSantoExtensionsBatch', false)) try {
     $ok = $b->deleteExtensions();
     check('Delete All succeeds', $ok === true, (string)$b->errMsg);
     $after = file_get_contents(VOICEMAIL_CONFIG);
-    check('N59: deleted extensions\' mailboxes removed from voicemail.conf',
+    check('deleted extensions\' mailboxes removed from voicemail.conf',
         strpos($after, '1001 =>') === false && strpos($after, '1002 =>') === false, $after);
-    check('N59: other mailboxes and sections kept', strpos($after, "3000 => 0000,Dahdi Phone") !== false
+    check('other mailboxes and sections kept', strpos($after, "3000 => 0000,Dahdi Phone") !== false
         && strpos($after, "[general]\nformat=wav49|wav\n") !== false && strpos($after, "eastern=America/New_York") !== false
         && strpos($after, "[default]\n") !== false, $after);
     $sqls = array_map(function ($q) { return $q[0]; }, $db->queries);
