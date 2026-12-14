@@ -66,7 +66,7 @@ path = ["modules/monitoring/themes/default/js/3_datatables.min.js"]
 SPDX-License-Identifier = "MIT AND Zlib"
 SPDX-FileCopyrightText = "2008-2021 SpryMedia Ltd"
 
-# Capturas de la ayuda en español tomadas de las pantallas de Tlania (manual de usuario, SIS-009).
+# Capturas de la ayuda en español tomadas de las pantallas de Tlania (manual de usuario).
 [[annotations]]
 path = ["modules/asterisk_cli/images/es_hlp_asterisk_cli.png", "modules/conference/images/es_hlp_conference_report.png", "modules/extensions_batch/images/es_hlp_extensions_batch.png", "modules/file_editor/images/es_hlp_file_editor.png", "modules/monitoring/images/es_hlp_monitoring.png", "modules/recordings/images/es_hlp_recordings_record.png", "modules/voicemail/images/es_hlp_voicemail.png"]
 SPDX-License-Identifier = "GPL-2.0-or-later"
